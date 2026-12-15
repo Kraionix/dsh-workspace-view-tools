@@ -1,0 +1,405 @@
+import './setup.ts'
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import React from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { apply } from '../../src/client/main.ts'
+import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
+
+type Disposer = () => void
+
+interface RegisteredEntry {
+  name: string
+  key?: string
+  id?: string
+  component?: unknown
+}
+
+function fakeContext(options: {
+  settings?: Record<string, unknown>
+  statuses?: Map<string, unknown>
+  uiWorkspace?: { openSession(sessionId: string): void; openWorkspace?(workspaceId: string): Promise<void> }
+} = {}): { ctx: any; disposers: Disposer[]; registered: RegisteredEntry[]; errors: string[] } {
+  const disposers: Disposer[] = []
+  const registered: RegisteredEntry[] = []
+  const errors: string[] = []
+  const listeners = new Set<() => void>()
+  const store = <T>(snapshot: T) => ({
+    getSnapshot: () => snapshot,
+    subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } },
+  })
+  const form = {
+    getSnapshot: () => ({ status: 'ready', value: { ...DEFAULT_SETTINGS, ...options.settings }, revision: 1, writable: true }),
+    subscribe: () => () => {},
+    mutate: async () => true,
+  }
+  const describe = {
+    getSnapshot: () => ({ view: { namespaces: [{ ns: 'workspace-view-tools', schema: { dict: { featurePins: {} } } }] } }),
+    subscribe: () => () => {},
+    ensure: async () => undefined,
+  }
+  const ctx = {
+    effect: (run: () => Disposer | void) => { const off = run(); if (typeof off === 'function') disposers.push(off) },
+    slots: {
+      register: (slotOptions: { name: string; key?: string; id?: string }, component?: unknown) => {
+        registered.push({ ...slotOptions, component })
+        return () => {}
+      },
+      inject: (_name: string, run: () => Disposer) => run(),
+      entries: () => [], getVersion: () => 0, subscribe: () => () => {},
+    },
+    locale: { register: () => () => {}, bind: () => (key: string) => key, getSnapshot: () => ({ active: 'en', revision: 0 }) },
+    configForms: { get: () => form, describe: () => describe },
+    contextMenus: { register: () => () => {} },
+    workspaces: { list: store({ phase: 'ready', items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: [] }, { workspaceId: 'child', title: 'Child', path: '/root/child', sessionIds: [] }], archivedSessionIds: [] }) },
+    sessions: { list: store({ phase: 'ready', byId: {} }) },
+    uiSession: { sessionStatus: store(options.statuses ?? new Map()) },
+    ...(options.uiWorkspace === undefined ? {} : { uiWorkspace: options.uiWorkspace }),
+    modules: { manifest: { release: { version: '0.3.0-rc.2' } } },
+    logger: { warn: () => {}, error: (message: string) => { errors.push(message) } },
+  }
+  return { ctx, disposers, registered, errors }
+}
+
+const wait = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 60))
+const mounted: { root: Root; host: HTMLElement }[] = []
+
+function rowMarkup(id: string, title: string): string {
+  return `
+    <div class="groupSection_x" id="sec-${id}">
+      <div data-row-key="workspace:${id}" role="treeitem" id="row-${id}">
+        <span class="folder_x"></span>
+        <span class="projectText_x"><span class="title_x">${title}</span></span>
+        <span class="rowActions_x"><button type="button" class="native-menu">…</button></span>
+      </div>
+    </div>`
+}
+
+function fixture(ids: readonly string[] = ['root', 'child']): void {
+  const rows = ids.map(id => rowMarkup(id, id[0]!.toUpperCase() + id.slice(1))).join('')
+  document.body.innerHTML = `<div role="tree" id="tree">${rows}</div>`
+}
+
+async function renderToken(entry: RegisteredEntry | undefined, props: Record<string, unknown> = {}): Promise<HTMLElement> {
+  assert.ok(entry !== undefined)
+  assert.equal(typeof entry.component, 'function')
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  root.render(React.createElement(entry.component as React.FunctionComponent<Record<string, unknown>>, props))
+  mounted.push({ root, host })
+  await wait()
+  return host
+}
+
+function unmountAll(): void {
+  for (const { root, host } of mounted.splice(0)) {
+    root.unmount()
+    host.remove()
+  }
+}
+
+function entryOf(registered: RegisteredEntry[], name: string): RegisteredEntry | undefined {
+  return registered.find(entry => entry.name === name)
+}
+
+test('runtime injects DOM widgets, hooks, and overlay styles, and cleans up', async () => {
+  localStorage.clear()
+  fixture()
+  localStorage.setItem('dsh.workspace.view.v3', JSON.stringify({ groupBy: 'workspace', archivedFilter: 'default' }))
+  localStorage.setItem('dsh.workspace.pins.v1', JSON.stringify({ version: 1, order: ['root'] }))
+  localStorage.setItem('dsh.workspace.colors.v1', JSON.stringify({ version: 1, colors: { root: 'indigo' } }))
+  localStorage.setItem('dsh.workspace.tags.v1', JSON.stringify({ version: 1, tags: { root: 'focus' } }))
+  localStorage.setItem('dsh.workspace.notes.v1', JSON.stringify({ version: 1, notes: { root: { text: 'a note', updatedAt: 1 } } }))
+  const { ctx, disposers, registered, errors } = fakeContext()
+  apply(ctx)
+  await wait()
+  await wait()
+
+  assert.deepEqual(errors, [])
+  assert.ok(entryOf(registered, 'settings.section') !== undefined)
+  assert.ok(entryOf(registered, 'settings.section.icon') !== undefined)
+  assert.ok(entryOf(registered, 'shell.overlay') !== undefined)
+  for (const name of ['sidebar.workspaces.workspace.row.trailing', 'sidebar.workspaces.workspace.row.action', 'sidebar.workspaces.workspace.row.hover']) {
+    assert.equal(entryOf(registered, name), undefined, 'the DOM variant must not depend on native Workspace-row slots')
+  }
+
+  const rootRow = document.getElementById('row-root')!
+  const childRow = document.getElementById('row-child')!
+  const resting = rootRow.querySelector<HTMLElement>(':scope > [data-wvt-resting]')
+  assert.ok(resting !== null)
+  assert.ok(resting.querySelector('[data-wvt-slot="pinIndicator"]') !== null)
+  assert.ok(resting.querySelector('[data-wvt-anchor="tag"]') !== null, 'resting tag is clickable')
+  assert.ok(resting.querySelector('[data-wvt-anchor="comment"]') !== null, 'resting comment is clickable')
+  assert.equal(rootRow.querySelector('[class*="rowActions"] [data-wvt-anchor="tag"]'), null)
+  assert.equal(rootRow.querySelector('[class*="rowActions"] [data-wvt-anchor="comment"]'), null)
+
+  const childResting = childRow.querySelector<HTMLElement>(':scope > [data-wvt-resting]')
+  assert.ok(childResting !== null)
+  assert.equal(childResting.querySelector('[data-wvt-anchor="tag"]'), null, 'no tag control without a tag')
+  assert.equal(childResting.querySelector('[data-wvt-anchor="comment"]'), null, 'no comment control without a comment')
+
+  const rootActions = rootRow.querySelector<HTMLElement>(':scope > [class*="rowActions"]')
+  const actionSlot = rootActions?.querySelector<HTMLElement>(':scope > [data-wvt-actions]')
+  assert.ok(actionSlot != null)
+  const actionButtons = [...actionSlot.querySelectorAll('[data-wvt-anchor]')].map(node => node.getAttribute('data-wvt-anchor'))
+  assert.deepEqual(actionButtons, ['pin'])
+  assert.equal(actionSlot, rootActions?.lastElementChild, 'injected actions follow the native controls')
+
+  assert.equal(rootRow.getAttribute('data-wvt-row'), '')
+  assert.equal(rootRow.getAttribute('data-wvt-color'), 'indigo')
+  assert.equal(rootRow.hasAttribute('data-wvt-color-glyph'), true)
+  assert.equal(rootRow.hasAttribute('data-wvt-color-title'), true)
+  assert.equal(document.getElementById('tree')!.classList.contains('wvt-order'), true)
+  assert.equal(document.getElementById('sec-root')!.style.order, '0')
+  assert.equal(document.getElementById('sec-child')!.style.order, '1')
+
+  const overlay = await renderToken(entryOf(registered, 'shell.overlay'))
+  const style = overlay.querySelector('style[data-wvt-style]')
+  assert.ok(style !== null)
+  assert.match(style.textContent ?? '', /.wvt-actions/)
+  assert.match(style.textContent ?? '', /--wvt-color-indigo/)
+  assert.match(style.textContent ?? '', /wvt-hidden/)
+  assert.match(style.textContent ?? '', /data-wvt-color-glyph/)
+  assert.match(style.textContent ?? '', /class\*="menuOpen"/)
+
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+  assert.equal(document.getElementById('row-root')!.hasAttribute('data-wvt-row'), false)
+  assert.equal(document.getElementById('row-root')!.hasAttribute('data-wvt-color'), false)
+  assert.equal(document.getElementById('tree')!.classList.contains('wvt-order'), false)
+  assert.equal(document.getElementById('sec-root')!.style.order, '')
+  assert.equal(document.querySelectorAll('[data-wvt-resting], [data-wvt-actions], [data-wvt-root]').length, 0)
+})
+
+test('status dots follow the root sub-setting and use the stock loader', async () => {
+  localStorage.clear()
+  fixture()
+  const statuses = new Map([['s1', { running: true }]])
+  const { ctx, disposers } = fakeContext({ settings: { featureRootIndicator: false }, statuses })
+  ctx.sessions.list = {
+    getSnapshot: () => ({ phase: 'ready', byId: { s1: { id: 's1', title: 'One' } } }),
+    subscribe: () => () => {},
+  }
+  ctx.workspaces.list = {
+    getSnapshot: () => ({ phase: 'ready', archivedSessionIds: [], items: [
+      { workspaceId: 'root', title: 'Root', path: '/root', sessionIds: [] },
+      { workspaceId: 'child', title: 'Child', path: '/root/child', sessionIds: ['s1'] },
+    ] }),
+    subscribe: () => () => {},
+  }
+  apply(ctx)
+  await wait()
+  await wait()
+  const root = document.getElementById('row-root')!
+  const child = document.getElementById('row-child')!
+  assert.equal(root.querySelector('[data-wvt-anchor="status"]'), null)
+  const dot = child.querySelector('[data-wvt-anchor="status"]')
+  assert.ok(dot !== null, child.innerHTML)
+  assert.equal(dot?.getAttribute('data-state'), 'ongoing')
+  assert.ok(dot?.querySelector('.wvt-spinner') !== null)
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
+test('the tag badge opens one menu and saves or clears a tag', async () => {
+  localStorage.clear()
+  fixture(['root'])
+  localStorage.setItem('dsh.workspace.tags.v1', JSON.stringify({ version: 1, tags: { root: 'focus' } }))
+  const { ctx, disposers, registered } = fakeContext()
+  apply(ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  const badge = document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="tag"]')
+  assert.ok(badge !== null)
+  assert.equal(badge.hasAttribute('title'), false, 'no native title on the tag badge')
+  badge.click()
+  await wait()
+  await wait()
+  const menu = document.querySelector('.wvt-popover.wvt-popover-tag')
+  assert.ok(menu !== null)
+  assert.equal(menu.getAttribute('role'), 'menu')
+  assert.equal(menu.querySelectorAll('input').length, 0, 'no search field')
+  assert.equal(menu.querySelectorAll('.wvt-tag-search').length, 0)
+  assert.ok(menu.querySelector('.wvt-tag-option-icon svg') !== null, 'the No tag row keeps its glyph')
+  assert.equal(menu.querySelector('.wvt-tag-option-icon svg')?.querySelectorAll('path').length, 1, 'No tag uses the primary tag glyph')
+  assert.equal([...menu.querySelectorAll('button')].some(button => button.textContent === 'tag.remove'), false)
+  const options = [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+  assert.ok(options.length >= 3)
+  const build = options.find(option => option.textContent?.includes('Build'))
+  assert.ok(build !== undefined)
+  build.click()
+  await wait()
+  await wait()
+  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.tags.v1') ?? '{}').tags.root, 'build')
+  const badgeAfter = document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="tag"]')
+  assert.equal(document.activeElement === badgeAfter, true, 'focus returns to the tag badge')
+  badgeAfter?.click()
+  await wait()
+  await wait()
+  const noTag = [...document.querySelectorAll<HTMLElement>('.wvt-popover-tag [role="menuitemradio"]')]
+    .find(option => option.getAttribute('aria-checked') === 'false' && option.textContent?.includes('tag.none'))
+  assert.ok(noTag !== undefined)
+  noTag.click()
+  await wait()
+  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.tags.v1') ?? '{}').tags.root, undefined)
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
+test('row tooltips replace native title on comment and tag', async () => {
+  localStorage.clear()
+  fixture(['root'])
+  localStorage.setItem('dsh.workspace.tags.v1', JSON.stringify({ version: 1, tags: { root: 'focus' } }))
+  localStorage.setItem('dsh.workspace.notes.v1', JSON.stringify({ version: 1, notes: { root: { text: 'a note', updatedAt: 1 } } }))
+  const { ctx, disposers } = fakeContext()
+  apply(ctx)
+  await wait()
+  await wait()
+  const tag = document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="tag"]')
+  const comment = document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="comment"]')
+  assert.ok(tag !== null)
+  assert.ok(comment !== null)
+  assert.equal(tag.hasAttribute('title'), false)
+  assert.equal(comment.hasAttribute('title'), false)
+  tag.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }))
+  await new Promise(resolve => setTimeout(resolve, 560))
+  assert.equal(document.querySelector('.wvt-tooltip')?.textContent, 'row.tagChange')
+  tag.dispatchEvent(new window.MouseEvent('mouseout', { bubbles: true }))
+  await wait()
+  assert.equal(document.querySelector('.wvt-tooltip'), null)
+  comment.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }))
+  await new Promise(resolve => setTimeout(resolve, 560))
+  assert.equal(document.querySelector('.wvt-tooltip')?.textContent, 'row.comment')
+  comment.dispatchEvent(new window.MouseEvent('mouseout', { bubbles: true }))
+  await wait()
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
+test('comment read view renders Markdown only while commentMarkdown is on', async () => {
+  localStorage.clear()
+  localStorage.setItem('dsh.workspace.notes.v1', JSON.stringify({
+    version: 1,
+    notes: { root: { text: '**bold** note', updatedAt: Date.now() } },
+  }))
+
+  fixture(['root'])
+  const first = fakeContext()
+  apply(first.ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(first.registered, 'shell.overlay'))
+  document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="comment"]')?.click()
+  await wait()
+  await wait()
+  assert.ok(document.querySelector('.wvt-comment-dialog') !== null)
+  assert.ok(document.querySelector('.wvt-md strong') !== null)
+  unmountAll()
+  for (const off of first.disposers.reverse()) off()
+
+  fixture(['root'])
+  const second = fakeContext({ settings: { commentMarkdown: false } })
+  apply(second.ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(second.registered, 'shell.overlay'))
+  document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="comment"]')?.click()
+  await wait()
+  await wait()
+  assert.equal(document.querySelector('.wvt-md'), null)
+  assert.match(document.querySelector('.wvt-comment-text')?.textContent ?? '', /\*\*bold\*\* note/)
+  unmountAll()
+  for (const off of second.disposers.reverse()) off()
+})
+
+test('flat view leaves rows untouched while the settings section stays registered', async () => {
+  localStorage.clear()
+  fixture()
+  localStorage.setItem('dsh.workspace.view.v3', JSON.stringify({ groupBy: 'flat', archivedFilter: 'default' }))
+  const { ctx, disposers, registered } = fakeContext()
+  apply(ctx)
+  await wait()
+  await wait()
+  assert.equal(document.querySelectorAll('[data-wvt-row]').length, 0)
+  assert.equal(document.querySelectorAll('[data-wvt-resting], [data-wvt-actions], [data-wvt-root]').length, 0)
+  assert.ok(entryOf(registered, 'settings.section') !== undefined)
+  assert.ok(entryOf(registered, 'shell.overlay') !== undefined)
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
+test('status tree workspace activation calls native openWorkspace', async () => {
+  localStorage.clear()
+  fixture(['root'])
+  const openedWorkspaces: string[] = []
+  const statuses = new Map([['s1', { running: true }]])
+  const { ctx, disposers, registered } = fakeContext({
+    statuses,
+    uiWorkspace: { openSession: () => {}, openWorkspace: async workspaceId => { openedWorkspaces.push(workspaceId) } },
+  })
+  ctx.sessions.list = {
+    getSnapshot: () => ({ phase: 'ready', byId: { s1: { id: 's1', title: 'One' } } }),
+    subscribe: () => () => {},
+  }
+  ctx.workspaces.list = {
+    getSnapshot: () => ({ phase: 'ready', archivedSessionIds: [], items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: ['s1'] }] }),
+    subscribe: () => () => {},
+  }
+  apply(ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  const status = document.querySelector<HTMLElement>('#row-root [data-wvt-anchor="status"]')
+  assert.ok(status !== null)
+  status.click()
+  await wait()
+  await wait()
+  const treeItems = [...document.querySelectorAll<HTMLElement>('.wvt-tree [role="treeitem"]')]
+  assert.ok(treeItems.length >= 1)
+  treeItems[0]!.click()
+  await wait()
+  assert.deepEqual(openedWorkspaces, ['root'])
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
+test('open Workspace hover cards get status lines from the projection', async () => {
+  localStorage.clear()
+  document.body.innerHTML = `
+    <div role="tree" id="tree">
+      <div class="groupSection_x" id="sec-root">
+        <span style="anchor-name: --card-root">
+          <div data-row-key="workspace:root" role="treeitem" id="row-root">
+            <span class="folder_x"></span>
+            <span class="projectText_x"><span class="title_x">Root</span></span>
+            <span class="rowActions_x"><button type="button" class="native-menu">…</button></span>
+          </div>
+        </span>
+      </div>
+    </div>
+    <span class="portal_x"><div class="card_x" style="position-anchor: --card-root">
+      <div class="hoverContent_x"><div class="hoverTitle_x">Root</div></div>
+    </div></span>`
+  const statuses = new Map([['s1', { running: true }]])
+  const { ctx, disposers } = fakeContext({ statuses })
+  ctx.sessions.list = {
+    getSnapshot: () => ({ phase: 'ready', byId: { s1: { id: 's1', title: 'One' } } }),
+    subscribe: () => () => {},
+  }
+  ctx.workspaces.list = {
+    getSnapshot: () => ({ phase: 'ready', archivedSessionIds: [], items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: ['s1'] }] }),
+    subscribe: () => () => {},
+  }
+  apply(ctx)
+  await wait()
+  await wait()
+  const block = document.querySelector('.hoverContent_x .wvt-hover-status')
+  assert.ok(block !== null)
+  assert.equal(block.querySelector('.wvt-hover-status-label')?.textContent, '1 status.running')
+  assert.ok(block.querySelector('.wvt-spinner') !== null)
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+  assert.equal(document.querySelector('.wvt-hover-status'), null)
+})

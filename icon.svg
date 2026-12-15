@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M6 12.2C6 10.54 7.34 9.2 9 9.2H13.4C14.16 9.2 14.89 9.49 15.44 10L17.15 11.55H27C28.66 11.55 30 12.9 30 14.55V24.8C30 26.46 28.66 27.8 27 27.8H9C7.34 27.8 6 26.46 6 24.8V12.2Z" fill="url(#wvt-folder)"/>
+  <path d="M6 15.3H30" stroke="#DCEEFF" stroke-opacity="0.5" stroke-width="1.2"/>
+  <circle cx="27.2" cy="10.4" r="3.5" fill="#45D9E7" stroke="#101620" stroke-width="1.8"/>
+  <defs>
+    <linearGradient id="wvt-folder" x1="18" y1="9.2" x2="18" y2="27.8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8FC5FF"/>
+      <stop offset="1" stop-color="#4C6DE8"/>
+    </linearGradient>
+  </defs>
+</svg>
