@@ -1,0 +1,3 @@
+- insert:
+    - id: workspace-view-tools
+      name: '@local/dsh-workspace-view-tools'

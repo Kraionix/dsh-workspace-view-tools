@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { DEFAULT_PALETTE, DEFAULT_TAGS } from '../../src/shared/defaults.ts'
+import { normalizeSettings } from '../../src/client/domain/settings-model.ts'
+
+test('empty input yields defaults', () => {
+  const settings = normalizeSettings(undefined)
+  assert.equal(settings.featurePins, true)
+  assert.equal(settings.commentMarkdown, true)
+  assert.deepEqual(settings.palette, DEFAULT_PALETTE)
+  assert.deepEqual(settings.tagPalette, DEFAULT_TAGS)
+})
+
+test('invalid entries are dropped and duplicates collapse', () => {
+  const settings = normalizeSettings({
+    palette: [
+      { id: 'ok', label: 'Ok', light: '#112233', dark: '#445566' },
+      { id: 'bad id', label: 'Bad', light: '#112233', dark: '#445566' },
+      { id: 'ok', label: 'Duplicate', light: '#112233', dark: '#445566' },
+      { id: 'hex', label: 'Hex', light: 'red', dark: '#445566' },
+    ],
+    tagPalette: [{ id: 'tag', label: 'Tag', emoji: '🎯' }, { id: 'no-emoji', label: 'Empty', emoji: ' ' }],
+  })
+  assert.deepEqual(settings.palette.map(entry => entry.id), ['ok'])
+  assert.deepEqual(settings.tagPalette.map(entry => entry.id), ['tag'])
+})
+
+test('non-booleans fall back and lists are capped', () => {
+  const palette = Array.from({ length: 30 }, (_, index) => ({
+    id: 'c' + index, label: 'C' + index, light: '#112233', dark: '#445566',
+  }))
+  const settings = normalizeSettings({ featurePins: 'yes', palette, tagPalette: [] })
+  assert.equal(settings.featurePins, true)
+  assert.equal(settings.palette.length, 24)
+  assert.deepEqual(settings.tagPalette, [])
+})
+
+test('fully invalid non-empty palette falls back to defaults', () => {
+  const settings = normalizeSettings({ palette: [{ id: 'X', label: '', light: 'nope', dark: 'nope' }] })
+  assert.deepEqual(settings.palette, DEFAULT_PALETTE)
+})
+
+test('commentMarkdown is normalized with the other booleans', () => {
+  assert.equal(normalizeSettings({ commentMarkdown: false }).commentMarkdown, false)
+  assert.equal(normalizeSettings({ commentMarkdown: 'no' }).commentMarkdown, true)
+})
+
+test('the subagent and colour booleans default true and normalize independently', () => {
+  const defaults = normalizeSettings({})
+  assert.equal(defaults.featureSubagentActivity, true)
+  assert.equal(defaults.featureArchiveHiding, true)
+  assert.equal(defaults.folderColorGlyph, true)
+  assert.equal(defaults.folderColorTitle, true)
+  const off = normalizeSettings({ featureSubagentActivity: false, folderColorGlyph: false, folderColorTitle: 'no' })
+  assert.equal(off.featureSubagentActivity, false)
+  assert.equal(off.folderColorGlyph, false)
+  assert.equal(off.folderColorTitle, true)
+})

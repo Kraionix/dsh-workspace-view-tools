@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Workspace view tools architecture</title>
+  <desc id="arch-desc">DSH Workspace rows expose native trailing, action, and hover child slots for in-row widgets, while a narrow DOM enhancer handles folder and title colour, archive hide and dim, and pinned-first order. The plugin runtime turns settings, preferences, and tree state through projectRows into native slots, the DOM enhancer, and the overlay layer. Host Config and localStorage stay local and read-only toward Workspace and Session data.</desc>
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17181c"/>
+      <stop offset="0.55" stop-color="#1b1c21"/>
+      <stop offset="1" stop-color="#16171a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.86" cy="0" r="0.8">
+      <stop offset="0" stop-color="#a5b4ff" stop-opacity="0.10"/>
+      <stop offset="0.6" stop-color="#a5b4ff" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#aab2c2"/>
+    </marker>
+    <style>
+      .title { fill: #f5f6f8; font: 600 24px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .subtitle { fill: #a7abb5; font: 400 13px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .panel { fill: #202126; stroke: #353740; stroke-width: 1; }
+      .panel-head { fill: #f5f6f8; font: 600 15px/1.3 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .panel-sub { fill: #9da2ad; font: 400 12px/1.35 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .card { fill: #272830; stroke: #3a3c46; stroke-width: 1; }
+      .card-title { fill: #f5f6f8; font: 600 13px/1.3 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .card-body { fill: #c9ccd4; font: 400 12px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .mono { fill: #b9c2ff; font: 500 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .chip-text { fill: #f5f6f8; font: 600 11.5px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .pill { fill: #2a2b33; stroke: #434651; stroke-width: 1; }
+      .arrow { fill: none; stroke: #aab2c2; stroke-width: 1.8; marker-end: url(#arrow); }
+      .note { fill: #9da2ad; font: 400 11.5px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .privacy { fill: #202126; stroke: #353740; stroke-width: 1; }
+      .privacy-text { fill: #c9ccd4; font: 400 12.5px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .privacy-strong { fill: #f5f6f8; font-weight: 600; }
+      .accent-teal { fill: #5eead4; }
+      .accent-indigo { fill: #a5b4ff; }
+      .accent-amber { fill: #fbbf24; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="660" fill="url(#canvas)"/>
+  <rect width="1200" height="660" fill="url(#glow)"/>
+
+  <text class="title" x="48" y="58">Workspace view tools</text>
+  <text class="subtitle" x="48" y="86">Read-only Workspace sidebar enhancements for DeepSeek Harness</text>
+  <rect x="958" y="36" width="194" height="32" rx="16" class="pill"/>
+  <circle cx="977" cy="52" r="4" class="accent-teal"/>
+  <text class="chip-text" x="990" y="56">DSH 0.3.0-rc.2</text>
+
+  <!-- DSH shell panel -->
+  <rect class="panel" x="48" y="122" width="318" height="396" rx="16"/>
+  <text class="panel-head" x="72" y="158">DSH Web</text>
+  <text class="panel-sub" x="72" y="178">Sidebar Workspace rows</text>
+  <rect class="card" x="72" y="196" width="270" height="102" rx="11"/>
+  <text class="card-title" x="88" y="222">Native child slots</text>
+  <text class="mono" x="88" y="246">row.trailing · inline widgets</text>
+  <text class="mono" x="88" y="264">row.action · hover strip</text>
+  <text class="mono" x="88" y="282">row.hover · hover card</text>
+  <rect class="card" x="72" y="316" width="270" height="118" rx="11"/>
+  <text class="card-title" x="88" y="342">Contracted DOM anchors</text>
+  <text class="mono" x="88" y="366">[data-row-key^="workspace:"]</text>
+  <text class="mono" x="88" y="384">[class*="groupSection"]</text>
+  <text class="card-body" x="88" y="412">colour · hide / dim · CSS order</text>
+  <text class="note" x="72" y="468">No fork, shadow sidebar, or monkey patch</text>
+
+  <!-- Plugin runtime panel -->
+  <rect class="panel" x="438" y="122" width="292" height="396" rx="16"/>
+  <text class="panel-head" x="462" y="158">Plugin runtime</text>
+  <text class="panel-sub" x="462" y="178">Read-only projection</text>
+  <rect class="card" x="462" y="196" width="244" height="78" rx="11"/>
+  <text class="card-title" x="478" y="222">Inputs</text>
+  <text class="card-body" x="478" y="244">Settings · preferences · tree snapshot</text>
+  <text class="card-body" x="478" y="262">Host Config + localStorage</text>
+  <rect class="card" x="462" y="286" width="244" height="78" rx="11"/>
+  <text class="card-title" x="478" y="312">Domain projection</text>
+  <text class="mono" x="478" y="334">projectRows · projectStatus</text>
+  <text class="mono" x="478" y="352">projectArchive · projectOrder</text>
+  <rect class="card" x="462" y="376" width="244" height="108" rx="11"/>
+  <text class="card-title" x="478" y="402">Adapters</text>
+  <text class="mono" x="478" y="424">NativeSlotSource</text>
+  <text class="mono" x="478" y="442">DomRowSurface</text>
+  <text class="mono" x="478" y="460">shell.overlay · settings page</text>
+  <text class="note" x="462" y="508">Feature modules sync via internal slot registry</text>
+
+  <!-- Visible results panel -->
+  <rect class="panel" x="802" y="122" width="350" height="396" rx="16"/>
+  <text class="panel-head" x="826" y="158">What you see</text>
+  <text class="panel-sub" x="826" y="178">Workspace sidebar and settings</text>
+  <rect class="card" x="826" y="196" width="302" height="50" rx="10"/>
+  <circle cx="846" cy="221" r="4" class="accent-teal"/>
+  <text class="card-body" x="860" y="225">Status dots, subagent count, pins</text>
+  <rect class="card" x="826" y="256" width="302" height="50" rx="10"/>
+  <circle cx="846" cy="281" r="4" class="accent-indigo"/>
+  <text class="card-body" x="860" y="285">Folder and title colours</text>
+  <rect class="card" x="826" y="316" width="302" height="50" rx="10"/>
+  <circle cx="846" cy="341" r="4" class="accent-amber"/>
+  <text class="card-body" x="860" y="345">Emoji tags and one local note</text>
+  <rect class="card" x="826" y="376" width="302" height="50" rx="10"/>
+  <circle cx="846" cy="401" r="4" class="accent-teal"/>
+  <text class="card-body" x="860" y="405">Archive-aware hide and dim</text>
+  <rect class="card" x="826" y="436" width="302" height="50" rx="10"/>
+  <circle cx="846" cy="461" r="4" class="accent-indigo"/>
+  <text class="card-body" x="860" y="465">Pinned-first ordering per group</text>
+
+  <!-- Arrows and clearly readable labels -->
+  <path class="arrow" d="M 342 226 C 370 226 400 214 462 214"/>
+  <rect class="pill" x="370" y="190" width="64" height="22" rx="11"/>
+  <text class="chip-text" x="402" y="205" text-anchor="middle">slots</text>
+  <path class="arrow" d="M 342 364 C 376 364 402 420 462 420"/>
+  <rect class="pill" x="370" y="340" width="70" height="22" rx="11"/>
+  <text class="chip-text" x="405" y="355" text-anchor="middle">anchors</text>
+  <path class="arrow" d="M 730 214 C 760 214 772 202 802 202"/>
+  <rect class="pill" x="734" y="166" width="64" height="22" rx="11"/>
+  <text class="chip-text" x="766" y="181" text-anchor="middle">native</text>
+  <path class="arrow" d="M 730 424 C 760 424 772 446 802 446"/>
+  <rect class="pill" x="734" y="398" width="64" height="22" rx="11"/>
+  <text class="chip-text" x="766" y="413" text-anchor="middle">hooks</text>
+
+  <!-- Privacy bar -->
+  <rect class="privacy" x="48" y="548" width="1104" height="66" rx="13"/>
+  <circle cx="72" cy="581" r="5" class="accent-teal"/>
+  <text class="privacy-text" x="90" y="576"><tspan class="privacy-strong">Privacy by design:</tspan> no Host persistence of Workspace or Session data; local pins, colours, tags, notes and</text>
+  <text class="privacy-text" x="90" y="596">view mode stay in browser storage. Settings previews use synthetic fragments only.</text>
+</svg>
