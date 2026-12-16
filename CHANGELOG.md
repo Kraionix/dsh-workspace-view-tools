@@ -15,6 +15,9 @@ All notable changes to `@local/dsh-workspace-view-tools` are documented here.
 - Interactive preview and settings preview cards exercise the selected comment display mode.
 - No user-data persistence or DSH package changes.
 
+### Fixed
+- Settings saves no longer reset or report **Settings changed elsewhere** when a running DSH Host predates the `commentDisplay` field: the client omits unsupported fields from the Host write and caches the mode locally until the Host exposes it, and the form ignores its own save revision bump.
+
 ## 0.1.1 — 2026-12-16
 
 ### Changed

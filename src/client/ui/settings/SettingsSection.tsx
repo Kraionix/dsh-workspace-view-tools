@@ -54,6 +54,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
   const [openEditors, setOpenEditors] = useState({ palette: true, tags: true })
   const dirtyRef = useRef(false)
   dirtyRef.current = dirty
+  const savingRef = useRef(false)
 
   useEffect(() => service.subscribe(() => setSnapshot(service.getSnapshot())), [service])
   useEffect(() => {
@@ -63,6 +64,10 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
 
   useEffect(() => {
     if (snapshot.revision === undefined) return
+    if (savingRef.current) {
+      setBaseRevision(snapshot.revision)
+      return
+    }
     if (baseRevision === undefined) {
       if (!dirtyRef.current) setDraft(normalizeSettings(snapshot.settings))
       setBaseRevision(snapshot.revision)
@@ -112,23 +117,26 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
   const save = async (): Promise<void> => {
     if (!canSave) return
     setSaving(true)
+    savingRef.current = true
     setNotice(undefined)
     try {
       const accepted = await service.write(draft, snapshot.revision)
+      const next = service.getSnapshot()
       if (accepted) {
-        const next = service.getSnapshot()
+        setDraft(normalizeSettings(next.settings))
         setDirty(false)
         setNotice('saved')
         setBaseRevision(next.revision)
       } else {
-        setDraft(normalizeSettings(snapshot.settings))
-        setBaseRevision(snapshot.revision)
+        setDraft(normalizeSettings(next.settings))
+        setBaseRevision(next.revision ?? snapshot.revision)
         setDirty(false)
         setNotice('conflict')
       }
     } catch {
       setNotice('conflict')
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }

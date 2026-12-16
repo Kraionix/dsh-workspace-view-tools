@@ -112,6 +112,7 @@ test('settings section renders native controls, edits palette, and saves one fen
   assert.equal(writes[0]?.settings.commentDisplay, 'popover')
   assert.equal(writes[0]?.settings.palette[0]?.light, '#d97706')
   assert.equal(writes[0]?.revision, 1)
+  assert.equal(host.querySelector('.wvt-notice')?.textContent, 'settings.saved')
   reactRoot.unmount()
 })
 

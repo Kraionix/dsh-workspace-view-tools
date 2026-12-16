@@ -45,7 +45,8 @@ var STORAGE_KEYS = Object.freeze({
   colors: "dsh.workspace.colors.v1",
   tags: "dsh.workspace.tags.v1",
   notes: "dsh.workspace.notes.v1",
-  viewPrefix: "dsh.workspace.view."
+  viewPrefix: "dsh.workspace.view.",
+  commentDisplay: "dsh.workspace.commentDisplay.v1"
 });
 var LIMITS = Object.freeze({
   paletteEntries: 24,

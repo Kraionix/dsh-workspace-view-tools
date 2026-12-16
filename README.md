@@ -112,7 +112,7 @@ The **Interactive preview** tab renders the same canonical preview as a larger, 
 Workspace view tools is read-only toward DSH data:
 
 - No Host-side persistence of Workspace, Session, archive, or title data.
-- Pins, colours, tags, and notes live only in browser `localStorage` under `dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and `dsh.workspace.notes.v1`.
+- Pins, colours, tags, and notes live only in browser `localStorage` under `dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and `dsh.workspace.notes.v1`. While a running Host schema predates `commentDisplay`, that display mode uses the local `dsh.workspace.commentDisplay.v1` compatibility cache.
 - The newest `dsh.workspace.view.<version>` key is read for the current view mode and never written.
 - Settings previews and the Interactive preview tab use synthetic fixtures only; screenshots in this README contain no real Workspace data.
 - Comment Markdown never injects raw HTML, never fetches remote images, and allows only `http`, `https`, and `mailto` links.
@@ -124,7 +124,7 @@ All commands run from the repository root:
 ```sh
 npm install
 npm run typecheck
-npm test              # 51 domain/application tests + 21 jsdom adapter tests
+npm test              # 51 domain/application tests + 23 jsdom adapter tests
 npm run build         # dist/index.js and dist/client.js
 node scripts/smoke-dist.mjs
 npm run check         # typecheck + tests + build

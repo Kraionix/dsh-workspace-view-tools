@@ -46,13 +46,14 @@ export const DEFAULT_SETTINGS: PluginSettings = Object.freeze({
 
 export const DEFAULT_VIEW: ViewState = Object.freeze({ groupBy: 'workspace', archivedFilter: 'default' })
 
-/** Local preference keys; the shape of each value is unchanged from 2.2.0. */
+/** Local preference keys and the comment-display compatibility cache. */
 export const STORAGE_KEYS = Object.freeze({
   pins: 'dsh.workspace.pins.v1',
   colors: 'dsh.workspace.colors.v1',
   tags: 'dsh.workspace.tags.v1',
   notes: 'dsh.workspace.notes.v1',
   viewPrefix: 'dsh.workspace.view.',
+  commentDisplay: 'dsh.workspace.commentDisplay.v1',
 })
 
 export const LIMITS = Object.freeze({
