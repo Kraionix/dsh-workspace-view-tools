@@ -86,8 +86,11 @@ export const BASE_CSS = `
   height: 20px;
   color: var(--dsw-alias-label-caption);
 }
-[data-row-key^="workspace:"]:hover [data-wvt-slot="pinIndicator"],
-[data-row-key^="workspace:"][class*="menuOpen"] [data-wvt-slot="pinIndicator"] { display: none; }
+[data-row-key^="workspace:"]:not(.wvt-wp-row):hover [data-wvt-slot="pinIndicator"],
+[data-row-key^="workspace:"]:not(.wvt-wp-row)[class*="menuOpen"] [data-wvt-slot="pinIndicator"],
+.wvt-wp-row.wvt-wp-has-actions:hover [data-wvt-slot="pinIndicator"],
+.wvt-wp-row.is-selected [data-wvt-slot="pinIndicator"],
+.wvt-wp-row.is-menu-open [data-wvt-slot="pinIndicator"] { display: none; }
 .wvt-pin-action { width: 24px; height: 24px; margin: -4px; border-radius: 6px; }
 
 .wvt-status {
@@ -641,14 +644,11 @@ export const BASE_CSS = `
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 14px;
-  overflow: hidden;
-  border: .5px solid var(--dsw-alias-border-l3);
-  border-radius: 14px;
-  background: var(--dsw-alias-bg-layer-1);
+  padding: 0;
+  background: transparent;
 }
-.wvt-preview-frame.is-compact { min-height: 150px; align-items: flex-start; }
-.wvt-preview-frame.is-full { padding: 16px; }
+.wvt-preview-frame.is-compact { align-items: flex-start; }
+.wvt-preview-frame.is-full { padding: 0; }
 .wvt-preview-frame.is-muted { opacity: .55; filter: saturate(.75); }
 .wvt-preview-frame-stage { width: min(100%, var(--wvt-wp-panel-width, 300px)); min-width: 0; }
 .wvt-preview-frame.is-compact .wvt-wp-body { max-height: 100px; overflow: hidden; }
@@ -661,11 +661,19 @@ export const BASE_CSS = `
   gap: var(--wvt-wp-row-gap, 2px);
   width: 100%;
   padding: var(--wvt-wp-panel-padding-block, 6px) var(--wvt-wp-panel-padding-inline, 8px);
-  border-radius: 10px;
+  border-radius: var(--dsw-radius-lg, 14px);
   background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2));
+  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2)) 80%, transparent);
+  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter, blur(40px) saturate(150%));
+  backdrop-filter: var(--dsw-menu-backdrop-filter, blur(40px) saturate(150%));
+  box-shadow: var(--dsw-elevation-prominent);
+  overflow: hidden;
   color: var(--dsw-alias-label-primary);
   font-size: var(--wvt-wp-title-size, 14px);
   line-height: var(--wvt-wp-title-line, 20px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wvt-wp { background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2)); }
 }
 .wvt-wp-header {
   flex: none;
@@ -716,11 +724,27 @@ export const BASE_CSS = `
 @media (hover: hover) { .wvt-wp-row:hover { background-color: var(--dsw-alias-interactive-bg-hover); } }
 .wvt-wp-row.is-selected { background-color: var(--dsw-alias-interactive-bg-hover); }
 .wvt-wp-row:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: -2px; }
+.wvt-wp-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--wvt-wp-leading-width, 16px);
+  height: var(--wvt-wp-leading-height, 20px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs, 4px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.wvt-wp-toggle:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 0; }
 .wvt-wp-slot { flex: none; width: var(--wvt-wp-leading-width, 16px); height: var(--wvt-wp-leading-height, 20px); display: inline-flex; align-items: center; justify-content: center; color: var(--dsw-alias-label-tertiary); }
 .wvt-wp-folder { color: var(--dsw-alias-label-secondary); }
 .wvt-wp-folder.is-active { color: var(--dsw-alias-state-business-primary); }
 .wvt-wp-chevron { display: none; color: var(--dsw-alias-label-caption); }
 .wvt-wp-chevron svg { transform: rotate(90deg); }
+.wvt-wp-project-row[aria-expanded="false"] .wvt-wp-chevron svg { transform: none; }
 @media (hover: hover) {
   .wvt-wp-project-row:hover .wvt-wp-chevron { display: inline-flex; }
   .wvt-wp-project-row:hover .wvt-wp-folder { display: none; }
@@ -734,6 +758,7 @@ export const BASE_CSS = `
   .wvt-wp-row.is-menu-open .wvt-wp-rowActions { display: inline-flex; }
 }
 @media (hover: none) { .wvt-wp-rowActions { display: inline-flex; } }
+@media (hover: none) { .wvt-wp-row.wvt-wp-has-actions [data-wvt-slot="pinIndicator"] { display: none; } }
 .wvt-wp-menu-button {
   flex: none;
   display: inline-flex;

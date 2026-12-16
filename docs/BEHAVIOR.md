@@ -77,7 +77,11 @@ in the browser's existing local-storage keys.
   `PreviewFrame` owns the compact card and full preview viewport treatment;
   `preview-model.ts` owns the one synthetic fixture and local-only preview
   transitions; `preview-scenarios.ts` declares each preview card as a fixture
-  slice plus feature variation. Shared overlays (tag menu, colour menu, note
+  slice plus feature variation. The Workspace preview surface uses the standard
+  DSH sidebar fill (`--dsw-specific-sidebar-fill`) with the standard
+  translucent menu backdrop blur (`--dsw-menu-backdrop-filter`) and elevation;
+  the resting pin indicator hides whenever row actions are shown. Shared
+  overlays (tag menu, colour menu, note
   dialog, status tree, Markdown renderer) stay one implementation.
 
 ## Empty and list views
@@ -105,7 +109,8 @@ The preview tab renders the same canonical preview as a larger scrollable
 synthetic Workspace tree with eight folders and eleven Sessions. The row menu
 and row icons test pins, status details, folder colours, tags, comments, and
 subagent activity; selecting a Session exposes status cycling and archive or
-restore demo buttons in the footer, and the palette and tag editors update the
+restore demo buttons in the footer, clicking a folder glyph or hover chevron
+collapses or expands that Workspace subtree, and the palette and tag editors update the
 preview from the draft settings. Demo-only controls (Disable all features, Reset
 demo, Show/Hide archived, cycle status, archive/restore) stay outside the
 simulated rows. **Disable all features** turns every plugin feature off for that

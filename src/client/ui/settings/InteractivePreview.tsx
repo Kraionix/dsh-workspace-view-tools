@@ -66,6 +66,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
   const [disabledAll, setDisabledAll] = useState(false)
   const [showArchived, setShowArchived] = useState(true)
   const [selectedId, setSelectedId] = useState<string | undefined>()
+  const [collapsedIds, setCollapsedIds] = useState<ReadonlySet<string>>(() => new Set())
   const [overlay, setOverlay] = useState<Overlay | undefined>()
   const [menu, setMenu] = useState<PreviewMenuState | undefined>()
 
@@ -125,6 +126,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
     setDisabledAll(false)
     setShowArchived(true)
     setSelectedId(undefined)
+    setCollapsedIds(new Set())
     setOverlay(undefined)
     setMenu(undefined)
   }
@@ -162,6 +164,15 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
           interactive
           selectedId={selectedId}
           onSelectRow={setSelectedId}
+          collapsedIds={collapsedIds}
+          onToggleCollapse={(workspaceId) => {
+            setCollapsedIds(current => {
+              const next = new Set(current)
+              if (next.has(workspaceId)) next.delete(workspaceId)
+              else next.add(workspaceId)
+              return next
+            })
+          }}
           menuEnabled={!disabledAll}
           menuOpenId={menu?.workspaceId}
           onOpenMenu={(workspaceId, anchor) => { setMenu({ workspaceId, anchor }) }}
