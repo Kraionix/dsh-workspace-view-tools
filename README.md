@@ -4,7 +4,7 @@ Read-only Workspace sidebar enhancements for **DeepSeek Harness (DSH) 0.3.0-rc.2
 
 > This branch keeps the native Workspace-row slot variant. It requires a DSH build that exposes the three Workspace-row child slots (fork branch `feat/workspace-row-slots`). The `main` branch uses contracted DOM injection and works on stock DSH 0.3.0-rc.2 without a fork.
 
-Workspace view tools adds pins, folder colours, emoji tags, local notes, status rollups, archive-aware visibility, and live settings previews to the DSH Workspace list. It never changes Workspace or Session data, archive state, or titles.
+Workspace view tools adds pins, folder colours, emoji tags, local notes, status rollups, archive-aware visibility, and live settings previews to the DSH Workspace list. The live preview cards and the Interactive preview tab render one canonical Workspace preview that shares the production row widgets and matches the stock sidebar geometry. It never changes Workspace or Session data, archive state, or titles.
 
 ![Workspace view tools — Interactive preview tab](docs/assets/interactive-preview.png)
 
@@ -17,8 +17,8 @@ Workspace view tools adds pins, folder colours, emoji tags, local notes, status 
 - **Folder colours** — seven editable light/dark colour pairs for the folder glyph and/or Workspace title.
 - **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX.
 - **Archive-aware folders** — hide and dim Workspaces whose own Sessions are archived, while keeping pinned rows visible.
-- **Native-slot integration** — in-row widgets use the three native Workspace-row child slots; a narrow DOM enhancer handles only folder/title colour, archive hide/dim, and pinned-first CSS order.
-- **Live previews** — every feature row and editor includes an HTML/CSS/inline-SVG preview of a synthetic Workspace fragment, plus a larger Interactive preview tab.
+- **Native-slot integration** — status, tag/comment controls, pins, hover actions, and hover status lines use the three native Workspace-row child slots; a narrow DOM enhancer applies only folder/title colour, archive hide/dim, and pinned-first CSS order.
+- **One canonical Workspace preview** — every feature row, nested switch, palette editor, and tag editor includes a compact live preview of the same Workspace preview used by the Interactive preview tab. Both render the shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry over one synthetic fixture; the larger tab adds row menus, overlays, and demo-only toolbar controls.
 
 ## Requirements
 
@@ -74,11 +74,11 @@ The plugin adds **Settings → Workspace view tools**, with two top tabs:
 
 ### Settings tab
 
-The Settings tab keeps the feature switches, nested sub-settings, palette editor, tag editor, and Save/Discard bar. Every feature row, nested switch, palette editor, and tag editor includes a live preview card of a synthetic Workspace fragment with one to three placeholder Session rows. Previews use inline HTML, CSS, and SVG only; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
+The Settings tab keeps the feature switches, nested sub-settings, palette editor, tag editor, and Save/Discard bar. Every feature row, nested switch, palette editor, and tag editor includes a compact live preview card of the canonical synthetic Workspace tree with one to three Session rows. Cards are inert viewports of the same preview component and row widgets used by the Interactive preview tab; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
 
 ![Settings tab with live preview cards](docs/assets/settings-cards.png)
 
-*The Settings tab shows live previews for each feature and editor; the screenshot uses only synthetic data.*
+*The Settings tab shows the canonical Workspace preview in the Pins card; the screenshot uses only synthetic data.*
 
 - **Folder indicators** — `Root workspace indicator` and `Subagent activity`.
 - **Folder colours** — `Colour folder glyph` and `Colour Workspace title`.
@@ -88,20 +88,23 @@ The Settings tab keeps the feature switches, nested sub-settings, palette editor
 
 ### Interactive preview tab
 
-The **Interactive preview** tab renders a larger, scrollable synthetic Workspace tree with eight Workspaces and eleven Sessions. It reuses the production projection logic over local component state, so you can click through pins, status details, Session status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft.
+The **Interactive preview** tab renders the same canonical preview as a larger, scrollable synthetic Workspace tree with eight Workspaces and eleven Sessions. It uses the production projection logic and shared row widgets over local component state, so you can use the row menu and icons to exercise pins, status details, Session status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft. The shared overlays (tag menu, colour menu, note dialog, status tree, Markdown renderer) stay one implementation.
 
 - **Disable all features** turns every plugin feature off for the preview snippet only; it does not change your settings or saved preferences.
 - **Hide archived / Show archived** toggles archive-aware hiding and dimming.
 - **Reset demo** restores the synthetic fixture.
+- Selecting a Session exposes **cycle status** and **archive/restore** demo buttons in the footer outside the simulated rows.
 
 ## Architecture
 
 ![Workspace view tools architecture](docs/assets/architecture.svg)
 
-- **Native slots** — status, tag/comment/pin widgets, hover actions, and hover details register through the three Workspace-row slots and `shell.overlay`; the stylesheet and popovers live in the overlay layer.
-- **Narrow DOM enhancer** — `DomRowSurface` only selects `[data-row-key^="workspace:"][role="treeitem"]` and `[class*="groupSection"]` and applies contracted presentation hooks (`data-wvt-*`, `wvt-hidden`, `wvt-dim`, CSS `order`). It clears all hooks on suspension or disposal.
-- **Fail-closed contract gate** — features activate only when settings, a tree snapshot, all three native row slots, and an active decoration mode are present.
-- **No fork or monkey patch** — the plugin does not shadow the sidebar, fork DSH, or patch shipped modules.
+- **Native slots** — `NativeSlotSource` registers status, tag/comment/pin widgets, hover actions, and hover details through `sidebar.workspaces.workspace.row.trailing`, `...row.action`, `...row.hover`, and `shell.overlay` (stylesheet and popovers). Row components subscribe to the runtime with `useSyncExternalStore`.
+- **Narrow DOM enhancer** — `DomRowSurface` is the only module touching shipped row markup. It selects only `[data-row-key^="workspace:"][role="treeitem"]` and `[class*="groupSection"]` and applies contracted presentation hooks (`data-wvt-*`, `wvt-hidden`, `wvt-dim`, CSS `order`); it clears all hooks on suspension or disposal.
+- **One visual kit** — `src/client/ui/workspace/row-widgets.tsx` holds the shared presentational status, tag, comment, pin indicator, and pin action widgets. Feature modules only register behavior and menus; `DomRowSurface` (and the slot branch) render the same widgets as the preview. `WorkspacePreview` is the single Workspace row/tree shell; it speaks the production DOM contract (`data-wvt-row`, colour attributes, `.wvt-resting`, `.wvt-actions`, widget classes) and reads `WORKSPACE_VIEW_METRICS` (32px rows, 14px/20px titles, 16×20px leading slot, 36px header, 28px header buttons). `PreviewFrame` owns the compact/full viewport; `preview-model.ts` owns the one synthetic fixture and local-only preview transitions, and `preview-scenarios.ts` declares each card's fixture slice and feature variation.
+- **Public shell slots** — only the stock `settings.section`, `settings.section.icon`, and `shell.overlay` slots are used (the last owns the plugin stylesheet and popovers). No native Workspace-row slots are required.
+- **Fail-closed contract gate** — features activate only when settings, a tree snapshot, all three native row slots, and an active decoration mode are present. There is no compatibility allow-list or forced mode.
+- **No shadow sidebar or monkey patch** — the plugin does not shadow the sidebar, fork DSH, or patch shipped modules.
 
 ## Privacy and local data
 
@@ -120,21 +123,23 @@ All commands run from the repository root:
 ```sh
 npm install
 npm run typecheck
-npm test              # 46 domain/application tests + 17 jsdom adapter tests
+npm test              # 50 domain/application tests + 19 jsdom adapter tests
 npm run build         # dist/index.js and dist/client.js
 node scripts/smoke-dist.mjs
 npm run check         # typecheck + tests + build
-node scripts/probe-surface.mjs   # optional live DSH Web probe
+npm run probe               # optional live DSH Web DOM contract probe
+npm run probe:preview       # optional live preview-vs-sidebar geometry parity probe
+npm run docs:capture        # regenerate docs screenshots from the live canonical preview (dark and light)
 ```
 
-The live probe is read-only and expects CDP at `http://127.0.0.1:9222` and the DSH Web app at `http://127.0.0.1:3079`; override with `DSH_CDP_URL` and `DSH_APP_URL`. It prints JSON assertions and captures no screenshots.
+The live probes expect CDP at `http://127.0.0.1:9222` and the DSH Web app at `http://127.0.0.1:3079`; override with `DSH_CDP_URL` and `DSH_APP_URL`. `npm run probe` is read-only and captures no screenshots. `npm run probe:preview` opens **Settings → Workspace view tools** (both preview tabs) and compares computed row, header, leading-slot, padding, gap, and widget sizes against the live sidebar without changing settings or storage. `npm run docs:capture` writes the documentation images from the synthetic preview only, toggles the app theme to capture light/dark detail images, and restores the original theme without capturing the real sidebar.
 
-See [AGENTS.md](AGENTS.md) for contributor and coding-agent instructions, and [docs/BEHAVIOR.md](docs/BEHAVIOR.md) for the full behavior and slot contract.
+See [AGENTS.md](AGENTS.md) for contributor and coding-agent instructions, and [docs/BEHAVIOR.md](docs/BEHAVIOR.md) for the full behavior and DOM contract.
 
 ## Limitations
 
-- The plugin requires a DSH build exposing the three Workspace-row slots; a stock DSH 0.3.0-rc.2 release without them leaves decorations off.
-- Folder/title colour, archive hide/dim, and pinned-first order depend on the contracted row anchors; markup changes degrade only those effects while native slots keep status, actions, and hover content working.
+- The plugin requires a DSH build exposing the three Workspace-row slots; a stock DSH 0.3.0-rc.2 release without them leaves decorations off. Preview geometry mirrors the shipped sidebar through `WORKSPACE_VIEW_METRICS`; update it when the supported DSH row geometry changes and rerun `npm run probe:preview`.
+- Folder/title colour, archive hide/dim, and pinned-first order depend on the contracted row anchors (`projectRow`, `groupSection`); markup changes degrade only those effects while native slots keep status, actions, and hover content working.
 - Flat view has no Workspace rows and is an explicit non-goal.
 - DSH 0.3 has no per-Workspace archive API; native **Archive all sessions** remains the only workspace-level archive action.
 - Session pins remain the shipped DSH feature; this plugin pins Workspace folders only.

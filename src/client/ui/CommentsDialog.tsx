@@ -5,7 +5,7 @@ import { LIMITS } from '../../shared/defaults.ts'
 import type { Translate } from '../../shared/i18n.ts'
 import type { RowModel } from '../../shared/types.ts'
 import { DialogShell } from './DialogShell.tsx'
-import { CommentMarkdown } from './markdown/CommentMarkdown.tsx'
+import { CommentContent } from './CommentContent.tsx'
 import { Button } from './stock/Button.tsx'
 
 export interface CommentsDialogProps {
@@ -65,9 +65,7 @@ export function CommentsDialog(props: CommentsDialogProps): React.ReactNode {
       <div className="wvt-modal-body">
         {mode === 'read' ? (
           <>
-            {markdown
-              ? <div className="wvt-comment-read">{renderRead(row.note?.text ?? '')}</div>
-              : <div className="wvt-comment-text">{row.note?.text ?? ''}</div>}
+            <CommentContent text={row.note?.text ?? ''} markdown={markdown} />
             <div className="wvt-comment-meta">
               {row.note !== undefined && row.note.updatedAt > 0
                 ? t('note.edited', { date: new Date(row.note.updatedAt).toLocaleString('en') })
@@ -95,8 +93,4 @@ export function CommentsDialog(props: CommentsDialogProps): React.ReactNode {
       </div>
     </DialogShell>
   )
-}
-
-function renderRead(text: string): React.ReactNode {
-  return <CommentMarkdown text={text} />
 }

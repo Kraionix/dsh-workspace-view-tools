@@ -3,7 +3,7 @@
 import React from 'react'
 import type { FeatureModule } from '../application/feature-types.ts'
 import { EmojiGlyph, TagIcon } from '../ui/icons.tsx'
-import { Tooltip } from '../ui/stock/Tooltip.tsx'
+import { TagWidget } from '../ui/workspace/row-widgets.tsx'
 
 export const tagsModule: FeatureModule = {
   id: 'tags',
@@ -12,30 +12,7 @@ export const tagsModule: FeatureModule = {
     const tags = context.settings.tagPalette
     const icons = tags.map(tag => menus.addIcon(`workspace-view.tag.${tag.id}`, () => <EmojiGlyph emoji={tag.emoji} />))
     const defaultIcon = menus.addIcon('workspace-view.tag.default', TagIcon)
-    const offSlot = slots.register('resting.tag', ({ row }) => {
-      const tag = row.tagId === undefined ? undefined : tags.find(entry => entry.id === row.tagId)
-      if (tag === undefined) return null
-      const description = t('row.tagChange', { label: tag.label })
-      return (
-        <Tooltip label={description}>
-          <button
-            type="button"
-            data-wvt-slot="tag"
-            data-wvt-anchor="tag"
-            className="wvt-tag-action"
-            aria-label={description}
-            aria-haspopup="menu"
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              actions.openTag(row.id, event.currentTarget)
-            }}
-          >
-            {tag.emoji}
-          </button>
-        </Tooltip>
-      )
-    })
+    const offSlot = slots.register('resting.tag', props => <TagWidget {...props} />)
     const offMenu = menus.add({
       id: 'workspace-view.tag',
       order: 56,

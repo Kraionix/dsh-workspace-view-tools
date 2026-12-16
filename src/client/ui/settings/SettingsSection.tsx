@@ -16,7 +16,7 @@ import { ChevronIcon } from '../icons.tsx'
 import { ColorPicker } from './ColorPicker.tsx'
 import { SettingsPreview } from './SettingsPreview.tsx'
 import { TagEmojiPicker } from './TagEmojiPicker.tsx'
-import { WorkspaceSandbox } from './WorkspaceSandbox.tsx'
+import { InteractivePreview } from './InteractivePreview.tsx'
 
 export interface SettingsSectionProps {
   t: Translate
@@ -480,7 +480,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
       </div>
       ) : (
         <div className="wvt-tab-panel" role="tabpanel" id="wvt-panel-preview" aria-labelledby="wvt-tab-preview">
-          <WorkspaceSandbox draft={draft} t={t} />
+          <InteractivePreview draft={draft} t={t} />
         </div>
       )}
 

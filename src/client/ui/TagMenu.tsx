@@ -13,7 +13,7 @@ export interface TagMenuProps {
   onSave(tagId: string | undefined): void
 }
 
-function CheckGlyph(): React.ReactNode {
+export function MenuCheckGlyph(): React.ReactNode {
   return (
     <svg className="wvt-tag-option-check" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
       <path d="m2.8 7.3 2.8 2.8 5.6-6.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -62,7 +62,7 @@ export function TagMenu(props: TagMenuProps): React.ReactNode {
       >
         <span className="wvt-tag-option-icon" aria-hidden="true"><TagIcon /></span>
         <span className="wvt-tag-option-label">{t('tag.none')}</span>
-        {row.tagId === undefined ? <CheckGlyph /> : null}
+        {row.tagId === undefined ? <MenuCheckGlyph /> : null}
       </button>
       {tags.length > 0 ? <div className="wvt-tag-separator" role="separator" /> : null}
       {tags.map(tag => (
@@ -76,7 +76,7 @@ export function TagMenu(props: TagMenuProps): React.ReactNode {
         >
           <span className="wvt-tag-option-icon" aria-hidden="true">{tag.emoji}</span>
           <span className="wvt-tag-option-label">{tag.label}</span>
-          {row.tagId === tag.id ? <CheckGlyph /> : null}
+          {row.tagId === tag.id ? <MenuCheckGlyph /> : null}
         </button>
       ))}
     </div>
