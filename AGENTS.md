@@ -4,7 +4,7 @@ Instructions for coding agents and contributors working in this repository.
 
 ## Project
 
-`@local/dsh-workspace-view-tools` is a read-only DeepSeek Harness (DSH) plugin that enhances the Workspace sidebar. It targets DSH `0.3.0-rc.2` (`engines.dsh: ^0.3.0-rc.2`) and is versioned independently in `package.json` (currently `0.1.0`).
+`@local/dsh-workspace-view-tools` is a read-only DeepSeek Harness (DSH) plugin that enhances the Workspace sidebar. It targets DSH `0.3.0-rc.2` (`engines.dsh: ^0.3.0-rc.2`) and is versioned independently in `package.json` (currently `0.1.1`).
 
 ## Source of truth
 
@@ -28,13 +28,16 @@ npm run build
 node scripts/smoke-dist.mjs
 npm run check
 npm run probe   # read-only live DSH Web check; requires CDP on :9222
+npm run probe:preview   # live preview-vs-sidebar geometry parity check
+npm run docs:capture    # regenerate docs screenshots from the live synthetic preview
 ```
 
-`npm run check` runs typecheck, all tests, and the build. Run `node scripts/smoke-dist.mjs` after `npm run build`. The live probe accepts `DSH_CDP_URL` and `DSH_APP_URL` overrides and captures no screenshots.
+`npm run check` runs typecheck, all tests, and the build. Run `node scripts/smoke-dist.mjs` after `npm run build`. The live probes accept `DSH_CDP_URL` and `DSH_APP_URL` overrides. `probe` captures no screenshots; `probe:preview` asserts preview geometry and widget sizes against the live sidebar; `docs:capture` writes the docs images from the synthetic preview only and restores the original theme.
 
 ## Architecture and boundaries
 
 - Layers: `src/shared` (types, defaults, identity, i18n helpers), `src/host` (Config schema and auto-page suppression), and `src/client/{domain,application,ports,adapters,features,ui,composition}`. Domain and application code stays React-free and DOM-free.
+- One canonical Workspace visual kit: `src/client/ui/workspace/row-widgets.tsx` owns shared presentational status/tag/comment/pin widgets used by both production feature slots and previews; `workspace-preview.tsx` is the single preview row/tree shell speaking the production DOM contract and `metrics.ts` holds the DSH-parity geometry; `preview-frame.tsx` owns compact/full frame treatment. `src/client/application/preview-model.ts` owns the synthetic fixture and local-only transitions; `preview-scenarios.ts` declares each card's scenario. Do not add a second preview row/widget implementation.
 - In-row widgets use contracted DOM injection: `DomRowSurface` is the **only** module allowed to create, move, or remove shipped row nodes. It injects `span[data-wvt-resting]` between the title and native action strip and `span[data-wvt-actions]` inside the direct native `rowActions` child, renders internal feature slots through React portals from a body-level plugin root, and applies only presentation hooks (`data-wvt-*`, `wvt-hidden`, `wvt-dim`, CSS `order`). Keep every selector in `src/client/adapters/dom/selectors.ts`, limited to the workspace tree, Workspace rows, direct `rowActions`, `groupSection`, and hover-card `hoverContent`/anchor-name anchors. `WorkspaceHoverStatus` appends the hover status block to the open native hover card. Clear injected nodes, hooks, observers, portals, and pending frames on suspension and disposal.
 - Public slots are used only where stock DSH declares them: `settings.section`, `settings.section.icon`, and `shell.overlay` (stylesheet and popovers). Do not require native Workspace-row slots, fork DSH, shadow the sidebar, or monkey-patch shipped modules.
 - Wiring goes through public client services (`slots`, `settings.section`, `contextMenus`, `workspaces`, `sessions`, `uiWorkspace`, `modules`) and `ctx.effect`; do not add Host, storage, or API changes for Workspace or Session data.
@@ -44,8 +47,8 @@ npm run probe   # read-only live DSH Web check; requires CDP on :9222
 ## Settings and previews
 
 - The settings page has two top tabs: **Settings** and **Interactive preview**. Keep the exact English labels and ARIA tab semantics.
-- `SettingsPreview` renders per-item preview cards as live HTML/CSS/inline SVG using synthetic Workspace fragments only. Each preview must contain one to three placeholder Session rows and no image files, screenshots, external requests, or real Workspace data. Previews follow the draft settings/theme and mute when their feature is off.
-- `WorkspaceSandbox` renders a larger scrollable synthetic tree (currently eight Workspaces and eleven Sessions) over local component state using production `projectRows`. Its row controls must exercise real feature behavior without writing to real storage.
+- `SettingsPreview` renders per-item compact cards from the canonical `WorkspacePreview` over the synthetic fixture only. Each card must contain one to three Session rows and no image files, screenshots, external requests, or real Workspace data. Cards are inert viewports of the same component/widgets as production and the Interactive preview; they follow the draft settings/theme and mute when their feature is off.
+- `InteractivePreview` renders the canonical `WorkspacePreview` as a larger scrollable synthetic tree (eight Workspaces and eleven Sessions) over local component state using production `projectRows`. Its row menu, row widgets, shared overlays, and footer demo controls must exercise real feature behavior without writing to real storage.
 - **Disable all features** must force features off for the snippet only without modifying the settings draft; **Reset demo** restores the fixture; **Hide archived / Show archived** toggles only the synthetic archive filter.
 - Comments use the safe Markdown renderer: raw HTML stays literal, images do not fetch, only `http`/`https`/`mailto` links become anchors, and GFM tables and KaTeX are supported.
 - UI copy is English only. Add new strings to `src/client/i18n/en.ts` and keep `locale/en.json` metadata in sync.
@@ -63,14 +66,14 @@ npm run probe   # read-only live DSH Web check; requires CDP on :9222
 ## Public repository hygiene
 
 - Never commit secrets, tokens, cookies, private keys, credentials, or personal data.
-- Do not include real Workspace titles, paths, comments, Session IDs, or screenshots of a real sidebar in docs, tests, fixtures, or issues. Use the synthetic fixtures in `SettingsPreview` and `WorkspaceSandbox`.
+- Do not include real Workspace titles, paths, comments, Session IDs, or screenshots of a real sidebar in docs, tests, fixtures, or issues. Use the synthetic `createPreviewFixture` world and the canonical preview capture pipeline.
 - Keep README assets under `docs/assets/` and reference them with repository-relative paths and descriptive alt text.
 - Keep local caches, `test/.build/`, logs, and environment files out of version control; `dist/` is intentionally tracked for GitHub URL installs. See `.gitignore`.
 
 ## Before opening a pull request
 
-1. Run `npm run check`. All 46 unit tests, 23 jsdom adapter tests, typecheck, and build must pass.
+1. Run `npm run check`. All 50 unit tests, 25 jsdom adapter tests, typecheck, and build must pass.
 2. Run `node scripts/smoke-dist.mjs`.
-3. If a DSH Web page is available, run `npm run probe` and report its JSON result.
+3. If a DSH Web page is available, run `npm run probe` and `npm run probe:preview` and report their JSON results.
 4. Review the diff for accidental secrets, local absolute paths, real user data, and stale version or documentation references.
 5. Update `README.md` and `docs/BEHAVIOR.md` when behavior, settings, installation, or limitations change. Keep `docs/DETAIL.md` as one feature-image line per DSH plugin-detail guidance.

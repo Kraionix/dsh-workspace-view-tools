@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="arch-title arch-desc">
   <title id="arch-title">Workspace view tools architecture</title>
-  <desc id="arch-desc">A contracted DOM surface injects resting and action containers into stock DSH Workspace rows and appends status lines to the native hover card, using CSS anchor names to link each card. The plugin runtime turns settings, preferences, and tree state through projectRows into React portals, row presentation hooks, and the public shell overlay. Host Config and localStorage stay local and read-only toward Workspace and Session data.</desc>
+  <desc id="arch-desc">A contracted DOM surface injects resting and action containers into stock DSH Workspace rows and appends status lines to the native hover card, using CSS anchor names to link each card. The plugin runtime turns settings, preferences, and tree state through projectRows into React portals, row presentation hooks, and the public settings section. One canonical preview host shares the same row widgets and DOM contract for live settings cards, the interactive preview, and documentation screenshots. Host Config and localStorage stay local and read-only toward Workspace and Session data.</desc>
   <defs>
     <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#17181c"/>
@@ -59,7 +59,7 @@
   <rect class="card" x="72" y="336" width="270" height="104" rx="11"/>
   <text class="card-title" x="88" y="362">Public stock slots</text>
   <text class="mono" x="88" y="386">shell.overlay · styles + popovers</text>
-  <text class="mono" x="88" y="404">settings.section · settings page</text>
+  <text class="mono" x="88" y="404">settings.section · settings + previews</text>
   <text class="note" x="72" y="468">No fork, shadow sidebar, or monkey patch</text>
 
   <!-- Plugin runtime panel -->
@@ -76,15 +76,15 @@
   <text class="mono" x="478" y="352">projectArchive · projectOrder</text>
   <rect class="card" x="462" y="376" width="244" height="108" rx="11"/>
   <text class="card-title" x="478" y="402">Adapters</text>
-  <text class="mono" x="478" y="424">DomRowSurface · portals</text>
-  <text class="mono" x="478" y="442">WorkspaceHoverStatus</text>
+  <text class="mono" x="478" y="424">DomRowSurface · portals · hover</text>
+  <text class="mono" x="478" y="442">WorkspacePreview · row widgets</text>
   <text class="mono" x="478" y="460">shell.overlay · settings page</text>
-  <text class="note" x="462" y="508">Feature modules sync via internal slot registry</text>
+  <text class="note" x="462" y="508">Shared row widgets feed production and previews</text>
 
   <!-- Visible results panel -->
   <rect class="panel" x="802" y="122" width="350" height="396" rx="16"/>
   <text class="panel-head" x="826" y="158">What you see</text>
-  <text class="panel-sub" x="826" y="178">Workspace sidebar and settings</text>
+  <text class="panel-sub" x="826" y="178">Sidebar, settings previews, screenshots</text>
   <rect class="card" x="826" y="196" width="302" height="50" rx="10"/>
   <circle cx="846" cy="221" r="4" class="accent-teal"/>
   <text class="card-body" x="860" y="225">Status dots, subagent count, pins</text>
@@ -119,5 +119,5 @@
   <rect class="privacy" x="48" y="548" width="1104" height="66" rx="13"/>
   <circle cx="72" cy="581" r="5" class="accent-teal"/>
   <text class="privacy-text" x="90" y="576"><tspan class="privacy-strong">Privacy by design:</tspan> no Host persistence of Workspace or Session data; local pins, colours, tags, notes and</text>
-  <text class="privacy-text" x="90" y="596">view mode stay in browser storage. Settings previews use synthetic fragments only.</text>
+  <text class="privacy-text" x="90" y="596">view mode stay in browser storage. Settings previews and docs screenshots use synthetic data only.</text>
 </svg>

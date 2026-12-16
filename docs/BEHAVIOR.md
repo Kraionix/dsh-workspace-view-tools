@@ -1,6 +1,6 @@
 # Workspace view tools
 
-Read-only enhancements for the shipped Workspace list, version 0.1.0 on DSH
+Read-only enhancements for the shipped Workspace list, version 0.1.1 on DSH
 0.3.0-rc.2. The plugin never changes Workspace or Session data, archive state,
 or titles. Settings live in Host Config; pins, colours, tags, and comments live
 in the browser's existing local-storage keys.
@@ -65,6 +65,20 @@ in the browser's existing local-storage keys.
   coalesced animation frame, and clears injected containers, the root host,
   hooks, observers, hover blocks, and pending frames on suspension or disposal.
   There is no shadow sidebar or fork.
+- **One canonical Workspace visual kit.** Shared presentational row widgets in
+  `src/client/ui/workspace/row-widgets.tsx` render status, tag, comment, resting pin
+  indicator, and hover pin action. Feature modules register behavior, menus, and
+  actions but do not duplicate widget markup; production hosts and previews render
+  the same components. `WorkspacePreview` is the single synthetic row/tree shell:
+  its rows carry `data-wvt-row`, the same colour attributes, `.wvt-resting` /
+  `.wvt-actions` containers, and widget classes as production, and its geometry
+  comes from `WORKSPACE_VIEW_METRICS` (32px rows, 14px/20px titles, 16×20px
+  leading slot, 36px header with 28px buttons, normal-case `Workspaces` label).
+  `PreviewFrame` owns the compact card and full preview viewport treatment;
+  `preview-model.ts` owns the one synthetic fixture and local-only preview
+  transitions; `preview-scenarios.ts` declares each preview card as a fixture
+  slice plus feature variation. Shared overlays (tag menu, colour menu, note
+  dialog, status tree, Markdown renderer) stay one implementation.
 
 ## Empty and list views
 
@@ -81,16 +95,21 @@ workspace activation calls native `uiWorkspace.openWorkspace`; Sessions use
 Open **Settings -> Workspace view tools** from the Plugins row. The Features
 card is collapsible like the editor cards; it starts open and is component-local.
 Every feature row, nested sub-switch, palette editor, and tag editor includes a
-live HTML preview card of a synthetic Workspace fragment with one to three
-placeholder Session rows per preview. Previews are inline SVG/CSS, follow the
-draft settings and theme, and contain no screenshots or real Workspace data.
+compact live preview card rendered from the canonical Workspace preview with one
+to three Session rows per card. Cards are inert viewports of the same preview
+component and shared row widgets as production and the Interactive preview tab;
+they follow the draft settings and theme and contain no screenshots or real
+Workspace data.
 The settings page has two top tabs: **Settings** and **Interactive preview**.
-The preview tab renders a larger scrollable synthetic Workspace tree with eight
-folders and eleven Sessions. Row controls test pins, status details, status
-cycling, folder colours, tags, comments, subagent activity, and archive state;
-the palette and tag editors update it from the draft settings. Its **Disable
-all features** button turns every plugin feature off for that snippet only, and
-**Show archived** toggles archive-aware hiding and dimming.
+The preview tab renders the same canonical preview as a larger scrollable
+synthetic Workspace tree with eight folders and eleven Sessions. The row menu
+and row icons test pins, status details, folder colours, tags, comments, and
+subagent activity; selecting a Session exposes status cycling and archive or
+restore demo buttons in the footer, and the palette and tag editors update the
+preview from the draft settings. Demo-only controls (Disable all features, Reset
+demo, Show/Hide archived, cycle status, archive/restore) stay outside the
+simulated rows. **Disable all features** turns every plugin feature off for that
+snippet only; **Show archived** toggles archive-aware hiding and dimming.
 Under Folder indicators: `Root workspace indicator` and `Subagent activity`.
 Under Folder colours: `Colour folder glyph` and `Colour Workspace title`.
 Under Comments: `Render Markdown`. `Archive-aware folders` is a top-level
@@ -116,6 +135,12 @@ and `shell.overlay` slots; the stylesheet and popovers render in the overlay
 layer. `scripts/probe-surface.mjs` is a read-only live check for injected row
 containers and widgets, the stylesheet host, row presentation hooks, hover
 lines, and the absence of stale legacy hooks.
+`scripts/probe-preview.mjs` opens **Settings → Workspace view tools** and checks
+the canonical preview geometry against the live sidebar (row/title/leading-slot
+dimensions, padding, gap, header label and buttons, widget sizes) in both the
+compact and full preview variants. `scripts/capture-docs.mjs` regenerates the
+documentation images from the live app's synthetic preview only, including a
+light/dark pass and restoring the original theme.
 
 ## Local data
 

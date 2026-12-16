@@ -11,7 +11,7 @@ const outdir = join(root, 'test', '.build')
 rmSync(outdir, { recursive: true, force: true })
 mkdirSync(outdir, { recursive: true })
 
-const entries = ['runtime', 'row-surface', 'hover-status', 'status-tree', 'settings-section', 'tree-store']
+const entries = ['runtime', 'row-surface', 'hover-status', 'row-widgets', 'status-tree', 'settings-section', 'tree-store']
 for (const name of entries) {
   await build({
     entryPoints: [join(root, `test/adapters/${name}.test.ts`)],

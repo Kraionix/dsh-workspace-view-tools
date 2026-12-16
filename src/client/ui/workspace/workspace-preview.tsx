@@ -1,0 +1,222 @@
+/** Canonical synthetic Workspace view shared by every settings preview surface.
+ * The row/tree shell mirrors the shipped DSH 0.3.0-rc.2 sidebar geometry and
+ * speaks the production plugin DOM contract; plugin widgets come from the
+ * same row-widget components used by the production hosts. */
+
+import React, { useMemo, type CSSProperties } from 'react'
+import type { Translate } from '../../../shared/i18n.ts'
+import type { PluginSettings, RowModel, StatusState, WorkspaceRecord } from '../../../shared/types.ts'
+import { ROOT_ORDER_KEY } from '../../domain/pin-order.ts'
+import { buildGraph } from '../../domain/graph.ts'
+import { runningSubagentCount, sessionActivity } from '../../domain/activity.ts'
+import { subagentLine } from '../../application/status-summary.ts'
+import type { FeatureActions } from '../../application/actions.ts'
+import type { PreviewModel, PreviewSession } from '../../application/preview-model.ts'
+import { CommentContent } from '../CommentContent.tsx'
+import { StateDot } from '../stock/StateDot.tsx'
+import {
+  ChevronRightIcon, FolderCloseIcon, FolderOpenIcon, MoreIcon, ProjectAddIcon, SearchIcon, SlidersIcon,
+} from '../stock/workspace-icons.tsx'
+import { WORKSPACE_VIEW_METRICS as M } from './metrics.ts'
+import { RowActionWidgets, RowRestingWidgets } from './row-widgets.tsx'
+
+export interface WorkspacePreviewProps {
+  readonly model: PreviewModel
+  readonly settings: PluginSettings
+  readonly t: Translate
+  readonly actions: FeatureActions
+  readonly selectedId?: string
+  readonly onSelectRow?: (id: string) => void
+  readonly interactive?: boolean
+  readonly showHeader?: boolean
+  readonly className?: string
+  readonly notePreview?: boolean
+  readonly calloutSubagents?: boolean
+  readonly menuEnabled?: boolean
+  readonly menuOpenId?: string
+  readonly onOpenMenu?: (workspaceId: string, anchor: HTMLElement) => void
+}
+
+const METRICS_STYLE = {
+  '--wvt-wp-row-height': `${M.rowHeight}px`,
+  '--wvt-wp-title-size': `${M.titleSize}px`,
+  '--wvt-wp-title-line': `${M.titleLine}px`,
+  '--wvt-wp-leading-width': `${M.leadingWidth}px`,
+  '--wvt-wp-leading-height': `${M.leadingHeight}px`,
+  '--wvt-wp-row-gap': `${M.rowGap}px`,
+  '--wvt-wp-group-gap': `${M.groupGap}px`,
+  '--wvt-wp-row-padding': `${M.rowPadding}px`,
+  '--wvt-wp-label-gap': `${M.labelGap}px`,
+  '--wvt-wp-paint-inset': `${M.paintInset}px`,
+  '--wvt-wp-indent-step': `${M.indent}px`,
+  '--wvt-wp-header-height': `${M.headerHeight}px`,
+  '--wvt-wp-header-label-size': `${M.headerLabelSize}px`,
+  '--wvt-wp-header-label-line': `${M.headerLabelLine}px`,
+  '--wvt-wp-header-button': `${M.headerButton}px`,
+  '--wvt-wp-panel-padding-block': `${M.panelPaddingBlock}px`,
+  '--wvt-wp-panel-padding-inline': `${M.panelPaddingInline}px`,
+  '--wvt-wp-panel-width': `${M.panelWidth}px`,
+} as CSSProperties
+
+function sessionState(model: PreviewModel, session: PreviewSession): StatusState | 'idle' {
+  const status = model.tree.statuses.get(session.id)
+  const subagents = runningSubagentCount(model.tree, session.id)
+  return sessionActivity(status, session.state === 'ongoing', subagents, true).state ?? 'idle'
+}
+
+export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode {
+  const { model, settings, t, actions, selectedId, onSelectRow, interactive = false, showHeader = true } = props
+  const graph = useMemo(() => buildGraph(model.tree.workspaces), [model.tree.workspaces])
+  const fixtureById = useMemo(() => new Map(model.fixture.workspaces.map(workspace => [workspace.id, workspace])), [model.fixture.workspaces])
+  const archivedFilter = model.tree.view.archivedFilter
+
+  function renderSession(workspace: WorkspaceRecord, row: RowModel, session: PreviewSession): React.ReactNode {
+    const visible = archivedFilter === 'show' || archivedFilter === 'only' ? true : !session.archived
+    if (!visible) return null
+    if (archivedFilter === 'only' && !session.archived) return null
+    const state = sessionState(model, session)
+    const selected = selectedId === `session:${session.id}`
+    const style = { '--wvt-wp-indent': `${row.depth * M.indent}px` } as CSSProperties
+    return (
+      <div
+        key={session.id}
+        className={'wvt-wp-row wvt-wp-session-row' + (selected ? ' is-selected' : '') + (session.archived ? ' is-archived' : '')}
+        style={style}
+        data-row-key={`session:${session.id}`}
+        data-wvt-session={session.id}
+        data-state={state}
+        role="treeitem"
+        aria-selected={selected}
+        tabIndex={0}
+        onClick={() => onSelectRow?.(`session:${session.id}`)}
+      >
+        <span className="wvt-wp-session-slot" aria-hidden="true">
+          {state === 'idle' ? null : <StateDot state={state} />}
+        </span>
+        <span className="wvt-wp-session-title">{session.title}</span>
+        <span className="wvt-wp-session-rest">{model.sessionTimes.get(session.id) ?? session.time}</span>
+      </div>
+    )
+  }
+
+  function renderWorkspace(workspace: WorkspaceRecord): React.ReactNode {
+    const row = model.projection.rows.get(workspace.workspaceId)
+    if (row === undefined || row.hidden) return null
+    const source = fixtureById.get(workspace.workspaceId)
+    if (source === undefined) return null
+    const children = graph.children.get(workspace.workspaceId) ?? []
+    const childOrder = model.projection.order.get(workspace.workspaceId) ?? children.map(child => child.workspaceId)
+    const orderedChildren = childOrder
+      .map(id => graph.byId.get(id))
+      .filter((child): child is WorkspaceRecord => child !== undefined)
+    const selected = selectedId === row.id
+    const menuOpen = props.menuOpenId === row.id
+    const style = {
+      '--wvt-wp-indent': `${row.depth * M.indent}px`,
+    } as CSSProperties
+    const classes = 'wvt-wp-row wvt-wp-project-row'
+      + (selected ? ' is-selected' : '')
+      + (menuOpen ? ' is-menu-open' : '')
+      + (row.dim ? ' wvt-dim' : '')
+    const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== undefined
+    const subagentCount = row.status?.subagentCount ?? 0
+    return (
+      <div className="wvt-wp-group" key={workspace.workspaceId} data-wvt-workspace={workspace.workspaceId}>
+        <div
+          className={classes}
+          style={style}
+          data-row-key={`workspace:${workspace.workspaceId}`}
+          data-wvt-row=""
+          data-wvt-color={row.colorId}
+          data-wvt-color-glyph={row.colorId !== undefined && row.colorGlyph === true ? '' : undefined}
+          data-wvt-color-title={row.colorId !== undefined && row.colorTitle === true ? '' : undefined}
+          role="treeitem"
+          aria-expanded="true"
+          aria-selected={selected}
+          tabIndex={0}
+          onClick={() => onSelectRow?.(row.id)}
+        >
+          <span className={'wvt-wp-slot wvt-wp-folder' + (selected ? ' is-active' : '')} aria-hidden="true">
+            <FolderOpenIcon />
+          </span>
+          <span className="wvt-wp-slot wvt-wp-chevron" aria-hidden="true">
+            <ChevronRightIcon />
+          </span>
+          <span className="wvt-wp-projectText">
+            <span className="wvt-wp-title">{row.title}</span>
+          </span>
+          <span className="wvt-resting" data-wvt-resting>
+            <RowRestingWidgets row={row} settings={settings} t={t} actions={actions} />
+          </span>
+          {hasMenu
+            ? (
+                <span className="wvt-wp-rowActions">
+                  <button
+                    type="button"
+                    className="wvt-wp-menu-button"
+                    data-wvt-workspace-menu={row.id}
+                    aria-label={t('preview.actions')}
+                    aria-haspopup="menu"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      props.onOpenMenu?.(row.id, event.currentTarget)
+                    }}
+                  >
+                    <MoreIcon size={14} />
+                  </button>
+                  <span className="wvt-actions" data-wvt-actions>
+                    <RowActionWidgets row={row} settings={settings} t={t} actions={actions} />
+                  </span>
+                </span>
+              )
+            : null}
+        </div>
+        {props.notePreview === true && row.note !== undefined
+          ? (
+              <div className="wvt-wp-note" style={style} data-wvt-preview-note>
+                <CommentContent text={row.note.text} markdown={settings.commentMarkdown} />
+              </div>
+            )
+          : null}
+        {props.calloutSubagents === true && subagentCount > 0
+          ? (
+              <div className="wvt-wp-callout" style={style} data-wvt-preview-callout="subagents">
+                <StateDot state="ongoing" size={10} />
+                <span>{subagentLine(t, subagentCount).label}</span>
+              </div>
+            )
+          : null}
+        {orderedChildren.length > 0
+          ? <div role="group">{orderedChildren.map(child => renderWorkspace(child))}</div>
+          : null}
+        {source.sessions.map(session => renderSession(workspace, row, session))}
+      </div>
+    )
+  }
+
+  const rootOrder = model.projection.order.get(ROOT_ORDER_KEY) ?? graph.roots.map(workspace => workspace.workspaceId)
+  const roots = rootOrder
+    .map(id => graph.byId.get(id))
+    .filter((workspace): workspace is WorkspaceRecord => workspace !== undefined)
+
+  return (
+    <div className={'wvt-wp' + (props.className === undefined ? '' : ' ' + props.className)} style={METRICS_STYLE} data-wvt-preview-host>
+      {showHeader
+        ? (
+            <div className="wvt-wp-header" data-wvt-preview-header>
+              <span className="wvt-wp-heading">{t('preview.heading')}</span>
+              <span className="wvt-wp-head-actions" aria-hidden="true">
+                <span className="wvt-wp-head-button"><SearchIcon size={14} /></span>
+                <span className="wvt-wp-head-button"><SlidersIcon size={16} /></span>
+                <span className="wvt-wp-head-button"><ProjectAddIcon size={16} /></span>
+              </span>
+            </div>
+          )
+        : null}
+      <div className="wvt-wp-body" role="tree">
+        {roots.map(workspace => renderWorkspace(workspace))}
+      </div>
+    </div>
+  )
+}

@@ -2,9 +2,10 @@
 
 import React from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
-import type { RowModel, TagEntry } from '../../../shared/types.ts'
+import type { PaletteEntry, RowModel, TagEntry } from '../../../shared/types.ts'
 import { CommentsDialog } from '../CommentsDialog.tsx'
 import { TagMenu } from '../TagMenu.tsx'
+import { ColorMenu } from './ColorMenu.tsx'
 import { MenuCard } from './MenuCard.tsx'
 import { StatusTree } from './StatusTree.tsx'
 
@@ -12,12 +13,14 @@ export type Overlay =
   | { kind: 'status'; workspaceId: string; anchor?: HTMLElement }
   | { kind: 'note'; workspaceId: string; anchor?: HTMLElement }
   | { kind: 'tag'; workspaceId: string; anchor?: HTMLElement }
+  | { kind: 'color'; workspaceId: string; anchor?: HTMLElement }
 
 export interface OverlayActions {
   close(): void
   saveNote(workspaceId: string, text: string): void
   deleteNote(workspaceId: string): void
   setTag(workspaceId: string, tagId: string | undefined): void
+  setColor(workspaceId: string, colorId: string | undefined): void
   focusWorkspace(id: string): void
   openSession(id: string): void
 }
@@ -55,6 +58,7 @@ export function OverlayLayer(props: {
   overlay: Overlay
   rows: ReadonlyMap<string, RowModel>
   tags: readonly TagEntry[]
+  palette: readonly PaletteEntry[]
   markdown: boolean
   t: Translate
   actions: OverlayActions
@@ -90,6 +94,26 @@ export function OverlayLayer(props: {
           t={t}
           onClose={actions.close}
           onSave={tagId => actions.setTag(row.id, tagId)}
+        />
+      </MenuCard>
+    )
+  }
+  if (overlay.kind === 'color') {
+    return (
+      <MenuCard
+        anchor={overlay.anchor}
+        gap={4}
+        role="menu"
+        ariaLabel={t('menu.color')}
+        className="wvt-popover-tag"
+        onClose={actions.close}
+      >
+        <ColorMenu
+          row={row}
+          palette={props.palette}
+          t={t}
+          onClose={actions.close}
+          onSave={colorId => actions.setColor(row.id, colorId)}
         />
       </MenuCard>
     )

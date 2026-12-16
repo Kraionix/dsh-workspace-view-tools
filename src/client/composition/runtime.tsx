@@ -91,6 +91,7 @@ export class Runtime {
         return { ...current, notes }
       }),
       setTag: (workspaceId, tagId) => this.actions.setTag(workspaceId, tagId),
+      setColor: (workspaceId, colorId) => this.actions.setColor(workspaceId, colorId),
       focusWorkspace: (workspaceId) => {
         this.overlay = undefined
         this.actions.focusWorkspace(workspaceId)
@@ -309,6 +310,7 @@ export class Runtime {
         overlay={this.overlay}
         rows={this.rows.rows}
         tags={this.settings?.tagPalette ?? []}
+        palette={this.settings?.palette ?? []}
         markdown={this.settings?.commentMarkdown ?? true}
         t={this.t}
         actions={this.overlayActions}

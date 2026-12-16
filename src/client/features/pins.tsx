@@ -1,45 +1,17 @@
-/** Folder pins: hover button at the far right and a static indicator at rest. */
+/** Folder pins: shared resting indicator and hover action plus context-menu entries. */
 
 import React from 'react'
 import type { FeatureModule } from '../application/feature-types.ts'
-import { PinIcon } from '../ui/stock/pin.tsx'
-import { Tooltip } from '../ui/stock/Tooltip.tsx'
 import { PinMenuIcon } from '../ui/icons.tsx'
+import { PinActionWidget, PinIndicatorWidget } from '../ui/workspace/row-widgets.tsx'
 
 export const pinsModule: FeatureModule = {
   id: 'pins',
   apply(context) {
     const { t, slots, menus, actions } = context
     const offs = [
-      slots.register('resting.pinIndicator', ({ row }) => {
-        if (!row.pinned) return null
-        return (
-          <span data-wvt-slot="pinIndicator" data-wvt-anchor="pinIndicator" className="wvt-pin-indicator">
-            <PinIcon filled />
-          </span>
-        )
-      }),
-      slots.register('action.pin', ({ row }) => {
-        const label = row.pinned ? t('menu.unpin') : t('menu.pin')
-        return (
-          <Tooltip label={label}>
-            <button
-              type="button"
-              className="wvt-icon-button wvt-pin-action"
-              data-wvt-anchor="pin"
-              aria-label={label}
-              aria-pressed={row.pinned}
-              onClick={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-                actions.togglePin(row.id)
-              }}
-            >
-              <PinIcon filled={row.pinned} />
-            </button>
-          </Tooltip>
-        )
-      }),
+      slots.register('resting.pinIndicator', props => <PinIndicatorWidget {...props} />),
+      slots.register('action.pin', props => <PinActionWidget {...props} />),
       menus.add({
         id: 'workspace-view.pin',
         order: 50,
