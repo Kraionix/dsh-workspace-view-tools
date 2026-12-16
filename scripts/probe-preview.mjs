@@ -116,6 +116,30 @@ async function main() {
   await evaluate("[...document.querySelectorAll('[role=\"tab\"]')].find(t => (t.textContent || '').trim() === 'Interactive preview').click()")
   await sleep(450)
   const full = await evaluate(`(${measure})('full')`)
+  const interaction = await evaluate(`(async () => {
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const frame = document.querySelector('.wvt-preview-frame.is-full');
+    const row = frame?.querySelector('.wvt-wp-project-row[data-row-key="workspace:ws-research"]');
+    if (!row) return null;
+    const indicator = () => frame.querySelector('[data-wvt-workspace="ws-research"] [data-wvt-slot="pinIndicator"]');
+    const before = indicator() ? getComputedStyle(indicator()).display : null;
+    row.click();
+    await wait(90);
+    const after = indicator() ? getComputedStyle(indicator()).display : null;
+    const selected = row.classList.contains('is-selected');
+    const pinAction = frame.querySelector('[data-wvt-workspace="ws-research"] [data-wvt-anchor="pin"]');
+    const pinActionWidth = pinAction?.getBoundingClientRect().width ?? 0;
+    const collapse = frame.querySelector('[data-wvt-collapse="ws-research"]');
+    const sessionsBefore = frame.querySelectorAll('[data-wvt-workspace="ws-research"] [data-wvt-session]').length;
+    collapse?.click();
+    await wait(90);
+    const sessionsCollapsed = frame.querySelectorAll('[data-wvt-workspace="ws-research"] [data-wvt-session]').length;
+    const expanded = collapse?.getAttribute('aria-expanded') ?? null;
+    collapse?.click();
+    await wait(90);
+    const sessionsRestored = frame.querySelectorAll('[data-wvt-workspace="ws-research"] [data-wvt-session]').length;
+    return { before, after, selected, pinActionWidth, sessionsBefore, sessionsCollapsed, expanded, sessionsRestored };
+  })()`)
 
   const assertParity = (variant, report) => {
     const { production: prod, preview: prev } = report
@@ -144,6 +168,15 @@ async function main() {
   assert.deepEqual(full.preview.widgets.comment, { width: 18, height: 20 }, 'comment widget size')
   assert.deepEqual(full.preview.widgets.pin, { width: 24, height: 24 }, 'pin action hit area')
   assert.deepEqual(full.preview.widgets.pinIndicator, { width: 16, height: 20 }, 'pin indicator slot size')
+  assert.ok(interaction !== null, 'interactive preview row is absent')
+  assert.ok(interaction.before !== 'none', 'resting pin indicator must be visible at rest')
+  assert.equal(interaction.after, 'none', 'resting pin indicator must hide when row actions are shown')
+  assert.equal(interaction.selected, true, 'row selection')
+  assert.ok(interaction.pinActionWidth > 0, 'pin action must be visible on the selected row')
+  assert.ok(interaction.sessionsBefore > 0, 'collapsible row must own sessions')
+  assert.equal(interaction.sessionsCollapsed, 0, 'collapsed row hides its sessions')
+  assert.equal(interaction.expanded, 'false', 'collapse toggle aria-expanded')
+  assert.equal(interaction.sessionsRestored, interaction.sessionsBefore, 'expanded row restores its sessions')
 
   await evaluate(CLOSE_DIALOG)
   console.log(JSON.stringify({ ok: true, theme: compact.theme, compact, full }, null, 2))

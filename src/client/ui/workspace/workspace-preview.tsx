@@ -35,6 +35,8 @@ export interface WorkspacePreviewProps {
   readonly menuEnabled?: boolean
   readonly menuOpenId?: string
   readonly onOpenMenu?: (workspaceId: string, anchor: HTMLElement) => void
+  readonly collapsedIds?: ReadonlySet<string>
+  readonly onToggleCollapse?: (workspaceId: string) => void
 }
 
 const METRICS_STYLE = {
@@ -111,14 +113,17 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
       .filter((child): child is WorkspaceRecord => child !== undefined)
     const selected = selectedId === row.id
     const menuOpen = props.menuOpenId === row.id
+    const collapsed = props.collapsedIds?.has(workspace.workspaceId) === true
+    const collapsible = props.onToggleCollapse !== undefined
+    const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== undefined
     const style = {
       '--wvt-wp-indent': `${row.depth * M.indent}px`,
     } as CSSProperties
     const classes = 'wvt-wp-row wvt-wp-project-row'
       + (selected ? ' is-selected' : '')
       + (menuOpen ? ' is-menu-open' : '')
+      + (hasMenu ? ' wvt-wp-has-actions' : '')
       + (row.dim ? ' wvt-dim' : '')
-    const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== undefined
     const subagentCount = row.status?.subagentCount ?? 0
     return (
       <div className="wvt-wp-group" key={workspace.workspaceId} data-wvt-workspace={workspace.workspaceId}>
@@ -131,17 +136,31 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
           data-wvt-color-glyph={row.colorId !== undefined && row.colorGlyph === true ? '' : undefined}
           data-wvt-color-title={row.colorId !== undefined && row.colorTitle === true ? '' : undefined}
           role="treeitem"
-          aria-expanded="true"
+          aria-expanded={!collapsed}
           aria-selected={selected}
           tabIndex={0}
           onClick={() => onSelectRow?.(row.id)}
         >
-          <span className={'wvt-wp-slot wvt-wp-folder' + (selected ? ' is-active' : '')} aria-hidden="true">
-            <FolderOpenIcon />
-          </span>
-          <span className="wvt-wp-slot wvt-wp-chevron" aria-hidden="true">
-            <ChevronRightIcon />
-          </span>
+          <button
+            type="button"
+            className="wvt-wp-toggle"
+            data-wvt-collapse={workspace.workspaceId}
+            aria-label={t(collapsed ? 'preview.expand' : 'preview.collapse', { title: row.title })}
+            aria-expanded={!collapsed}
+            tabIndex={collapsible ? 0 : -1}
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              props.onToggleCollapse?.(workspace.workspaceId)
+            }}
+          >
+            <span className={'wvt-wp-slot wvt-wp-folder' + (selected ? ' is-active' : '')} aria-hidden="true">
+              {collapsed ? <FolderCloseIcon /> : <FolderOpenIcon />}
+            </span>
+            <span className="wvt-wp-slot wvt-wp-chevron" aria-hidden="true">
+              <ChevronRightIcon />
+            </span>
+          </button>
           <span className="wvt-wp-projectText">
             <span className="wvt-wp-title">{row.title}</span>
           </span>
@@ -172,25 +191,31 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
               )
             : null}
         </div>
-        {props.notePreview === true && row.note !== undefined
-          ? (
-              <div className="wvt-wp-note" style={style} data-wvt-preview-note>
-                <CommentContent text={row.note.text} markdown={settings.commentMarkdown} />
-              </div>
-            )
-          : null}
-        {props.calloutSubagents === true && subagentCount > 0
-          ? (
-              <div className="wvt-wp-callout" style={style} data-wvt-preview-callout="subagents">
-                <StateDot state="ongoing" size={10} />
-                <span>{subagentLine(t, subagentCount).label}</span>
-              </div>
-            )
-          : null}
-        {orderedChildren.length > 0
-          ? <div role="group">{orderedChildren.map(child => renderWorkspace(child))}</div>
-          : null}
-        {source.sessions.map(session => renderSession(workspace, row, session))}
+        {collapsed
+          ? null
+          : (
+              <>
+                {props.notePreview === true && row.note !== undefined
+                  ? (
+                      <div className="wvt-wp-note" style={style} data-wvt-preview-note>
+                        <CommentContent text={row.note.text} markdown={settings.commentMarkdown} />
+                      </div>
+                    )
+                  : null}
+                {props.calloutSubagents === true && subagentCount > 0
+                  ? (
+                      <div className="wvt-wp-callout" style={style} data-wvt-preview-callout="subagents">
+                        <StateDot state="ongoing" size={10} />
+                        <span>{subagentLine(t, subagentCount).label}</span>
+                      </div>
+                    )
+                  : null}
+                {orderedChildren.length > 0
+                  ? <div role="group">{orderedChildren.map(child => renderWorkspace(child))}</div>
+                  : null}
+                {source.sessions.map(session => renderSession(workspace, row, session))}
+              </>
+            )}
       </div>
     )
   }

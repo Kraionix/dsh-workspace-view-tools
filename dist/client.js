@@ -170,7 +170,7 @@ var en = {
   "settings.tabSettings": "Settings",
   "settings.tabPreview": "Interactive preview",
   "settings.sandbox": "Interactive preview",
-  "settings.sandboxHint": "A larger synthetic Workspace tree. Click a row to select it; use the row menu and icons to test pins, colours, tags, comments, and status details.",
+  "settings.sandboxHint": "A larger synthetic Workspace tree. Click a folder to collapse or expand it; select rows and use the menu and icons to test pins, colours, tags, comments, and status details.",
   "settings.sandboxTip": "Select a Session to cycle its status or toggle archived state; use Show archived to test archive-aware folders. Draft settings update this preview live.",
   "settings.sandboxAria": "Interactive synthetic Workspace preview",
   "settings.sandboxDisable": "Disable all features",
@@ -238,6 +238,8 @@ var en = {
   "common.close": "Close",
   "preview.heading": "Workspaces",
   "preview.actions": "Workspace actions",
+  "preview.collapse": "Collapse {title}",
+  "preview.expand": "Expand {title}",
   "preview.row.projects": "Projects",
   "preview.row.design": "Design system",
   "preview.row.research": "Research notes",
@@ -2036,8 +2038,11 @@ var BASE_CSS = `
   height: 20px;
   color: var(--dsw-alias-label-caption);
 }
-[data-row-key^="workspace:"]:hover [data-wvt-slot="pinIndicator"],
-[data-row-key^="workspace:"][class*="menuOpen"] [data-wvt-slot="pinIndicator"] { display: none; }
+[data-row-key^="workspace:"]:not(.wvt-wp-row):hover [data-wvt-slot="pinIndicator"],
+[data-row-key^="workspace:"]:not(.wvt-wp-row)[class*="menuOpen"] [data-wvt-slot="pinIndicator"],
+.wvt-wp-row.wvt-wp-has-actions:hover [data-wvt-slot="pinIndicator"],
+.wvt-wp-row.is-selected [data-wvt-slot="pinIndicator"],
+.wvt-wp-row.is-menu-open [data-wvt-slot="pinIndicator"] { display: none; }
 .wvt-pin-action { width: 24px; height: 24px; margin: -4px; border-radius: 6px; }
 
 .wvt-status {
@@ -2591,14 +2596,11 @@ var BASE_CSS = `
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 14px;
-  overflow: hidden;
-  border: .5px solid var(--dsw-alias-border-l3);
-  border-radius: 14px;
-  background: var(--dsw-alias-bg-layer-1);
+  padding: 0;
+  background: transparent;
 }
-.wvt-preview-frame.is-compact { min-height: 150px; align-items: flex-start; }
-.wvt-preview-frame.is-full { padding: 16px; }
+.wvt-preview-frame.is-compact { align-items: flex-start; }
+.wvt-preview-frame.is-full { padding: 0; }
 .wvt-preview-frame.is-muted { opacity: .55; filter: saturate(.75); }
 .wvt-preview-frame-stage { width: min(100%, var(--wvt-wp-panel-width, 300px)); min-width: 0; }
 .wvt-preview-frame.is-compact .wvt-wp-body { max-height: 100px; overflow: hidden; }
@@ -2611,11 +2613,19 @@ var BASE_CSS = `
   gap: var(--wvt-wp-row-gap, 2px);
   width: 100%;
   padding: var(--wvt-wp-panel-padding-block, 6px) var(--wvt-wp-panel-padding-inline, 8px);
-  border-radius: 10px;
+  border-radius: var(--dsw-radius-lg, 14px);
   background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2));
+  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2)) 80%, transparent);
+  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter, blur(40px) saturate(150%));
+  backdrop-filter: var(--dsw-menu-backdrop-filter, blur(40px) saturate(150%));
+  box-shadow: var(--dsw-elevation-prominent);
+  overflow: hidden;
   color: var(--dsw-alias-label-primary);
   font-size: var(--wvt-wp-title-size, 14px);
   line-height: var(--wvt-wp-title-line, 20px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wvt-wp { background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2)); }
 }
 .wvt-wp-header {
   flex: none;
@@ -2666,11 +2676,27 @@ var BASE_CSS = `
 @media (hover: hover) { .wvt-wp-row:hover { background-color: var(--dsw-alias-interactive-bg-hover); } }
 .wvt-wp-row.is-selected { background-color: var(--dsw-alias-interactive-bg-hover); }
 .wvt-wp-row:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: -2px; }
+.wvt-wp-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--wvt-wp-leading-width, 16px);
+  height: var(--wvt-wp-leading-height, 20px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs, 4px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.wvt-wp-toggle:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 0; }
 .wvt-wp-slot { flex: none; width: var(--wvt-wp-leading-width, 16px); height: var(--wvt-wp-leading-height, 20px); display: inline-flex; align-items: center; justify-content: center; color: var(--dsw-alias-label-tertiary); }
 .wvt-wp-folder { color: var(--dsw-alias-label-secondary); }
 .wvt-wp-folder.is-active { color: var(--dsw-alias-state-business-primary); }
 .wvt-wp-chevron { display: none; color: var(--dsw-alias-label-caption); }
 .wvt-wp-chevron svg { transform: rotate(90deg); }
+.wvt-wp-project-row[aria-expanded="false"] .wvt-wp-chevron svg { transform: none; }
 @media (hover: hover) {
   .wvt-wp-project-row:hover .wvt-wp-chevron { display: inline-flex; }
   .wvt-wp-project-row:hover .wvt-wp-folder { display: none; }
@@ -2684,6 +2710,7 @@ var BASE_CSS = `
   .wvt-wp-row.is-menu-open .wvt-wp-rowActions { display: inline-flex; }
 }
 @media (hover: none) { .wvt-wp-rowActions { display: inline-flex; } }
+@media (hover: none) { .wvt-wp-row.wvt-wp-has-actions [data-wvt-slot="pinIndicator"] { display: none; } }
 .wvt-wp-menu-button {
   flex: none;
   display: inline-flex;
@@ -19587,6 +19614,10 @@ function CommentContent(props) {
 
 // src/client/ui/stock/workspace-icons.tsx
 var import_react19 = __toESM(require("react"), 1);
+function FolderCloseIcon(props) {
+  const size = props.size ?? 16;
+  return /* @__PURE__ */ import_react19.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react19.default.createElement("path", { d: "M1.50439 3.11059C1.50439 2.55831 1.95211 2.1106 2.50439 2.1106H5.43389C5.67773 2.1106 5.91318 2.19969 6.09593 2.36113L7.71649 3.79265C7.89924 3.95409 8.1347 4.04319 8.3785 4.04319H13.4958C14.0481 4.04319 14.4958 4.4909 14.4958 5.04319V12.8894C14.4958 13.4417 14.0481 13.8894 13.4958 13.8894H2.50439C1.95211 13.8894 1.50439 13.4417 1.50439 12.8894V4.04319V3.11059Z", stroke: "currentColor" }), /* @__PURE__ */ import_react19.default.createElement("path", { d: "M3.63501 7.66614H12.3647", stroke: "currentColor" }));
+}
 function FolderOpenIcon(props) {
   const size = props.size ?? 16;
   return /* @__PURE__ */ import_react19.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react19.default.createElement("path", { d: "M2.55912 7.93683C2.67584 7.49906 3.0723 7.19446 3.52536 7.19446H13.6491C14.3061 7.19446 14.7846 7.81725 14.6153 8.45209L13.4411 12.856C13.3244 13.2938 12.9279 13.5984 12.4748 13.5984H2.35113C1.69411 13.5984 1.21562 12.9756 1.38489 12.3407L2.55912 7.93683Z", fill: "currentColor", opacity: 0.16 }), /* @__PURE__ */ import_react19.default.createElement("path", { d: "M13.6491 6.69446C14.6346 6.69453 15.3522 7.62895 15.0983 8.58118L13.9245 12.9845C13.7494 13.6412 13.1539 14.0988 12.4743 14.0988H2.35126C1.36574 14.0988 0.648153 13.1643 0.902044 12.212L2.07587 7.80774C2.25102 7.15128 2.84567 6.69455 3.52509 6.69446H13.6491ZM3.52509 7.69446C3.29865 7.69455 3.10004 7.84674 3.04169 8.06555L1.86786 12.4698C1.78345 12.7872 2.02285 13.0988 2.35126 13.0988H12.4743C12.7007 13.0988 12.8992 12.9463 12.9577 12.7277L14.1325 8.32336C14.2171 8.00598 13.9776 7.69453 13.6491 7.69446H3.52509Z", fill: "currentColor" }), /* @__PURE__ */ import_react19.default.createElement("path", { d: "M4.7666 1.90137C5.13227 1.90144 5.48571 2.03525 5.75977 2.27734L7.27246 3.61328C7.36379 3.69382 7.48174 3.73828 7.60352 3.73828H12.3994C13.2276 3.73841 13.8993 4.41005 13.8994 5.23828V6.7168C13.8183 6.70327 13.735 6.69436 13.6494 6.69434H12.8994V5.23828C12.8993 4.96233 12.6754 4.73841 12.3994 4.73828H7.60352C7.23781 4.73828 6.88446 4.60438 6.61035 4.3623L5.09766 3.02637C5.00636 2.94576 4.88838 2.90144 4.7666 2.90137H2.0498C1.77366 2.90137 1.5498 3.12523 1.5498 3.40137V9.78223L0.902344 12.2119C0.648452 13.1642 1.36604 14.0986 2.35156 14.0986H2.0498C1.2214 14.0986 0.549838 13.427 0.549805 12.5986V3.40137C0.549805 2.57294 1.22138 1.90137 2.0498 1.90137H4.7666Z", fill: "currentColor" }));
@@ -19701,11 +19732,13 @@ function WorkspacePreview(props) {
     const orderedChildren = childOrder.map((id) => graph.byId.get(id)).filter((child) => child !== void 0);
     const selected = selectedId === row.id;
     const menuOpen = props.menuOpenId === row.id;
+    const collapsed = props.collapsedIds?.has(workspace.workspaceId) === true;
+    const collapsible = props.onToggleCollapse !== void 0;
+    const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== void 0;
     const style = {
       "--wvt-wp-indent": `${row.depth * WORKSPACE_VIEW_METRICS.indent}px`
     };
-    const classes = "wvt-wp-row wvt-wp-project-row" + (selected ? " is-selected" : "") + (menuOpen ? " is-menu-open" : "") + (row.dim ? " wvt-dim" : "");
-    const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== void 0;
+    const classes = "wvt-wp-row wvt-wp-project-row" + (selected ? " is-selected" : "") + (menuOpen ? " is-menu-open" : "") + (hasMenu ? " wvt-wp-has-actions" : "") + (row.dim ? " wvt-dim" : "");
     const subagentCount = row.status?.subagentCount ?? 0;
     return /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-wp-group", key: workspace.workspaceId, "data-wvt-workspace": workspace.workspaceId }, /* @__PURE__ */ import_react20.default.createElement(
       "div",
@@ -19718,13 +19751,29 @@ function WorkspacePreview(props) {
         "data-wvt-color-glyph": row.colorId !== void 0 && row.colorGlyph === true ? "" : void 0,
         "data-wvt-color-title": row.colorId !== void 0 && row.colorTitle === true ? "" : void 0,
         role: "treeitem",
-        "aria-expanded": "true",
+        "aria-expanded": !collapsed,
         "aria-selected": selected,
         tabIndex: 0,
         onClick: () => onSelectRow?.(row.id)
       },
-      /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-wp-slot wvt-wp-folder" + (selected ? " is-active" : ""), "aria-hidden": "true" }, /* @__PURE__ */ import_react20.default.createElement(FolderOpenIcon, null)),
-      /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-wp-slot wvt-wp-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react20.default.createElement(ChevronRightIcon, null)),
+      /* @__PURE__ */ import_react20.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "wvt-wp-toggle",
+          "data-wvt-collapse": workspace.workspaceId,
+          "aria-label": t(collapsed ? "preview.expand" : "preview.collapse", { title: row.title }),
+          "aria-expanded": !collapsed,
+          tabIndex: collapsible ? 0 : -1,
+          onClick: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            props.onToggleCollapse?.(workspace.workspaceId);
+          }
+        },
+        /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-wp-slot wvt-wp-folder" + (selected ? " is-active" : ""), "aria-hidden": "true" }, collapsed ? /* @__PURE__ */ import_react20.default.createElement(FolderCloseIcon, null) : /* @__PURE__ */ import_react20.default.createElement(FolderOpenIcon, null)),
+        /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-wp-slot wvt-wp-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react20.default.createElement(ChevronRightIcon, null))
+      ),
       /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-wp-projectText" }, /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-wp-title" }, row.title)),
       /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-resting", "data-wvt-resting": true }, /* @__PURE__ */ import_react20.default.createElement(RowRestingWidgets, { row, settings, t, actions })),
       hasMenu ? /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-wp-rowActions" }, /* @__PURE__ */ import_react20.default.createElement(
@@ -19743,7 +19792,7 @@ function WorkspacePreview(props) {
         },
         /* @__PURE__ */ import_react20.default.createElement(MoreIcon, { size: 14 })
       ), /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-actions", "data-wvt-actions": true }, /* @__PURE__ */ import_react20.default.createElement(RowActionWidgets, { row, settings, t, actions }))) : null
-    ), props.notePreview === true && row.note !== void 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-wp-note", style, "data-wvt-preview-note": true }, /* @__PURE__ */ import_react20.default.createElement(CommentContent, { text: row.note.text, markdown: settings.commentMarkdown })) : null, props.calloutSubagents === true && subagentCount > 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-wp-callout", style, "data-wvt-preview-callout": "subagents" }, /* @__PURE__ */ import_react20.default.createElement(StateDot, { state: "ongoing", size: 10 }), /* @__PURE__ */ import_react20.default.createElement("span", null, subagentLine(t, subagentCount).label)) : null, orderedChildren.length > 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2)));
+    ), collapsed ? null : /* @__PURE__ */ import_react20.default.createElement(import_react20.default.Fragment, null, props.notePreview === true && row.note !== void 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-wp-note", style, "data-wvt-preview-note": true }, /* @__PURE__ */ import_react20.default.createElement(CommentContent, { text: row.note.text, markdown: settings.commentMarkdown })) : null, props.calloutSubagents === true && subagentCount > 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-wp-callout", style, "data-wvt-preview-callout": "subagents" }, /* @__PURE__ */ import_react20.default.createElement(StateDot, { state: "ongoing", size: 10 }), /* @__PURE__ */ import_react20.default.createElement("span", null, subagentLine(t, subagentCount).label)) : null, orderedChildren.length > 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2))));
   }
   const rootOrder = model.projection.order.get(ROOT_ORDER_KEY) ?? graph.roots.map((workspace) => workspace.workspaceId);
   const roots = rootOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
@@ -20495,6 +20544,7 @@ function InteractivePreview(props) {
   const [disabledAll, setDisabledAll] = (0, import_react30.useState)(false);
   const [showArchived, setShowArchived] = (0, import_react30.useState)(true);
   const [selectedId, setSelectedId] = (0, import_react30.useState)();
+  const [collapsedIds, setCollapsedIds] = (0, import_react30.useState)(() => /* @__PURE__ */ new Set());
   const [overlay, setOverlay] = (0, import_react30.useState)();
   const [menu, setMenu] = (0, import_react30.useState)();
   const settings = disabledAll ? allPreviewFeaturesOff(draft) : draft;
@@ -20561,6 +20611,7 @@ function InteractivePreview(props) {
     setDisabledAll(false);
     setShowArchived(true);
     setSelectedId(void 0);
+    setCollapsedIds(/* @__PURE__ */ new Set());
     setOverlay(void 0);
     setMenu(void 0);
   };
@@ -20594,6 +20645,15 @@ function InteractivePreview(props) {
       interactive: true,
       selectedId,
       onSelectRow: setSelectedId,
+      collapsedIds,
+      onToggleCollapse: (workspaceId) => {
+        setCollapsedIds((current) => {
+          const next = new Set(current);
+          if (next.has(workspaceId)) next.delete(workspaceId);
+          else next.add(workspaceId);
+          return next;
+        });
+      },
       menuEnabled: !disabledAll,
       menuOpenId: menu?.workspaceId,
       onOpenMenu: (workspaceId, anchor) => {
