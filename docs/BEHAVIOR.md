@@ -1,6 +1,6 @@
 # Workspace view tools
 
-Read-only enhancements for the shipped Workspace list, version 0.1.1 on DSH
+Read-only enhancements for the shipped Workspace list, version 0.1.2 on DSH
 0.3.0-rc.2. The plugin never changes Workspace or Session data, archive state,
 or titles. Settings live in Host Config; pins, colours, tags, and comments live
 in the browser's existing local-storage keys.
@@ -49,11 +49,15 @@ in the browser's existing local-storage keys.
   No tag, every configured tag, a selected check, and immediate apply. The
   `No tag` row uses the primary tag glyph, the same as the context submenu.
 - **Comments.** One local note per Workspace (2000 characters). The comment
-  control appears in the resting trailing slot only when the note exists and
-  opens a 720 px document modal. The read view
-  renders safe Markdown: raw HTML is literal, images are not fetched, only
-  http/https/mailto links become anchors, and GFM tables plus KaTeX math render.
-  Edit mode always shows raw text.
+  control appears in the resting trailing slot only when the note exists and opens
+  the configured **Comment display** mode. `dialog` shows the 720 px document
+  modal; `popover` shows a compact, height-bounded view-only card anchored to
+  the row control with internal scrolling for long Markdown, plus **Edit** and
+  **Delete** actions. Edit always opens the modal editor directly in edit mode.
+  Both read views render safe Markdown: raw HTML is literal, images are not
+  fetched, only http/https/mailto links become anchors, and GFM tables plus
+  KaTeX math render. The row menu item is **Comment…** without a note and
+  **Open comment…** with one; it always opens the comment view, never the editor.
 - **Narrow DOM row enhancer.** `DomRowSurface` selects only
   `[data-row-key^="workspace:"][role="treeitem"]` and
   `[class*="groupSection"]`. It applies `data-wvt-row`, `data-wvt-color`,
@@ -70,7 +74,8 @@ in the browser's existing local-storage keys.
   `.wvt-actions` containers, and widget classes as production, and its geometry
   comes from `WORKSPACE_VIEW_METRICS` (32px rows, 14px/20px titles, 16×20px
   leading slot, 36px header with 28px buttons, normal-case `Workspaces` label).
-  `PreviewFrame` owns the compact card and full preview viewport treatment;
+  Comment read views share one `CommentCard` presentation for the production
+  popover and preview cards. `PreviewFrame` owns the compact card and full preview viewport treatment;
   `preview-model.ts` owns the one synthetic fixture and local-only preview
   transitions; `preview-scenarios.ts` declares each preview card as a fixture
   slice plus feature variation. The Workspace preview surface uses the standard
@@ -113,7 +118,9 @@ simulated rows. **Disable all features** turns every plugin feature off for that
 snippet only; **Show archived** toggles archive-aware hiding and dimming.
 Under Folder indicators: `Root workspace indicator` and `Subagent activity`.
 Under Folder colours: `Colour folder glyph` and `Colour Workspace title`.
-Under Comments: `Render Markdown`. `Archive-aware folders` is a top-level
+Under Comments: `Comment display` (a stock-shaped dropdown with `Dialog` and
+`Popover`, defaulting to `dialog`, with a live preview card for both modes) and
+`Render Markdown`. `Archive-aware folders` is a top-level
 feature switch. A nested control is disabled with a hint while its parent
 feature is off. Root indicator is also disabled outside tree view. Folder
 colours and Tags remain separate collapsible editor cards and grey out when

@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react'
 import type { Translate } from '../../shared/i18n.ts'
 import type { RowModel, TagEntry } from '../../shared/types.ts'
 import { TagIcon } from './icons.tsx'
+import { MenuCheckGlyph } from './popovers/MenuCheckGlyph.tsx'
 
 export interface TagMenuProps {
   row: RowModel
@@ -11,14 +12,6 @@ export interface TagMenuProps {
   t: Translate
   onClose(): void
   onSave(tagId: string | undefined): void
-}
-
-export function MenuCheckGlyph(): React.ReactNode {
-  return (
-    <svg className="wvt-tag-option-check" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path d="m2.8 7.3 2.8 2.8 5.6-6.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
 }
 
 export function TagMenu(props: TagMenuProps): React.ReactNode {

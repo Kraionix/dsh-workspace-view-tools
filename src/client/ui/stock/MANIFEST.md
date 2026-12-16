@@ -15,6 +15,7 @@ import those packages at runtime, so the atoms are reproduced here.
 | Switch | `dsh-client-ui-primitives/src/client/Switch.tsx`, `Switch.module.css` | Copied verbatim apart from the class prefix and a local class join: 36x20 capsule, `corner-shape: round`, 16 px thumb, `aria-describedby`, className forwarding, disabled opacity .5, and the shipped focus-ring tokens. |
 | Modal / settings cards | `dsh-client-ui-primitives/src/client/Modal.module.css`, `dsh-client-ui-settings-general/src/client/GeneralSection.module.css`, `SettingsRoot.module.css` | Geometry, radii, elevation, and `--dsw-alias-settings-card-*` tokens are imitated for the shared DialogShell, the tag dialog, and the settings section. The section relies on the shell's options column for scroll and padding. No DSH component is imported. |
 | Settings controls (text) | `dsh-client-ui-primitives/src/client/Input.module.css` | Tier 2: 28 px field, layer-1 fill, `.5px` border, focus border in the business colour. |
+| Settings selector | `dsh-client-ui-permission-presets/src/client/PermissionRow.tsx`, `PermissionRow.module.css` | Reproduced the 36 px pill trigger: 14 px/22 px label, 12 px gap, 14 px side padding, `--dsw-alias-bg-module-platform` fill, `--dsw-radius-md`, hover fill, and a 16 px chevron. The menu reuses the plugin's shared `MenuCard` and `MenuCheckGlyph`; no DSH primitive is imported. |
 
 No file in this directory may be edited without recording the change here and
 re-checking it against the supported release, DSH 0.3.0-rc.2.

@@ -25,7 +25,7 @@ function PreviewWorkspaceMenu(props: {
   readonly settings: PluginSettings
   readonly t: Translate
   readonly canStatus: boolean
-  readonly canCommentEdit: boolean
+  readonly hasComment: boolean
   readonly onClose: () => void
   readonly onPin: () => void
   readonly onPick: (kind: 'color' | 'tag' | 'note' | 'status') => void
@@ -42,7 +42,7 @@ function PreviewWorkspaceMenu(props: {
   if (settings.featureFolderColors) items.push(item(t('menu.color'), <PaletteIcon />, () => props.onPick('color'), 'color'))
   if (settings.featureTags) items.push(item(t('menu.tag'), <TagIcon />, () => props.onPick('tag'), 'tag'))
   if (settings.featureComments) {
-    items.push(item(props.canCommentEdit ? t('menu.commentEdit') : t('menu.comment'), <CommentIcon />, () => props.onPick('note'), 'note'))
+    items.push(item(props.hasComment ? t('menu.commentOpen') : t('menu.comment'), <CommentIcon />, () => props.onPick('note'), 'note'))
   }
   if (settings.featureIndicators && props.canStatus) items.push(item(t('menu.status'), <StatusIcon />, () => props.onPick('status'), 'status'))
   if (items.length === 0) return null
@@ -85,6 +85,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
       patchWorkspace(workspaceId, { note: { text: text.slice(0, LIMITS.noteChars), updatedAt: Date.now() } })
     },
     deleteNote: (workspaceId) => { patchWorkspace(workspaceId, { note: undefined }) },
+    editNote: (workspaceId) => { setOverlay({ kind: 'note', workspaceId, mode: 'edit' }) },
     setTag: (workspaceId, tagId) => { patchWorkspace(workspaceId, { tagId }) },
     setColor: (workspaceId, colorId) => { patchWorkspace(workspaceId, { colorId }) },
     focusWorkspace: (workspaceId) => { setOverlay(undefined); setSelectedId(workspaceId) },
@@ -224,7 +225,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               settings={settings}
               t={t}
               canStatus={menuRow.status !== undefined && totalCounts(menuRow.status.counts) > 0}
-              canCommentEdit={menuRow.note !== undefined}
+              hasComment={menuRow.note !== undefined}
               onClose={() => setMenu(undefined)}
               onPin={() => { featureActions.togglePin(menu.workspaceId); setMenu(undefined) }}
               onPick={selectOverlay}
@@ -239,6 +240,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               tags={settings.tagPalette}
               palette={settings.palette}
               markdown={settings.commentMarkdown}
+              commentDisplay={settings.commentDisplay}
               t={t}
               actions={overlayActions}
             />

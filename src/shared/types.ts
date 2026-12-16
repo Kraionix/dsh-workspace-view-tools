@@ -22,6 +22,9 @@ export interface TagEntry {
   emoji: string
 }
 
+/** Where a saved comment opens when its row control or menu item is used. */
+export type CommentDisplayMode = 'dialog' | 'popover'
+
 /** The normalized plugin settings; every field is a top-level Config field. */
 export interface PluginSettings {
   featurePins: boolean
@@ -36,6 +39,8 @@ export interface PluginSettings {
   featureComments: boolean
   /** Render the read view of a comment as Markdown. */
   commentMarkdown: boolean
+  /** Present a saved comment in the modal dialog or the compact popover. */
+  commentDisplay: CommentDisplayMode
   palette: readonly PaletteEntry[]
   tagPalette: readonly TagEntry[]
 }

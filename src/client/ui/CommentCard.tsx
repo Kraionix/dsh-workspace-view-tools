@@ -1,0 +1,85 @@
+/** Shared read-only comment card: compact popover and settings preview. */
+
+import React from 'react'
+import type { Translate } from '../../shared/i18n.ts'
+import type { RowModel } from '../../shared/types.ts'
+import { CommentContent } from './CommentContent.tsx'
+import { Button } from './stock/Button.tsx'
+
+export type CommentCardVariant = 'popover' | 'dialog'
+
+export interface CommentCardProps {
+  readonly row: RowModel
+  readonly t: Translate
+  readonly markdown: boolean
+  readonly variant?: CommentCardVariant
+  /** Preview cards are inert snapshots rendered inside the settings page. */
+  readonly preview?: boolean
+  onEdit?(): void
+  onDelete?(): void
+  onClose?(): void
+}
+
+function CloseGlyph(): React.ReactNode {
+  return (
+    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function CommentCard(props: CommentCardProps): React.ReactNode {
+  const { row, t, markdown, variant = 'popover' } = props
+  if (row.note === undefined) return null
+  return (
+    <div
+      className={'wvt-comment-card is-' + variant + (props.preview === true ? ' is-preview' : '')}
+      data-wvt-comment-card=""
+      data-variant={variant}
+    >
+      <div className="wvt-comment-card-head">
+        <span className="wvt-comment-card-title">{t('note.title')}</span>
+        <button
+          type="button"
+          className="wvt-comment-card-close"
+          aria-label={t('common.close')}
+          tabIndex={props.preview === true ? -1 : undefined}
+          onClick={props.onClose}
+        >
+          <CloseGlyph />
+        </button>
+      </div>
+      <div className="wvt-comment-card-body">
+        <CommentContent text={row.note.text} markdown={markdown} />
+        {row.note.updatedAt > 0
+          ? <div className="wvt-comment-meta">{t('note.edited', { date: new Date(row.note.updatedAt).toLocaleString('en') })}</div>
+          : null}
+      </div>
+      <div className="wvt-comment-card-foot">
+        <Button
+          variant="danger"
+          size="sm"
+          tabIndex={props.preview === true ? -1 : undefined}
+          onClick={props.onDelete}
+        >{t('note.delete')}</Button>
+        <span className="wvt-modal-spacer" />
+        <Button
+          variant="outline"
+          size="sm"
+          tabIndex={props.preview === true ? -1 : undefined}
+          onClick={props.onEdit}
+        >{t('note.edit')}</Button>
+        {variant === 'dialog'
+          ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                tabIndex={props.preview === true ? -1 : undefined}
+                onClick={props.onClose}
+              >{t('common.close')}</Button>
+            )
+          : null}
+      </div>
+    </div>
+  )
+}

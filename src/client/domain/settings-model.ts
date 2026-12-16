@@ -2,7 +2,7 @@
 
 import { DEFAULT_SETTINGS, LIMITS } from '../../shared/defaults.ts'
 import { isHexColor, isValidId } from '../../shared/ids.ts'
-import type { PaletteEntry, PluginSettings, TagEntry } from '../../shared/types.ts'
+import type { CommentDisplayMode, PaletteEntry, PluginSettings, TagEntry } from '../../shared/types.ts'
 
 type Raw = Record<string, unknown>
 
@@ -11,6 +11,9 @@ const isRecord = (value: unknown): value is Raw =>
 
 const bool = (value: unknown, fallback: boolean): boolean =>
   typeof value === 'boolean' ? value : fallback
+
+const commentDisplay = (value: unknown, fallback: CommentDisplayMode): CommentDisplayMode =>
+  value === 'dialog' || value === 'popover' ? value : fallback
 
 /** Normalize one colour entry; return undefined when any field is invalid. */
 export function normalizePaletteEntry(raw: unknown): PaletteEntry | undefined {
@@ -83,6 +86,7 @@ export function normalizeSettings(raw: unknown): PluginSettings {
     featureTags: bool(source.featureTags, DEFAULT_SETTINGS.featureTags),
     featureComments: bool(source.featureComments, DEFAULT_SETTINGS.featureComments),
     commentMarkdown: bool(source.commentMarkdown, DEFAULT_SETTINGS.commentMarkdown),
+    commentDisplay: commentDisplay(source.commentDisplay, DEFAULT_SETTINGS.commentDisplay),
     palette,
     tagPalette,
   }

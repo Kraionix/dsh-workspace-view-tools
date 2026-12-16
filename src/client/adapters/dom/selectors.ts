@@ -14,3 +14,12 @@ export function rowWorkspaceId(row: Element): string | undefined {
 export function sectionOf(row: Element): HTMLElement | undefined {
   return row.closest<HTMLElement>(SECTION_SELECTOR) ?? undefined
 }
+
+/** Find the native-slot comment control inside a Workspace row for menu-opened overlays. */
+export function commentAnchorOf(workspaceId: string, root: ParentNode = document): HTMLElement | undefined {
+  for (const anchor of root.querySelectorAll<HTMLElement>('[data-wvt-anchor="comment"]')) {
+    const row = anchor.closest<HTMLElement>(ROW_SELECTOR)
+    if (row !== null && rowWorkspaceId(row) === workspaceId) return anchor
+  }
+  return undefined
+}

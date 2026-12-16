@@ -1,8 +1,9 @@
-/** The overlay router: status details (anchored), comment dialog, tag menu. */
+/** The overlay router: status details (anchored), comment dialog/popover, tag menu. */
 
 import React from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
-import type { PaletteEntry, RowModel, TagEntry } from '../../../shared/types.ts'
+import type { CommentDisplayMode, PaletteEntry, RowModel, TagEntry } from '../../../shared/types.ts'
+import { CommentPopover } from '../CommentPopover.tsx'
 import { CommentsDialog } from '../CommentsDialog.tsx'
 import { TagMenu } from '../TagMenu.tsx'
 import { ColorMenu } from './ColorMenu.tsx'
@@ -11,7 +12,7 @@ import { StatusTree } from './StatusTree.tsx'
 
 export type Overlay =
   | { kind: 'status'; workspaceId: string; anchor?: HTMLElement }
-  | { kind: 'note'; workspaceId: string; anchor?: HTMLElement }
+  | { kind: 'note'; workspaceId: string; anchor?: HTMLElement; mode?: 'view' | 'edit' }
   | { kind: 'tag'; workspaceId: string; anchor?: HTMLElement }
   | { kind: 'color'; workspaceId: string; anchor?: HTMLElement }
 
@@ -19,6 +20,7 @@ export interface OverlayActions {
   close(): void
   saveNote(workspaceId: string, text: string): void
   deleteNote(workspaceId: string): void
+  editNote(workspaceId: string): void
   setTag(workspaceId: string, tagId: string | undefined): void
   setColor(workspaceId: string, colorId: string | undefined): void
   focusWorkspace(id: string): void
@@ -60,6 +62,7 @@ export function OverlayLayer(props: {
   tags: readonly TagEntry[]
   palette: readonly PaletteEntry[]
   markdown: boolean
+  commentDisplay: CommentDisplayMode
   t: Translate
   actions: OverlayActions
 }): React.ReactNode {
@@ -67,11 +70,26 @@ export function OverlayLayer(props: {
   const row = rows.get(overlay.workspaceId)
   if (row === undefined) return null
   if (overlay.kind === 'note') {
+    const editing = overlay.mode === 'edit' || row.note === undefined
+    if (!editing && props.commentDisplay === 'popover') {
+      return (
+        <CommentPopover
+          row={row}
+          t={t}
+          markdown={props.markdown}
+          {...(overlay.anchor === undefined ? {} : { anchor: overlay.anchor })}
+          onClose={actions.close}
+          onEdit={() => { actions.editNote(row.id) }}
+          onDelete={() => { actions.deleteNote(row.id); actions.close() }}
+        />
+      )
+    }
     return (
       <CommentsDialog
         row={row}
         t={t}
         markdown={props.markdown}
+        initialMode={editing ? 'edit' : 'read'}
         onClose={actions.close}
         onSave={text => actions.saveNote(row.id, text)}
         onDelete={() => actions.deleteNote(row.id)}

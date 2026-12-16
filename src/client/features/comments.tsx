@@ -19,7 +19,7 @@ export const commentsModule: FeatureModule = {
           if (row === undefined) return []
           return [{
             id: 'edit',
-            label: row.note === undefined ? t('menu.comment') : t('menu.commentEdit'),
+            label: row.note === undefined ? t('menu.comment') : t('menu.commentOpen'),
             icon: { key: 'workspace-view.comment' },
             run: () => actions.openNote(target.workspaceId),
           }]

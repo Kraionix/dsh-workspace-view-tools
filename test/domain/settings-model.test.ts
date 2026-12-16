@@ -7,6 +7,7 @@ test('empty input yields defaults', () => {
   const settings = normalizeSettings(undefined)
   assert.equal(settings.featurePins, true)
   assert.equal(settings.commentMarkdown, true)
+  assert.equal(settings.commentDisplay, 'dialog')
   assert.deepEqual(settings.palette, DEFAULT_PALETTE)
   assert.deepEqual(settings.tagPalette, DEFAULT_TAGS)
 })
@@ -43,6 +44,12 @@ test('fully invalid non-empty palette falls back to defaults', () => {
 test('commentMarkdown is normalized with the other booleans', () => {
   assert.equal(normalizeSettings({ commentMarkdown: false }).commentMarkdown, false)
   assert.equal(normalizeSettings({ commentMarkdown: 'no' }).commentMarkdown, true)
+})
+
+test('commentDisplay accepts only dialog or popover', () => {
+  assert.equal(normalizeSettings({ commentDisplay: 'popover' }).commentDisplay, 'popover')
+  assert.equal(normalizeSettings({ commentDisplay: 'dialog' }).commentDisplay, 'dialog')
+  assert.equal(normalizeSettings({ commentDisplay: 'inline' }).commentDisplay, 'dialog')
 })
 
 test('the subagent and colour booleans default true and normalize independently', () => {

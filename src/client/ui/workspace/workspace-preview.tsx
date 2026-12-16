@@ -12,7 +12,7 @@ import { runningSubagentCount, sessionActivity } from '../../domain/activity.ts'
 import { subagentLine } from '../../application/status-summary.ts'
 import type { FeatureActions } from '../../application/actions.ts'
 import type { PreviewModel, PreviewSession } from '../../application/preview-model.ts'
-import { CommentContent } from '../CommentContent.tsx'
+import { CommentCard } from '../CommentCard.tsx'
 import { StateDot } from '../stock/StateDot.tsx'
 import {
   ChevronRightIcon, FolderCloseIcon, FolderOpenIcon, MoreIcon, ProjectAddIcon, SearchIcon, SlidersIcon,
@@ -30,7 +30,7 @@ export interface WorkspacePreviewProps {
   readonly interactive?: boolean
   readonly showHeader?: boolean
   readonly className?: string
-  readonly notePreview?: boolean
+  readonly commentPreview?: boolean
   readonly calloutSubagents?: boolean
   readonly menuEnabled?: boolean
   readonly menuOpenId?: string
@@ -195,10 +195,20 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
           ? null
           : (
               <>
-                {props.notePreview === true && row.note !== undefined
+                {props.commentPreview === true && row.note !== undefined
                   ? (
-                      <div className="wvt-wp-note" style={style} data-wvt-preview-note>
-                        <CommentContent text={row.note.text} markdown={settings.commentMarkdown} />
+                      <div
+                        className={'wvt-wp-comment-preview is-' + settings.commentDisplay}
+                        style={style}
+                        data-wvt-preview-comment={settings.commentDisplay}
+                      >
+                        <CommentCard
+                          row={row}
+                          t={t}
+                          markdown={settings.commentMarkdown}
+                          variant={settings.commentDisplay === 'dialog' ? 'dialog' : 'popover'}
+                          preview
+                        />
                       </div>
                     )
                   : null}

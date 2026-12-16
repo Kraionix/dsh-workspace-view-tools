@@ -28,6 +28,16 @@ export function ChevronIcon(props: { open: boolean; size?: number }): React.Reac
   )
 }
 
+/** A 16px downward chevron for select-like controls. */
+export function ChevronDownIcon(props: { size?: number }): React.ReactNode {
+  const size = props.size ?? 16
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function StatusIcon(): React.ReactNode {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">

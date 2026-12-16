@@ -4,7 +4,7 @@ import React from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
 import type { PaletteEntry, RowModel } from '../../../shared/types.ts'
 import { PaletteIcon, Swatch } from '../icons.tsx'
-import { MenuCheckGlyph } from '../TagMenu.tsx'
+import { MenuCheckGlyph } from './MenuCheckGlyph.tsx'
 
 export interface ColorMenuProps {
   readonly row: RowModel

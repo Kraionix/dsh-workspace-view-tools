@@ -15,7 +15,7 @@ Workspace view tools adds pins, folder colours, emoji tags, local notes, status 
 - **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary.
 - **Pins** — local Workspace pins, a static resting indicator, a hover action, and pinned-first ordering (per sibling group in tree view, global in list view).
 - **Folder colours** — seven editable light/dark colour pairs for the folder glyph and/or Workspace title.
-- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX.
+- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit and Delete actions.
 - **Archive-aware folders** — hide and dim Workspaces whose own Sessions are archived, while keeping pinned rows visible.
 - **Native-slot integration** — status, tag/comment controls, pins, hover actions, and hover status lines use the three native Workspace-row child slots; a narrow DOM enhancer applies only folder/title colour, archive hide/dim, and pinned-first CSS order.
 - **One canonical Workspace preview** — every feature row, nested switch, palette editor, and tag editor includes a compact live preview of the same Workspace preview used by the Interactive preview tab. Both render the shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry over one synthetic fixture; the larger tab adds row menus, overlays, and demo-only toolbar controls.
@@ -82,13 +82,13 @@ The Settings tab keeps the feature switches, nested sub-settings, palette editor
 
 - **Folder indicators** — `Root workspace indicator` and `Subagent activity`.
 - **Folder colours** — `Colour folder glyph` and `Colour Workspace title`.
-- **Comments** — `Render Markdown`.
+- **Comments** — `Comment display` (Dialog or Popover dropdown) and `Render Markdown`. The popover is view-only; `Edit` still opens the modal editor directly in edit mode.
 - **Archive-aware folders** — top-level switch.
 - **Folder colours** and **Tags** stay separate collapsible editor cards and grey out when their feature is off.
 
 ### Interactive preview tab
 
-The **Interactive preview** tab renders the same canonical preview as a larger, scrollable synthetic Workspace tree with eight Workspaces and eleven Sessions. It uses the production projection logic and shared row widgets over local component state, so you can use the row menu and icons to exercise pins, status details, Session status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft. The shared overlays (tag menu, colour menu, note dialog, status tree, Markdown renderer) stay one implementation.
+The **Interactive preview** tab renders the same canonical preview as a larger, scrollable synthetic Workspace tree with eight Workspaces and eleven Sessions. It uses the production projection logic and shared row widgets over local component state, so you can use the row menu and icons to exercise pins, status details, Session status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft. The shared overlays (tag menu, colour menu, comment dialog and popover, status tree, Markdown renderer) stay one implementation.
 
 - **Disable all features** turns every plugin feature off for the preview snippet only; it does not change your settings or saved preferences.
 - **Hide archived / Show archived** toggles archive-aware hiding and dimming.
@@ -103,7 +103,7 @@ The **Interactive preview** tab renders the same canonical preview as a larger, 
 - **Native slots** — `NativeSlotSource` registers status, tag/comment/pin widgets, hover actions, and hover details through `sidebar.workspaces.workspace.row.trailing`, `...row.action`, `...row.hover`, and `shell.overlay` (stylesheet and popovers). Row components subscribe to the runtime with `useSyncExternalStore`.
 - **Narrow DOM enhancer** — `DomRowSurface` is the only module touching shipped row markup. It selects only `[data-row-key^="workspace:"][role="treeitem"]` and `[class*="groupSection"]` and applies contracted presentation hooks (`data-wvt-*`, `wvt-hidden`, `wvt-dim`, CSS `order`); it clears all hooks on suspension or disposal.
 - **One visual kit** — `src/client/ui/workspace/row-widgets.tsx` holds the shared presentational status, tag, comment, pin indicator, and pin action widgets. Feature modules only register behavior and menus; `DomRowSurface` (and the slot branch) render the same widgets as the preview. `WorkspacePreview` is the single Workspace row/tree shell; it speaks the production DOM contract (`data-wvt-row`, colour attributes, `.wvt-resting`, `.wvt-actions`, widget classes), uses the standard DSH sidebar fill with the standard translucent material backdrop blur, and reads `WORKSPACE_VIEW_METRICS` (32px rows, 14px/20px titles, 16×20px leading slot, 36px header, 28px header buttons). `PreviewFrame` owns the compact/full viewport; `preview-model.ts` owns the one synthetic fixture and local-only preview transitions, and `preview-scenarios.ts` declares each card's fixture slice and feature variation.
-- **Public shell slots** — only the stock `settings.section`, `settings.section.icon`, and `shell.overlay` slots are used (the last owns the plugin stylesheet and popovers). No native Workspace-row slots are required.
+- **Public slots** — the stock `settings.section` and `settings.section.icon` slots register the settings page; `shell.overlay` owns the plugin stylesheet and popovers; the three native Workspace-row child slots own in-row widgets.
 - **Fail-closed contract gate** — features activate only when settings, a tree snapshot, all three native row slots, and an active decoration mode are present. There is no compatibility allow-list or forced mode.
 - **No shadow sidebar or monkey patch** — the plugin does not shadow the sidebar, fork DSH, or patch shipped modules.
 
@@ -124,7 +124,7 @@ All commands run from the repository root:
 ```sh
 npm install
 npm run typecheck
-npm test              # 50 domain/application tests + 19 jsdom adapter tests
+npm test              # 51 domain/application tests + 21 jsdom adapter tests
 npm run build         # dist/index.js and dist/client.js
 node scripts/smoke-dist.mjs
 npm run check         # typecheck + tests + build

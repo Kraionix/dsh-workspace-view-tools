@@ -2,6 +2,19 @@
 
 All notable changes to `@local/dsh-workspace-view-tools` are documented here.
 
+## 0.1.2 — 2026-12-16
+
+### Added
+- `Comment display` setting under **Comments** with a stock-shaped dropdown offering **Dialog** and **Popover**, plus a live preview card for both modes.
+- Compact view-only comment popover with Edit and Delete actions, bounded height, and internal scrolling for long Markdown comments; Edit still opens the existing modal editor in edit mode.
+- New `commentDisplay` Host Config field (default `dialog`) with fail-closed normalization.
+
+### Changed
+- The row menu item for an existing comment is now **Open comment…** (it opens the comment view, not the editor); the comment control's accessible label and tooltip match.
+- Shared popover surfaces use the stock menu material fill, backdrop blur, and elevation.
+- Interactive preview and settings preview cards exercise the selected comment display mode.
+- No user-data persistence or DSH package changes.
+
 ## 0.1.1 — 2026-12-16
 
 ### Changed

@@ -9,6 +9,8 @@ export interface MenuCardProps {
   width?: number
   /** Gap between the anchor's right edge and the card. */
   gap?: number
+  /** `side` opens beside the anchor; `below-end` opens under it aligned to its end edge. */
+  placement?: 'side' | 'below-end'
   role?: 'dialog' | 'menu'
   ariaLabel: string
   className?: string
@@ -19,7 +21,7 @@ export interface MenuCardProps {
 const MARGIN = 8
 
 export function MenuCard(props: MenuCardProps): React.ReactNode {
-  const { anchor, width, gap = 6, role = 'dialog', ariaLabel, onClose } = props
+  const { anchor, width, gap = 6, placement = 'side', role = 'dialog', ariaLabel, onClose } = props
   const ref = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
@@ -27,6 +29,7 @@ export function MenuCard(props: MenuCardProps): React.ReactNode {
     const initialWidth = width ?? 163
     if (anchor === undefined) return { left: Math.max(MARGIN, (window.innerWidth - initialWidth) / 2), top: 96 }
     const rect = anchor.getBoundingClientRect()
+    if (placement === 'below-end') return { left: Math.max(MARGIN, rect.right - initialWidth), top: rect.bottom + gap }
     return { left: Math.max(MARGIN, rect.right + gap), top: rect.top }
   })
 
@@ -37,14 +40,27 @@ export function MenuCard(props: MenuCardProps): React.ReactNode {
       const rect = anchor?.getBoundingClientRect()
       const height = element.offsetHeight
       const measured = element.offsetWidth || width || 163
-      let left = rect === undefined ? Math.max(MARGIN, (window.innerWidth - measured) / 2) : rect.right + gap
-      let top = rect === undefined ? 96 : rect.top
-      if (left + measured > window.innerWidth - MARGIN) {
-        left = rect === undefined
-          ? Math.max(MARGIN, window.innerWidth - measured - MARGIN)
-          : Math.max(MARGIN, rect.left - measured - gap)
+      let left: number
+      let top: number
+      if (placement === 'below-end') {
+        left = rect === undefined ? Math.max(MARGIN, (window.innerWidth - measured) / 2) : rect.right - measured
+        if (left < MARGIN) left = MARGIN
+        if (left + measured > window.innerWidth - MARGIN) left = Math.max(MARGIN, window.innerWidth - measured - MARGIN)
+        top = rect === undefined ? 96 : rect.bottom + gap
+        if (top + height > window.innerHeight - MARGIN) {
+          const above = rect === undefined ? MARGIN : rect.top - height - gap
+          top = above >= MARGIN ? above : Math.max(MARGIN, window.innerHeight - height - MARGIN)
+        }
+      } else {
+        left = rect === undefined ? Math.max(MARGIN, (window.innerWidth - measured) / 2) : rect.right + gap
+        top = rect === undefined ? 96 : rect.top
+        if (left + measured > window.innerWidth - MARGIN) {
+          left = rect === undefined
+            ? Math.max(MARGIN, window.innerWidth - measured - MARGIN)
+            : Math.max(MARGIN, rect.left - measured - gap)
+        }
+        if (top + height > window.innerHeight - MARGIN) top = Math.max(MARGIN, window.innerHeight - height - MARGIN)
       }
-      if (top + height > window.innerHeight - MARGIN) top = Math.max(MARGIN, window.innerHeight - height - MARGIN)
       setPosition(current => current.left === left && current.top === top ? current : { left, top })
     }
     place()
@@ -57,7 +73,7 @@ export function MenuCard(props: MenuCardProps): React.ReactNode {
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
-  }, [anchor, width, gap])
+  }, [anchor, width, gap, placement])
 
   useEffect(() => {
     const previous = anchor ?? (document.activeElement instanceof HTMLElement ? document.activeElement : undefined)

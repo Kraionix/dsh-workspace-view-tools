@@ -1,6 +1,6 @@
 /** Nested settings that live under a feature switch. */
 
-import type { PluginSettings } from '../../shared/types.ts'
+import type { CommentDisplayMode, PluginSettings } from '../../shared/types.ts'
 import type { FeatureId } from './feature-registry.ts'
 
 export type SubSettingToggle =
@@ -10,64 +10,72 @@ export type SubSettingToggle =
   | 'folderColorTitle'
   | 'commentMarkdown'
 
+export type SubSettingSelect = 'commentDisplay'
+
 export type SubSettingId =
   | 'root-indicator'
   | 'subagent-activity'
   | 'color-glyph'
   | 'color-title'
+  | 'comment-display'
   | 'comment-markdown'
 
-export interface SubSettingDefinition {
+export interface SubSettingOption {
+  readonly value: CommentDisplayMode
+  readonly labelKey: string
+}
+
+interface SubSettingBase {
   readonly id: SubSettingId
   readonly parent: FeatureId
-  readonly toggle: SubSettingToggle
   readonly labelKey: string
   readonly descriptionKey: string
   /** When true the control is disabled while its parent feature is off. */
   readonly requiresParent: boolean
 }
 
+export interface ToggleSubSettingDefinition extends SubSettingBase {
+  readonly kind: 'toggle'
+  readonly toggle: SubSettingToggle
+}
+
+export interface SelectSubSettingDefinition extends SubSettingBase {
+  readonly kind: 'select'
+  readonly select: SubSettingSelect
+  readonly options: readonly SubSettingOption[]
+}
+
+export type SubSettingDefinition = ToggleSubSettingDefinition | SelectSubSettingDefinition
+
 /** The single source for the settings UI, mirroring FEATURES. */
 export const SUB_SETTINGS: readonly SubSettingDefinition[] = Object.freeze([
   {
-    id: 'root-indicator',
-    parent: 'indicators',
-    toggle: 'featureRootIndicator',
-    labelKey: 'settings.rootIndicator',
-    descriptionKey: 'settings.rootIndicatorHint',
-    requiresParent: true,
+    id: 'root-indicator', kind: 'toggle', parent: 'indicators', toggle: 'featureRootIndicator',
+    labelKey: 'settings.rootIndicator', descriptionKey: 'settings.rootIndicatorHint', requiresParent: true,
   },
   {
-    id: 'subagent-activity',
-    parent: 'indicators',
-    toggle: 'featureSubagentActivity',
-    labelKey: 'settings.subagentActivity',
-    descriptionKey: 'settings.subagentActivityHint',
-    requiresParent: true,
+    id: 'subagent-activity', kind: 'toggle', parent: 'indicators', toggle: 'featureSubagentActivity',
+    labelKey: 'settings.subagentActivity', descriptionKey: 'settings.subagentActivityHint', requiresParent: true,
   },
   {
-    id: 'color-glyph',
-    parent: 'folder-colors',
-    toggle: 'folderColorGlyph',
-    labelKey: 'settings.colorGlyph',
-    descriptionKey: 'settings.colorGlyphHint',
-    requiresParent: true,
+    id: 'color-glyph', kind: 'toggle', parent: 'folder-colors', toggle: 'folderColorGlyph',
+    labelKey: 'settings.colorGlyph', descriptionKey: 'settings.colorGlyphHint', requiresParent: true,
   },
   {
-    id: 'color-title',
-    parent: 'folder-colors',
-    toggle: 'folderColorTitle',
-    labelKey: 'settings.colorTitle',
-    descriptionKey: 'settings.colorTitleHint',
-    requiresParent: true,
+    id: 'color-title', kind: 'toggle', parent: 'folder-colors', toggle: 'folderColorTitle',
+    labelKey: 'settings.colorTitle', descriptionKey: 'settings.colorTitleHint', requiresParent: true,
   },
   {
-    id: 'comment-markdown',
-    parent: 'comments',
-    toggle: 'commentMarkdown',
-    labelKey: 'settings.commentMarkdown',
-    descriptionKey: 'settings.commentMarkdownHint',
-    requiresParent: true,
+    id: 'comment-display', kind: 'select', parent: 'comments', select: 'commentDisplay',
+    labelKey: 'settings.commentDisplay', descriptionKey: 'settings.commentDisplayHint', requiresParent: true,
+    options: [
+      { value: 'dialog', labelKey: 'settings.commentDisplayDialog' },
+      { value: 'popover', labelKey: 'settings.commentDisplayPopover' },
+    ],
+  },
+  {
+    id: 'comment-markdown', kind: 'toggle', parent: 'comments', toggle: 'commentMarkdown',
+    labelKey: 'settings.commentMarkdown', descriptionKey: 'settings.commentMarkdownHint', requiresParent: true,
   },
 ])
 

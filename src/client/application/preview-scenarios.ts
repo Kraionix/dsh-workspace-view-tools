@@ -14,7 +14,7 @@ export type FeaturePreviewId = FeatureId | SubSettingId | 'palette-editor' | 'ta
 type OverridableSetting =
   | 'featurePins' | 'featureArchiveHiding' | 'featureIndicators' | 'featureRootIndicator'
   | 'featureSubagentActivity' | 'featureFolderColors' | 'folderColorGlyph' | 'folderColorTitle'
-  | 'featureTags' | 'featureComments' | 'commentMarkdown'
+  | 'featureTags' | 'featureComments' | 'commentMarkdown' | 'commentDisplay'
 
 export interface PreviewScenario {
   readonly workspaceIds: readonly string[]
@@ -23,7 +23,7 @@ export interface PreviewScenario {
   readonly enable: Partial<Pick<PluginSettings, OverridableSetting>>
   readonly colorByPalette?: boolean
   readonly tagByPalette?: boolean
-  readonly notePreview?: boolean
+  readonly commentPreview?: boolean
   readonly subagentCallout?: boolean
 }
 
@@ -53,10 +53,13 @@ export const PREVIEW_SCENARIOS: Readonly<Record<FeaturePreviewId, PreviewScenari
     workspaceIds: ['ws-design', 'ws-research'], sessionIds: ['s-polish', 's-plan'], enable: { featureTags: true },
   },
   comments: {
-    workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, notePreview: true,
+    workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, commentPreview: true,
+  },
+  'comment-display': {
+    workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, commentPreview: true,
   },
   'comment-markdown': {
-    workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, notePreview: true,
+    workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, commentPreview: true,
   },
   'archive-hiding': {
     workspaceIds: ['ws-design', 'ws-old'], sessionIds: ['s-polish', 's-prototype'], archivedFilter: 'show',
