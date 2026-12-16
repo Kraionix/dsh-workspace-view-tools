@@ -41,7 +41,7 @@ npm run docs:capture    # regenerate docs screenshots from the live synthetic pr
 - In-row widgets use contracted DOM injection: `DomRowSurface` is the **only** module allowed to create, move, or remove shipped row nodes. It injects `span[data-wvt-resting]` between the title and native action strip and `span[data-wvt-actions]` inside the direct native `rowActions` child, renders internal feature slots through React portals from a body-level plugin root, and applies only presentation hooks (`data-wvt-*`, `wvt-hidden`, `wvt-dim`, CSS `order`). Keep every selector in `src/client/adapters/dom/selectors.ts`, limited to the workspace tree, Workspace rows, direct `rowActions`, `groupSection`, and hover-card `hoverContent`/anchor-name anchors. `WorkspaceHoverStatus` appends the hover status block to the open native hover card. Clear injected nodes, hooks, observers, portals, and pending frames on suspension and disposal.
 - Public slots are used only where stock DSH declares them: `settings.section`, `settings.section.icon`, and `shell.overlay` (stylesheet and popovers). Do not require native Workspace-row slots, fork DSH, shadow the sidebar, or monkey-patch shipped modules.
 - Wiring goes through public client services (`slots`, `settings.section`, `contextMenus`, `workspaces`, `sessions`, `uiWorkspace`, `modules`) and `ctx.effect`; do not add Host, storage, or API changes for Workspace or Session data.
-- The plugin is read-only toward DSH data. Never persist Workspace, Session, archive, or title data on the Host. Browser preferences keep the existing `localStorage` shapes (`dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, `dsh.workspace.notes.v1`); the view-mode key is read-only.
+- The plugin is read-only toward DSH data. Never persist Workspace, Session, archive, or title data on the Host. Browser preferences keep the existing `localStorage` shapes (`dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, `dsh.workspace.notes.v1`); the view-mode key is read-only. While a running Host schema predates `commentDisplay`, that mode uses the local `dsh.workspace.commentDisplay.v1` compatibility cache.
 - Activation is fail-closed: enable features only when Host settings are ready, a tree snapshot exists, and the view mode allows decorations. The DOM contract probe waits for the workspace tree and rows, accepts only rows with one direct `rowActions` child inside `groupSection`, and stops features with a reported error on ready-but-invalid markup.
 
 ## Settings and previews
@@ -74,7 +74,7 @@ npm run docs:capture    # regenerate docs screenshots from the live synthetic pr
 
 ## Before opening a pull request
 
-1. Run `npm run check`. All 51 unit tests, 27 jsdom adapter tests, typecheck, and build must pass.
+1. Run `npm run check`. All 51 unit tests, 29 jsdom adapter tests, typecheck, and build must pass.
 2. Run `node scripts/smoke-dist.mjs`.
 3. If a DSH Web page is available, run `npm run probe` and `npm run probe:preview` and report their JSON results.
 4. Review the diff for accidental secrets, local absolute paths, real user data, and stale version or documentation references.

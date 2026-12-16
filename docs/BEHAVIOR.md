@@ -160,6 +160,9 @@ The four 2.2.0 keys keep their shape: `dsh.workspace.pins.v1`,
 `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and
 `dsh.workspace.notes.v1`. The plugin reads the newest
 `dsh.workspace.view.<version>` key for the group mode and never writes it.
+When a running Host schema predates `commentDisplay`, the client caches that
+mode in `dsh.workspace.commentDisplay.v1` and omits the field from Host writes
+until the schema exposes it.
 
 ## Limitations
 

@@ -93,7 +93,8 @@ var STORAGE_KEYS = Object.freeze({
   colors: "dsh.workspace.colors.v1",
   tags: "dsh.workspace.tags.v1",
   notes: "dsh.workspace.notes.v1",
-  viewPrefix: "dsh.workspace.view."
+  viewPrefix: "dsh.workspace.view.",
+  commentDisplay: "dsh.workspace.commentDisplay.v1"
 });
 var LIMITS = Object.freeze({
   paletteEntries: 24,
@@ -1594,6 +1595,7 @@ var PreferenceService = class {
 
 // src/client/adapters/config-forms.ts
 var SENTINEL_FIELD = "featurePins";
+var COMMENT_DISPLAY_FIELD = "commentDisplay";
 function discoverNamespace(ctx) {
   try {
     const view = ctx.configForms.describe().getSnapshot().view;
@@ -1604,29 +1606,65 @@ function discoverNamespace(ctx) {
   }
   return ROW_ID;
 }
+function schemaHasField(schema, field) {
+  if (schema === null || typeof schema !== "object") return false;
+  const node = schema;
+  if (node.dict !== void 0 && Object.hasOwn(node.dict, field)) return true;
+  const root = node.uid === void 0 ? void 0 : node.refs?.[String(node.uid)];
+  if (root === null || typeof root !== "object") return false;
+  const dict = root.dict;
+  return dict !== void 0 && Object.hasOwn(dict, field);
+}
+function readLocalCommentDisplay(storage) {
+  try {
+    const raw = storage.getItem(STORAGE_KEYS.commentDisplay);
+    if (raw === null) return void 0;
+    const parsed = JSON.parse(raw);
+    const value = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed.value : parsed;
+    return value === "dialog" || value === "popover" ? value : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function writeLocalCommentDisplay(storage, value) {
+  try {
+    storage.setItem(STORAGE_KEYS.commentDisplay, JSON.stringify({ version: 1, value }));
+  } catch {
+  }
+}
 var ConfigFormSettingsPort = class {
-  constructor(ctx) {
+  constructor(ctx, storage = localStorage) {
     this.ctx = ctx;
+    this.storage = storage;
     this.namespace = discoverNamespace(ctx);
     this.form = ctx.configForms.get(this.namespace);
     this.offForm = this.form.subscribe(() => this.emit());
     this.offDescribe = ctx.configForms.describe().subscribe(() => this.rebind());
+    if (typeof window !== "undefined") window.addEventListener("storage", this.onStorage);
     void ctx.configForms.describe().ensure?.();
   }
   listeners = /* @__PURE__ */ new Set();
+  storage;
   namespace;
   form;
   offForm;
   offDescribe;
+  onStorage = (event) => {
+    if (event.key === STORAGE_KEYS.commentDisplay || event.key === null) this.emit();
+  };
   /** Namespace currently read; the settings page shows it in diagnostics. */
   get namespaceId() {
     return this.namespace;
   }
   getSnapshot() {
     const snapshot = this.form.getSnapshot();
+    const value = snapshot.value;
+    const local = !this.hostSupportsCommentDisplay() && snapshot.status === "ready" && value !== null && typeof value === "object" && !Array.isArray(value) ? readLocalCommentDisplay(this.storage) : void 0;
     return {
       status: snapshot.status,
-      ...snapshot.value === void 0 ? {} : { value: snapshot.value },
+      ...value === void 0 ? {} : {
+        value: local === void 0 ? value : { ...value, [COMMENT_DISPLAY_FIELD]: local }
+      },
       ...snapshot.revision === void 0 ? {} : { revision: snapshot.revision },
       writable: snapshot.writable
     };
@@ -1638,12 +1676,34 @@ var ConfigFormSettingsPort = class {
     };
   }
   async write(ops, revision) {
-    return this.form.mutate(ops, revision);
+    if (this.hostSupportsCommentDisplay()) return this.form.mutate(ops, revision);
+    const localOps = ops.filter((op2) => op2.path.length === 1 && op2.path[0] === COMMENT_DISPLAY_FIELD);
+    const hostOps = ops.filter((op2) => !(op2.path.length === 1 && op2.path[0] === COMMENT_DISPLAY_FIELD));
+    if (hostOps.length > 0) {
+      const accepted = await this.form.mutate(hostOps, revision);
+      if (!accepted) return false;
+    }
+    const last = localOps[localOps.length - 1]?.value;
+    if (last === "dialog" || last === "popover") {
+      writeLocalCommentDisplay(this.storage, last);
+      this.emit();
+    }
+    return true;
   }
   dispose() {
     this.offForm();
     this.offDescribe();
+    if (typeof window !== "undefined") window.removeEventListener("storage", this.onStorage);
     this.listeners.clear();
+  }
+  hostSupportsCommentDisplay() {
+    try {
+      const namespaces = this.ctx.configForms.describe().getSnapshot().view?.namespaces ?? [];
+      const current = namespaces.find((entry) => entry.ns === this.namespace);
+      return current !== void 0 && schemaHasField(current.schema, COMMENT_DISPLAY_FIELD);
+    } catch {
+      return false;
+    }
   }
   rebind() {
     const next = discoverNamespace(this.ctx);
@@ -21368,6 +21428,7 @@ function SettingsSection(props) {
   const [openEditors, setOpenEditors] = (0, import_react36.useState)({ palette: true, tags: true });
   const dirtyRef = (0, import_react36.useRef)(false);
   dirtyRef.current = dirty;
+  const savingRef = (0, import_react36.useRef)(false);
   (0, import_react36.useEffect)(() => service.subscribe(() => setSnapshot(service.getSnapshot())), [service]);
   (0, import_react36.useEffect)(() => {
     setPage(props.page.getSnapshot());
@@ -21375,6 +21436,10 @@ function SettingsSection(props) {
   }, [props.page]);
   (0, import_react36.useEffect)(() => {
     if (snapshot.revision === void 0) return;
+    if (savingRef.current) {
+      setBaseRevision(snapshot.revision);
+      return;
+    }
     if (baseRevision === void 0) {
       if (!dirtyRef.current) setDraft(normalizeSettings(snapshot.settings));
       setBaseRevision(snapshot.revision);
@@ -21419,23 +21484,26 @@ function SettingsSection(props) {
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
+    savingRef.current = true;
     setNotice(void 0);
     try {
       const accepted = await service.write(draft, snapshot.revision);
+      const next = service.getSnapshot();
       if (accepted) {
-        const next = service.getSnapshot();
+        setDraft(normalizeSettings(next.settings));
         setDirty(false);
         setNotice("saved");
         setBaseRevision(next.revision);
       } else {
-        setDraft(normalizeSettings(snapshot.settings));
-        setBaseRevision(snapshot.revision);
+        setDraft(normalizeSettings(next.settings));
+        setBaseRevision(next.revision ?? snapshot.revision);
         setDirty(false);
         setNotice("conflict");
       }
     } catch {
       setNotice("conflict");
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
