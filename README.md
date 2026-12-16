@@ -13,7 +13,7 @@ Workspace view tools adds pins, folder colours, emoji tags, local notes, status 
 - **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary.
 - **Pins** — local Workspace pins, a static resting indicator, a hover action, and pinned-first ordering (per sibling group in tree view, global in list view).
 - **Folder colours** — seven editable light/dark colour pairs for the folder glyph and/or Workspace title.
-- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX.
+- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit and Delete actions.
 - **Archive-aware folders** — hide and dim Workspaces whose own Sessions are archived, while keeping pinned rows visible.
 - **DOM-injected row widgets** — status, tag/comment controls, pins, and hover actions render through React portals into contracted containers injected into shipped Workspace rows; the hover card gains status lines and rows get folder/title colour, archive hide/dim, and pinned-first CSS order.
 - **One canonical Workspace preview** — every feature row, nested switch, palette editor, and tag editor includes a compact live preview of the same Workspace preview used by the Interactive preview tab. Both render the shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry over one synthetic fixture; the larger tab adds row menus, overlays, and demo-only toolbar controls.
@@ -78,13 +78,13 @@ The Settings tab keeps the feature switches, nested sub-settings, palette editor
 
 - **Folder indicators** — `Root workspace indicator` and `Subagent activity`.
 - **Folder colours** — `Colour folder glyph` and `Colour Workspace title`.
-- **Comments** — `Render Markdown`.
+- **Comments** — `Comment display` (Dialog or Popover dropdown) and `Render Markdown`. The popover is view-only; `Edit` still opens the modal editor directly in edit mode.
 - **Archive-aware folders** — top-level switch.
 - **Folder colours** and **Tags** stay separate collapsible editor cards and grey out when their feature is off.
 
 ### Interactive preview tab
 
-The **Interactive preview** tab renders the same canonical preview as a larger, scrollable synthetic Workspace tree with eight Workspaces and eleven Sessions. It uses the production projection logic and shared row widgets over local component state, so you can use the row menu and icons to exercise pins, status details, Session status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft. The shared overlays (tag menu, colour menu, note dialog, status tree, Markdown renderer) stay one implementation.
+The **Interactive preview** tab renders the same canonical preview as a larger, scrollable synthetic Workspace tree with eight Workspaces and eleven Sessions. It uses the production projection logic and shared row widgets over local component state, so you can use the row menu and icons to exercise pins, status details, Session status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft. The shared overlays (tag menu, colour menu, comment dialog and popover, status tree, Markdown renderer) stay one implementation.
 
 - **Disable all features** turns every plugin feature off for the preview snippet only; it does not change your settings or saved preferences.
 - **Hide archived / Show archived** toggles archive-aware hiding and dimming.
@@ -119,7 +119,7 @@ All commands run from the repository root:
 ```sh
 npm install
 npm run typecheck
-npm test              # 50 domain/application tests + 25 jsdom adapter tests
+npm test              # 51 domain/application tests + 27 jsdom adapter tests
 npm run build         # dist/index.js and dist/client.js
 node scripts/smoke-dist.mjs
 npm run check         # typecheck + tests + build

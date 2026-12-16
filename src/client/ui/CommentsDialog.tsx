@@ -12,6 +12,8 @@ export interface CommentsDialogProps {
   row: RowModel
   t: Translate
   markdown: boolean
+  /** Opening directly into edit mode from a comment popover. */
+  initialMode?: 'read' | 'edit'
   /** Selector for the control that opened the dialog; defaults to the native row anchor. */
   returnFocusSelector?: string
   onClose(): void
@@ -21,7 +23,9 @@ export interface CommentsDialogProps {
 
 export function CommentsDialog(props: CommentsDialogProps): React.ReactNode {
   const { row, t, onClose, markdown } = props
-  const [mode, setMode] = useState<'read' | 'edit'>(row.note === undefined ? 'edit' : 'read')
+  const [mode, setMode] = useState<'read' | 'edit'>(() => (
+    row.note === undefined ? 'edit' : props.initialMode ?? 'read'
+  ))
   const [text, setText] = useState(row.note?.text ?? '')
   const textarea = useRef<HTMLTextAreaElement>(null)
   const trimmed = text.trim()

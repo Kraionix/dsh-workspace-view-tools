@@ -22,6 +22,7 @@ import { LocalPreferencePort } from '../adapters/local-preferences.ts'
 import { StoreTreePort } from '../adapters/tree-store.ts'
 import { registerShellOverlay } from '../adapters/dsh/shell-overlay.tsx'
 import { DomRowSurface } from '../adapters/dom/row-surface.tsx'
+import { commentAnchorOf } from '../adapters/dom/selectors.ts'
 import type { HoverStatusLine } from '../adapters/dom/hover-status.ts'
 import { SettingsSection } from '../ui/settings/SettingsSection.tsx'
 import { IconWorkspaceViewTools } from '../ui/icons.tsx'
@@ -90,6 +91,11 @@ export class Runtime {
         delete notes[workspaceId]
         return { ...current, notes }
       }),
+      editNote: (workspaceId) => {
+        const anchor = this.overlay?.kind === 'note' ? this.overlay.anchor : undefined
+        this.overlay = { kind: 'note', workspaceId, mode: 'edit', ...(anchor === undefined ? {} : { anchor }) }
+        this.schedule()
+      },
       setTag: (workspaceId, tagId) => this.actions.setTag(workspaceId, tagId),
       setColor: (workspaceId, colorId) => this.actions.setColor(workspaceId, colorId),
       focusWorkspace: (workspaceId) => {
@@ -268,7 +274,8 @@ export class Runtime {
         this.schedule()
       },
       openNote: (workspaceId, anchor) => {
-        this.overlay = { kind: 'note', workspaceId, ...(anchor === undefined ? {} : { anchor }) }
+        const target = anchor ?? commentAnchorOf(workspaceId)
+        this.overlay = { kind: 'note', workspaceId, ...(target === undefined ? {} : { anchor: target }) }
         this.schedule()
       },
       focusWorkspace: (workspaceId) => {
@@ -312,6 +319,7 @@ export class Runtime {
         tags={this.settings?.tagPalette ?? []}
         palette={this.settings?.palette ?? []}
         markdown={this.settings?.commentMarkdown ?? true}
+        commentDisplay={this.settings?.commentDisplay ?? 'dialog'}
         t={this.t}
         actions={this.overlayActions}
       />

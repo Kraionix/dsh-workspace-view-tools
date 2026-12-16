@@ -35,6 +35,7 @@ export function SettingsPreview(props: SettingsPreviewProps): React.ReactNode {
   return (
     <PreviewFrame
       variant="compact"
+      className={scenario.commentPreview === true ? 'is-comment-preview' : undefined}
       previewId={props.id}
       role="img"
       ariaLabel={ariaLabel}
@@ -46,7 +47,7 @@ export function SettingsPreview(props: SettingsPreviewProps): React.ReactNode {
         settings={settings}
         t={props.t}
         actions={STATIC_ACTIONS}
-        notePreview={scenario.notePreview === true}
+        commentPreview={scenario.commentPreview === true}
         calloutSubagents={scenario.subagentCallout === true}
       />
     </PreviewFrame>

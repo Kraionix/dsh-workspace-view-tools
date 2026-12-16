@@ -39,6 +39,7 @@ export const DEFAULT_SETTINGS: PluginSettings = Object.freeze({
   featureTags: true,
   featureComments: true,
   commentMarkdown: true,
+  commentDisplay: 'dialog',
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS,
 })

@@ -15,6 +15,7 @@ import { Switch } from '../stock/Switch.tsx'
 import { ChevronIcon } from '../icons.tsx'
 import { ColorPicker } from './ColorPicker.tsx'
 import { SettingsPreview } from './SettingsPreview.tsx'
+import { SelectButton } from './SelectButton.tsx'
 import { TagEmojiPicker } from './TagEmojiPicker.tsx'
 import { InteractivePreview } from './InteractivePreview.tsx'
 
@@ -266,7 +267,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
               {subs.length > 0 && open ? (
                 <div className="wvt-subpanel" id={panelId} role="group" aria-labelledby={labelId}>
                   {subs.map(sub => {
-                    const viewDisabled = sub.toggle === 'featureRootIndicator' && page.viewMode !== undefined && page.viewMode !== 'tree'
+                    const viewDisabled = sub.kind === 'toggle' && sub.toggle === 'featureRootIndicator' && page.viewMode !== undefined && page.viewMode !== 'tree'
                     const enabled = subSettingEnabled(sub, draft, feature.toggle) && !viewDisabled
                     const hintId = 'wvt-sub-hint-' + sub.id
                     return (
@@ -276,13 +277,26 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
                           <span className="wvt-settings-desc">{t(sub.descriptionKey)}</span>
                           {enabled ? null : <span className="wvt-settings-hint" id={hintId}>{viewDisabled ? t('settings.rootIndicatorTreeOnly') : t('settings.requires', { feature: featureLabel })}</span>}
                         </div>
-                        <Switch
-                          checked={draft[sub.toggle]}
-                          disabled={!enabled}
-                          label={t(sub.labelKey)}
-                          describedBy={enabled ? undefined : hintId}
-                          onChange={value => update(sub.toggle, value)}
-                        />
+                        {sub.kind === 'select'
+                          ? (
+                              <SelectButton
+                                value={draft[sub.select]}
+                                options={sub.options.map(option => ({ value: option.value, label: t(option.labelKey) }))}
+                                label={t(sub.labelKey)}
+                                describedBy={enabled ? undefined : hintId}
+                                disabled={!enabled}
+                                onChange={value => update(sub.select, value)}
+                              />
+                            )
+                          : (
+                              <Switch
+                                checked={draft[sub.toggle]}
+                                disabled={!enabled}
+                                label={t(sub.labelKey)}
+                                describedBy={enabled ? undefined : hintId}
+                                onChange={value => update(sub.toggle, value)}
+                              />
+                            )}
                         <div className="wvt-subrow-preview">
                           <SettingsPreview id={sub.id} draft={draft} t={t} label={t(sub.labelKey)} muted={!enabled} />
                         </div>

@@ -60,6 +60,25 @@ test('settings section renders native controls, edits palette, and saves one fen
   const commentPanel = host.querySelector('#wvt-sub-comments')
   assert.ok(commentPanel !== null)
   assert.ok(commentPanel.querySelector('[data-wvt-preview="comment-markdown"]') !== null)
+  assert.ok(commentPanel.querySelector('[data-wvt-preview="comment-display"]') !== null)
+  assert.ok(commentPanel.querySelector('[data-wvt-preview="comment-display"] .wvt-comment-card.is-dialog') !== null)
+  const displaySelect = commentPanel.querySelector<HTMLButtonElement>('[aria-label="settings.commentDisplay"]')
+  assert.ok(displaySelect !== null)
+  assert.equal(displaySelect.getAttribute('aria-haspopup'), 'menu')
+  assert.equal(displaySelect.getAttribute('aria-expanded'), 'false')
+  assert.match(displaySelect.textContent ?? '', /settings.commentDisplayDialog/)
+  displaySelect.click()
+  await wait()
+  const displayMenu = document.querySelector<HTMLElement>('.wvt-popover-select[role="menu"]')
+  assert.ok(displayMenu !== null)
+  const popoverOption = [...displayMenu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+    .find(option => option.textContent?.includes('settings.commentDisplayPopover'))
+  assert.ok(popoverOption !== undefined)
+  popoverOption.click()
+  await wait()
+  assert.equal(displaySelect.getAttribute('aria-expanded'), 'false')
+  assert.match(displaySelect.textContent ?? '', /settings.commentDisplayPopover/)
+  assert.ok(commentPanel.querySelector('[data-wvt-preview="comment-display"] .wvt-comment-card.is-popover') !== null)
   for (const preview of host.querySelectorAll('[data-wvt-preview]')) {
     const sessions = preview.querySelectorAll('[data-wvt-session]').length
     assert.ok(sessions >= 1 && sessions <= 3, `${preview.getAttribute('data-wvt-preview')} has ${sessions} preview sessions`)
@@ -90,6 +109,7 @@ test('settings section renders native controls, edits palette, and saves one fen
   assert.equal(writes.length, 1)
   assert.equal(writes[0]?.settings.featurePins, false)
   assert.equal(writes[0]?.settings.commentMarkdown, false)
+  assert.equal(writes[0]?.settings.commentDisplay, 'popover')
   assert.equal(writes[0]?.settings.palette[0]?.light, '#d97706')
   assert.equal(writes[0]?.revision, 1)
   reactRoot.unmount()
@@ -345,6 +365,8 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   await wait()
   const menu = document.querySelector<HTMLElement>('.wvt-popover[role="menu"][aria-label="preview.actions"]')
   assert.ok(menu !== null)
+  assert.ok([...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+    .some(button => button.textContent === 'menu.commentOpen'))
   const colorItem = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(button => button.textContent === 'menu.color')
   assert.ok(colorItem !== undefined)
   colorItem.click()
@@ -387,5 +409,69 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   showArchived.click()
   await wait()
   assert.equal(preview.querySelector('[data-wvt-session="s-polish"]'), null)
+  reactRoot.unmount()
+})
+
+test('comments display dropdown drives the interactive preview popover flow', async () => {
+  document.body.innerHTML = '<div id="host"></div>'
+  const service = {
+    getSnapshot: () => ({ status: 'ready' as const, settings: { ...DEFAULT_SETTINGS }, revision: 1, writable: true }),
+    subscribe: () => () => {},
+    write: async () => true,
+  }
+  const page = { getSnapshot: () => ({ version: '0.3.0-rc.2', contract: 'ok' as const, viewMode: 'tree' as const }), subscribe: () => () => {} }
+  const reactRoot = createRoot(document.getElementById('host')!)
+  reactRoot.render(React.createElement(SettingsSection, { t: (key: string) => key, service: service as never, page }))
+  await wait()
+
+  const commentsToggle = [...document.querySelectorAll<HTMLElement>('.wvt-settings-disclosure')]
+    .find(button => button.getAttribute('aria-controls') === 'wvt-sub-comments')
+  assert.ok(commentsToggle !== undefined)
+  commentsToggle.click()
+  await wait()
+  const select = document.querySelector<HTMLButtonElement>('[aria-label="settings.commentDisplay"]')
+  assert.ok(select !== null)
+  select.click()
+  await wait()
+  const popoverOption = [...document.querySelectorAll<HTMLButtonElement>('.wvt-popover-select [role="menuitemradio"]')]
+    .find(option => option.textContent?.includes('settings.commentDisplayPopover'))
+  assert.ok(popoverOption !== undefined)
+  popoverOption.click()
+  await wait()
+  document.querySelector<HTMLButtonElement>('#wvt-tab-preview')?.click()
+  await wait()
+
+  const preview = document.querySelector<HTMLElement>('[data-wvt-interactive-preview]')
+  assert.ok(preview !== null)
+  const comment = preview.querySelector<HTMLButtonElement>('[data-wvt-workspace="ws-design"] [data-wvt-slot="comment"]')
+  assert.ok(comment !== null)
+  comment.click()
+  await wait()
+  const popover = document.querySelector<HTMLElement>('.wvt-popover-comment .wvt-comment-card.is-popover')
+  assert.ok(popover !== null)
+  assert.match(popover.querySelector('.wvt-comment-card-body')?.textContent ?? '', /preview\.note\.raw/)
+  const edit = [...document.querySelectorAll<HTMLButtonElement>('.wvt-popover-comment button')]
+    .find(button => button.textContent === 'note.edit')
+  assert.ok(edit !== undefined)
+  edit.click()
+  await wait()
+  assert.ok(document.querySelector('.wvt-comment-dialog') !== null)
+  assert.ok(document.querySelector('.wvt-comment-dialog textarea') !== null, 'Edit opens the editor directly')
+  const cancel = [...document.querySelectorAll<HTMLButtonElement>('.wvt-comment-dialog button')]
+    .find(button => button.textContent === 'note.cancel')
+  assert.ok(cancel !== undefined)
+  cancel.click()
+  await wait()
+  assert.equal(document.querySelector('.wvt-comment-dialog'), null)
+
+  preview.querySelector<HTMLButtonElement>('[data-wvt-workspace="ws-design"] [data-wvt-slot="comment"]')?.click()
+  await wait()
+  const remove = [...document.querySelectorAll<HTMLButtonElement>('.wvt-popover-comment button')]
+    .find(button => button.textContent === 'note.delete')
+  assert.ok(remove !== undefined)
+  remove.click()
+  await wait()
+  assert.equal(document.querySelector('.wvt-popover-comment'), null)
+  assert.equal(preview.querySelector('[data-wvt-workspace="ws-design"] [data-wvt-slot="comment"]'), null)
   reactRoot.unmount()
 })

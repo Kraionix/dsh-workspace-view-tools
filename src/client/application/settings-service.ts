@@ -40,7 +40,7 @@ export class SettingsService {
     const ops = [
       'featurePins', 'featureArchiveHiding', 'featureIndicators', 'featureRootIndicator',
       'featureSubagentActivity', 'featureFolderColors', 'folderColorGlyph', 'folderColorTitle',
-      'featureTags', 'featureComments', 'commentMarkdown',
+      'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay',
     ].map(field => ({ op: 'set' as const, path: [field], value: settings[field as keyof PluginSettings] }))
     ops.push({ op: 'set', path: ['palette'], value: settings.palette as unknown as boolean })
     ops.push({ op: 'set', path: ['tagPalette'], value: settings.tagPalette as unknown as boolean })

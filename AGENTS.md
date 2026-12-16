@@ -4,7 +4,7 @@ Instructions for coding agents and contributors working in this repository.
 
 ## Project
 
-`@local/dsh-workspace-view-tools` is a read-only DeepSeek Harness (DSH) plugin that enhances the Workspace sidebar. It targets DSH `0.3.0-rc.2` (`engines.dsh: ^0.3.0-rc.2`) and is versioned independently in `package.json` (currently `0.1.1`).
+`@local/dsh-workspace-view-tools` is a read-only DeepSeek Harness (DSH) plugin that enhances the Workspace sidebar. It targets DSH `0.3.0-rc.2` (`engines.dsh: ^0.3.0-rc.2`) and is versioned independently in `package.json` (currently `0.1.2`).
 
 ## Source of truth
 
@@ -52,6 +52,7 @@ npm run docs:capture    # regenerate docs screenshots from the live synthetic pr
 - Preview folders collapse and expand from the folder glyph/hover chevron via local preview state; the preview surface keeps the stock sidebar fill, standard material blur, and hides the resting pin indicator whenever row actions are shown.
 - **Disable all features** must force features off for the snippet only without modifying the settings draft; **Reset demo** restores the fixture; **Hide archived / Show archived** toggles only the synthetic archive filter.
 - Comments use the safe Markdown renderer: raw HTML stays literal, images do not fetch, only `http`/`https`/`mailto` links become anchors, and GFM tables and KaTeX are supported.
+- `commentDisplay` selects `dialog` (default) or `popover`; the popover is a compact read-only `CommentCard` anchored to the row with Edit and Delete actions, while Edit always opens `CommentsDialog` in edit mode. The existing-comment row menu label is **Open comment…** (the view, not the editor). Both preview surfaces render the mode selected in the draft.
 - UI copy is English only. Add new strings to `src/client/i18n/en.ts` and keep `locale/en.json` metadata in sync.
 
 ## Code and change conventions
@@ -73,7 +74,7 @@ npm run docs:capture    # regenerate docs screenshots from the live synthetic pr
 
 ## Before opening a pull request
 
-1. Run `npm run check`. All 50 unit tests, 25 jsdom adapter tests, typecheck, and build must pass.
+1. Run `npm run check`. All 51 unit tests, 27 jsdom adapter tests, typecheck, and build must pass.
 2. Run `node scripts/smoke-dist.mjs`.
 3. If a DSH Web page is available, run `npm run probe` and `npm run probe:preview` and report their JSON results.
 4. Review the diff for accidental secrets, local absolute paths, real user data, and stale version or documentation references.

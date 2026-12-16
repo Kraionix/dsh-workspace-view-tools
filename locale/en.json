@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Workspace view tools",
-    "description": "Archive-aware Workspace rows with local pins and ordering, session-status rollup, folder colours, configurable emoji tags, and one local note per Workspace. Open Settings → Workspace view tools for live preview cards and an interactive synthetic tree rendered from one canonical Workspace preview. Read-only: never changes archive state, Workspace titles, or Session data. Uses contracted DOM injection and works on stock DSH 0.3.0-rc.2 without a fork.",
+    "description": "Archive-aware Workspace rows with local pins and ordering, session-status rollup, folder colours, configurable emoji tags, and one local note per Workspace that opens in a dialog or compact popover. Open Settings → Workspace view tools for live preview cards and an interactive synthetic tree rendered from one canonical Workspace preview. Read-only: never changes archive state, Workspace titles, or Session data. Uses contracted DOM injection and works on stock DSH 0.3.0-rc.2 without a fork.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -32,10 +32,11 @@ test('writes every field with one revision fence', async () => {
   await service.write(service.getSnapshot().settings, 7)
   const call = port.ops[0] as { ops: { path: string[] }[]; revision: number }
   assert.equal(call.revision, 7)
-  assert.equal(call.ops.length, 13)
+  assert.equal(call.ops.length, 14)
   assert.deepEqual(call.ops[0]?.path, ['featurePins'])
   assert.ok(call.ops.some(op => op.path[0] === 'featureArchiveHiding'))
   assert.ok(call.ops.some(op => op.path[0] === 'featureSubagentActivity'))
   assert.ok(call.ops.some(op => op.path[0] === 'folderColorGlyph'))
   assert.ok(call.ops.some(op => op.path[0] === 'folderColorTitle'))
+  assert.ok(call.ops.some(op => op.path[0] === 'commentDisplay'))
 })

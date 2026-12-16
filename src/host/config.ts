@@ -2,7 +2,7 @@
 
 import Schema from '@deepseek-ai/schemastery'
 import { DEFAULT_PALETTE, DEFAULT_TAGS } from '../shared/defaults.ts'
-import type { PaletteEntry, TagEntry } from '../shared/types.ts'
+import type { CommentDisplayMode, PaletteEntry, TagEntry } from '../shared/types.ts'
 
 /** The live plugin settings as the Host stores them. */
 export interface Config {
@@ -17,6 +17,7 @@ export interface Config {
   featureTags: boolean
   featureComments: boolean
   commentMarkdown: boolean
+  commentDisplay: CommentDisplayMode
   palette: PaletteEntry[]
   tagPalette: TagEntry[]
 }
@@ -38,6 +39,7 @@ export const Config = Schema.object({
   featureTags: Schema.boolean().default(true).volatile(),
   featureComments: Schema.boolean().default(true).volatile(),
   commentMarkdown: Schema.boolean().default(true).volatile(),
+  commentDisplay: Schema.union([Schema.const('dialog'), Schema.const('popover')]).default('dialog').volatile(),
   palette: Schema.array(Schema.object({
     id: Schema.string(),
     label: Schema.string(),

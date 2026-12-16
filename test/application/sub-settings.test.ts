@@ -4,11 +4,14 @@ import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
 import { SUB_SETTINGS, subSettingEnabled, subSettingsOf } from '../../src/client/application/sub-settings.ts'
 
 test('sub-settings map to their features', () => {
-  assert.deepEqual(subSettingsOf('indicators').map(entry => entry.toggle), ['featureRootIndicator', 'featureSubagentActivity'])
-  assert.deepEqual(subSettingsOf('folder-colors').map(entry => entry.toggle), ['folderColorGlyph', 'folderColorTitle'])
-  assert.deepEqual(subSettingsOf('comments').map(entry => entry.toggle), ['commentMarkdown'])
+  assert.deepEqual(subSettingsOf('indicators').map(entry => entry.id), ['root-indicator', 'subagent-activity'])
+  assert.deepEqual(subSettingsOf('folder-colors').map(entry => entry.id), ['color-glyph', 'color-title'])
+  assert.deepEqual(subSettingsOf('comments').map(entry => entry.id), ['comment-display', 'comment-markdown'])
   assert.deepEqual(subSettingsOf('pins'), [])
-  assert.equal(SUB_SETTINGS.length, 5)
+  const comments = subSettingsOf('comments')
+  assert.equal(comments[0]?.kind, 'select')
+  assert.equal(comments[1]?.kind, 'toggle')
+  assert.equal(SUB_SETTINGS.length, 6)
 })
 
 test('a sub-setting requiring its parent is disabled while the parent is off', () => {

@@ -55,3 +55,12 @@ export function sectionOf(row: Element): HTMLElement | undefined {
   const section = row.closest(SECTION_SELECTOR) ?? row.parentElement
   return section instanceof HTMLElement ? section : undefined
 }
+
+/** Find the injected comment control inside a Workspace row for menu-opened overlays. */
+export function commentAnchorOf(workspaceId: string, root: ParentNode = document): HTMLElement | undefined {
+  for (const anchor of root.querySelectorAll<HTMLElement>('[data-wvt-anchor="comment"]')) {
+    const row = anchor.closest<HTMLElement>('[data-row-key]')
+    if (row?.getAttribute('data-row-key') === ROW_KEY_PREFIX + workspaceId) return anchor
+  }
+  return undefined
+}

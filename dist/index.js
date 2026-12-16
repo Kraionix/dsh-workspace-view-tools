@@ -35,6 +35,7 @@ var DEFAULT_SETTINGS = Object.freeze({
   featureTags: true,
   featureComments: true,
   commentMarkdown: true,
+  commentDisplay: "dialog",
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS
 });
@@ -68,6 +69,7 @@ var Config = Schema.object({
   featureTags: Schema.boolean().default(true).volatile(),
   featureComments: Schema.boolean().default(true).volatile(),
   commentMarkdown: Schema.boolean().default(true).volatile(),
+  commentDisplay: Schema.union([Schema.const("dialog"), Schema.const("popover")]).default("dialog").volatile(),
   palette: Schema.array(Schema.object({
     id: Schema.string(),
     label: Schema.string(),
