@@ -5,6 +5,7 @@ import type { Translate } from '../../shared/i18n.ts'
 import type { RowModel } from '../../shared/types.ts'
 import { CommentContent } from './CommentContent.tsx'
 import { Button } from './stock/Button.tsx'
+import { ConfirmDeleteButton } from './ConfirmDeleteButton.tsx'
 
 export type CommentCardVariant = 'popover' | 'dialog'
 
@@ -56,12 +57,11 @@ export function CommentCard(props: CommentCardProps): React.ReactNode {
           : null}
       </div>
       <div className="wvt-comment-card-foot">
-        <Button
-          variant="danger"
-          size="sm"
-          tabIndex={props.preview === true ? -1 : undefined}
-          onClick={props.onDelete}
-        >{t('note.delete')}</Button>
+        <ConfirmDeleteButton
+          t={t}
+          {...(props.preview === true ? { tabIndex: -1 } : {})}
+          onConfirm={() => props.onDelete?.()}
+        />
         <span className="wvt-modal-spacer" />
         <Button
           variant="outline"

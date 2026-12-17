@@ -1,8 +1,8 @@
 /** Normalization and field validation for the plugin settings. */
 
-import { DEFAULT_SETTINGS, LIMITS } from '../../shared/defaults.ts'
+import { DEFAULT_SETTINGS, LIMITS, NOTE_LIMITS, normalizeCompatValue } from '../../shared/defaults.ts'
 import { isHexColor, isValidId } from '../../shared/ids.ts'
-import type { CommentDisplayMode, PaletteEntry, PluginSettings, TagEntry } from '../../shared/types.ts'
+import type { CommentDisplayMode, PaletteEntry, PluginSettings, StatusCollapseMode, StatusDisplayMode, TagEntry } from '../../shared/types.ts'
 
 type Raw = Record<string, unknown>
 
@@ -14,6 +14,15 @@ const bool = (value: unknown, fallback: boolean): boolean =>
 
 const commentDisplay = (value: unknown, fallback: CommentDisplayMode): CommentDisplayMode =>
   value === 'dialog' || value === 'popover' ? value : fallback
+
+const statusDisplay = (value: unknown, fallback: StatusDisplayMode): StatusDisplayMode =>
+  value === 'dialog' || value === 'popover' ? value : fallback
+
+const statusCollapse = (value: unknown, fallback: StatusCollapseMode): StatusCollapseMode =>
+  value === 'all' || value === 'top-folders' || value === 'subagents' ? value : fallback
+
+const commentMaxChars = (value: unknown): number =>
+  normalizeCompatValue('commentMaxChars', value) as number | undefined ?? DEFAULT_SETTINGS.commentMaxChars
 
 /** Normalize one colour entry; return undefined when any field is invalid. */
 export function normalizePaletteEntry(raw: unknown): PaletteEntry | undefined {
@@ -87,6 +96,9 @@ export function normalizeSettings(raw: unknown): PluginSettings {
     featureComments: bool(source.featureComments, DEFAULT_SETTINGS.featureComments),
     commentMarkdown: bool(source.commentMarkdown, DEFAULT_SETTINGS.commentMarkdown),
     commentDisplay: commentDisplay(source.commentDisplay, DEFAULT_SETTINGS.commentDisplay),
+    commentMaxChars: commentMaxChars(source.commentMaxChars),
+    statusDisplay: statusDisplay(source.statusDisplay, DEFAULT_SETTINGS.statusDisplay),
+    statusCollapse: statusCollapse(source.statusCollapse, DEFAULT_SETTINGS.statusCollapse),
     palette,
     tagPalette,
   }
@@ -95,6 +107,11 @@ export function normalizeSettings(raw: unknown): PluginSettings {
 /** Field errors for the page; empty object means the entry may be saved. */
 export interface PaletteErrors { label?: string; light?: string; dark?: string }
 export interface TagErrors { label?: string; emoji?: string }
+
+/** Whether a draft comment limit is a valid integer inside the supported range. */
+export function isValidCommentMaxChars(value: number): boolean {
+  return Number.isInteger(value) && value >= NOTE_LIMITS.min && value <= NOTE_LIMITS.max
+}
 
 export function validatePaletteDraft(entry: PaletteEntry, others: readonly string[]): PaletteErrors {
   const errors: PaletteErrors = {}

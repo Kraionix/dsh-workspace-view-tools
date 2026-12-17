@@ -1,10 +1,10 @@
 {
   "name": "@local/dsh-workspace-view-tools",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Workspace-row widgets through contracted DOM injection: archive-aware folders, local pins and ordering, status rollup, folder colours, configurable emoji tags, one local note per Workspace, and one canonical Workspace preview shared by live settings cards and the interactive synthetic tree.",
+  "description": "Workspace-row widgets through contracted DOM injection: archive-aware folders, local pins and ordering, status rollup and status details, folder colours, configurable emoji tags, resizable local notes per Workspace, and one canonical Workspace preview shared by live settings cards and the interactive synthetic tree.",
   "exports": {
     ".": "./dist/index.js",
     "./client": "./dist/client.js",

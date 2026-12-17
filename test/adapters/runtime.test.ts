@@ -18,6 +18,8 @@ interface RegisteredEntry {
 function fakeContext(options: {
   settings?: Record<string, unknown>
   statuses?: Map<string, unknown>
+  mark?: (sessionId: string, unread: boolean) => Promise<void>
+  subagentAddress?: (sessionId: string) => unknown
   uiWorkspace?: { openSession(sessionId: string): void; openWorkspace?(workspaceId: string): Promise<void> }
 } = {}): { ctx: any; disposers: Disposer[]; registered: RegisteredEntry[]; errors: string[] } {
   const disposers: Disposer[] = []
@@ -52,8 +54,16 @@ function fakeContext(options: {
     configForms: { get: () => form, describe: () => describe },
     contextMenus: { register: () => () => {} },
     workspaces: { list: store({ phase: 'ready', items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: [] }, { workspaceId: 'child', title: 'Child', path: '/root/child', sessionIds: [] }], archivedSessionIds: [] }) },
-    sessions: { list: store({ phase: 'ready', byId: {} }) },
-    uiSession: { sessionStatus: store(options.statuses ?? new Map()) },
+    sessions: {
+      list: store({ phase: 'ready', byId: {} }),
+      ...(options.subagentAddress === undefined ? {} : { subagentAddress: options.subagentAddress }),
+    },
+    uiSession: {
+      sessionStatus: {
+        ...store(options.statuses ?? new Map()),
+        mark: options.mark ?? (async () => {}),
+      },
+    },
     ...(options.uiWorkspace === undefined ? {} : { uiWorkspace: options.uiWorkspace }),
     modules: { manifest: { release: { version: '0.3.0-rc.2' } } },
     logger: { warn: () => {}, error: (message: string) => { errors.push(message) } },
@@ -359,6 +369,13 @@ test('popover comment display shows a compact view, edits in the dialog, and del
   remove.click()
   await wait()
   await wait()
+  assert.ok(document.querySelector('.wvt-confirm-delete') !== null, 'Delete asks for confirmation first')
+  const confirm = [...document.querySelectorAll<HTMLButtonElement>('.wvt-confirm-delete button')]
+    .find(button => button.textContent === 'note.delete')
+  assert.ok(confirm !== undefined)
+  confirm.click()
+  await wait()
+  await wait()
   assert.equal(document.querySelector('.wvt-popover-comment'), null)
   assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.notes.v1') ?? '{}').notes.root, undefined)
   assert.equal(document.querySelector('#row-root [data-wvt-anchor="comment"]'), null)
@@ -454,4 +471,113 @@ test('open Workspace hover cards get status lines from the projection', async ()
   unmountAll()
   for (const off of disposers.reverse()) off()
   assert.equal(document.querySelector('.wvt-hover-status'), null)
+})
+
+test('status details opens as a dialog, expands subagent sessions, and marks unread sessions read', async () => {
+  localStorage.clear()
+  fixture(['root'])
+  const marked: [string, boolean][] = []
+  const { ctx, disposers, registered } = fakeContext({
+    settings: { statusDisplay: 'dialog', statusCollapse: 'subagents' },
+    statuses: new Map([['s1', { completionUnread: true }], ['sub', { running: true }]]),
+    mark: async (id, unread) => { marked.push([id, unread]) },
+    uiWorkspace: { openSession: () => {} },
+  })
+  ctx.sessions.list = {
+    getSnapshot: () => ({
+      phase: 'ready',
+      byId: {
+        s1: { id: 's1', title: 'One' },
+        sub: { id: 'sub', title: 'Helper', origin: 'subagent', running: true },
+      },
+      projectionsBySession: { s1: { values: { subagentCatalog: [{ id: 'sub' }] } } },
+    }),
+    subscribe: () => () => {},
+  }
+  ctx.workspaces.list = {
+    getSnapshot: () => ({
+      phase: 'ready', archivedSessionIds: [], items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: ['s1'] }],
+    }),
+    subscribe: () => () => {},
+  }
+  apply(ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  document.querySelector<HTMLElement>('#row-root [data-wvt-anchor="status"]')?.click()
+  await wait()
+  await wait()
+  assert.ok(document.querySelector('.wvt-status-dialog') !== null)
+  assert.equal(document.querySelector('.wvt-popover-status'), null)
+  const sessionRow = document.querySelector<HTMLElement>('.wvt-tree-row.session')
+  assert.ok(sessionRow !== null)
+  assert.equal(sessionRow.getAttribute('aria-expanded'), 'false')
+  assert.equal(document.querySelector('.wvt-tree-row.subagent'), null)
+  sessionRow.querySelector<HTMLButtonElement>('.wvt-tree-chevron')?.click()
+  await wait()
+  const subagent = document.querySelector<HTMLElement>('.wvt-tree-row.subagent')
+  assert.ok(subagent !== null)
+  assert.match(subagent.textContent ?? '', /Helper/)
+  assert.match(subagent.querySelector('.wvt-tree-meta')?.textContent ?? '', /status\.running/)
+  const markAll = [...document.querySelectorAll<HTMLButtonElement>('.wvt-status-actions button')]
+    .find(button => button.textContent?.startsWith('status.markAllReadWithCount'))
+  assert.ok(markAll !== undefined)
+  markAll.click()
+  await wait()
+  await wait()
+  assert.deepEqual(marked, [['s1', false]])
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
+test('comment editor enforces the configured limit and keeps longer stored notes visible', async () => {
+  localStorage.clear()
+  localStorage.setItem('dsh.workspace.notes.v1', JSON.stringify({
+    version: 1,
+    notes: { root: { text: 'x'.repeat(300), updatedAt: Date.now() } },
+  }))
+  fixture(['root'])
+  const { ctx, disposers, registered } = fakeContext({ settings: { commentMaxChars: 256 } })
+  apply(ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="comment"]')?.click()
+  await wait()
+  await wait()
+  const dialog = document.querySelector('.wvt-comment-dialog')
+  assert.ok(dialog !== null)
+  const edit = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'note.edit')
+  assert.ok(edit !== undefined)
+  edit.click()
+  await wait()
+  const textarea = dialog.querySelector('textarea')
+  assert.ok(textarea !== null)
+  assert.equal(textarea.getAttribute('maxlength'), '256')
+  assert.ok(dialog.querySelector('.wvt-comment-error')?.textContent?.includes('note.overLimit'))
+  const save = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'note.save')
+  assert.equal(save?.disabled, true)
+  const cancel = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'note.cancel')
+  cancel?.click()
+  await wait()
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
+test('same-tab view mode switch refreshes decorations without a reload', async () => {
+  localStorage.clear()
+  localStorage.setItem('dsh.workspace.view.v5', JSON.stringify({ groupBy: 'workspace-tree', archivedFilter: 'default' }))
+  fixture(['root'])
+  const { ctx, disposers, registered } = fakeContext()
+  apply(ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  assert.ok(document.querySelectorAll('[data-wvt-resting]').length > 0)
+  localStorage.setItem('dsh.workspace.view.v5', JSON.stringify({ groupBy: 'flat', archivedFilter: 'default' }))
+  await new Promise(resolve => setTimeout(resolve, 500))
+  assert.equal(document.querySelectorAll('[data-wvt-row]').length, 0)
+  assert.equal(document.querySelectorAll('[data-wvt-resting], [data-wvt-actions]').length, 0)
+  unmountAll()
+  for (const off of disposers.reverse()) off()
 })

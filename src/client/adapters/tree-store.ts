@@ -1,39 +1,11 @@
 /** Normalize the shipped stores into one TreeSnapshot. */
 
-import { DEFAULT_VIEW, STORAGE_KEYS } from '../../shared/defaults.ts'
 import type { SessionProjection, SessionRecord, StatusRecord, TreeSnapshot, ViewState, WorkspaceRecord } from '../../shared/types.ts'
 import type { ClientContext, RawSession, RawStatus } from '../context.ts'
 import type { TreePort } from '../ports/tree-port.ts'
+import { ViewStateWatcher, readViewState } from './view-state.ts'
 
-/** Read the newest archive view snapshot; malformed or missing data keeps the shipped defaults. */
-export function readViewState(storage: Pick<Storage, 'length' | 'key' | 'getItem'> = localStorage): ViewState {
-  let bestKey: string | undefined
-  let bestVersion = -1
-  try {
-    for (let index = 0; index < storage.length; index += 1) {
-      const key = storage.key(index)
-      if (key === null || !key.startsWith(STORAGE_KEYS.viewPrefix)) continue
-      const version = Number(key.slice(STORAGE_KEYS.viewPrefix.length).replace(/^v/, ''))
-      if (Number.isFinite(version) && version >= bestVersion) {
-        bestVersion = version
-        bestKey = key
-      }
-    }
-    if (bestKey !== undefined) {
-      const raw = JSON.parse(storage.getItem(bestKey) ?? '{}') as {
-        groupBy?: unknown
-        archivedFilter?: unknown
-      }
-      return {
-        groupBy: raw.groupBy === 'workspace-tree' || raw.groupBy === 'flat' ? raw.groupBy : 'workspace',
-        archivedFilter: raw.archivedFilter === 'show' || raw.archivedFilter === 'only' ? raw.archivedFilter : 'default',
-      }
-    }
-  } catch {
-    // Fall through to the defaults.
-  }
-  return DEFAULT_VIEW
-}
+export { readViewState }
 
 function toSession(raw: RawSession): SessionRecord {
   return {
@@ -59,9 +31,7 @@ function toStatus(raw: RawStatus): StatusRecord {
 export class StoreTreePort implements TreePort {
   private readonly listeners = new Set<() => void>()
   private readonly offs: readonly (() => void)[]
-  private readonly onStorage = (event: StorageEvent): void => {
-    if (event.key !== null && event.key.startsWith(STORAGE_KEYS.viewPrefix)) this.emit()
-  }
+  private readonly viewWatcher: ViewStateWatcher
 
   constructor(private readonly ctx: ClientContext) {
     const emit = (): void => { this.emit() }
@@ -70,7 +40,8 @@ export class StoreTreePort implements TreePort {
       ctx.sessions.list.subscribe(emit),
       ctx.uiSession.sessionStatus.subscribe(emit),
     ]
-    window.addEventListener('storage', this.onStorage)
+    this.viewWatcher = new ViewStateWatcher(emit)
+    this.viewWatcher.start()
   }
 
   getSnapshot(): TreeSnapshot | undefined {
@@ -128,7 +99,7 @@ export class StoreTreePort implements TreePort {
 
   dispose(): void {
     for (const off of this.offs) off()
-    window.removeEventListener('storage', this.onStorage)
+    this.viewWatcher.dispose()
     this.listeners.clear()
   }
 

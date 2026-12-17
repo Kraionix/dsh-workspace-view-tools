@@ -1,6 +1,7 @@
 /** Live, normalized view of the Host config section. */
 
 import type { PluginSettings } from '../../shared/types.ts'
+import { SETTINGS_FIELDS } from '../../shared/defaults.ts'
 import type { SettingsPort, SettingsSnapshot } from '../ports/settings-port.ts'
 import { normalizeSettings } from '../domain/settings-model.ts'
 
@@ -37,13 +38,11 @@ export class SettingsService {
 
   /** Write every field with one revision fence. */
   async write(settings: PluginSettings, revision?: number): Promise<boolean> {
-    const ops = [
-      'featurePins', 'featureArchiveHiding', 'featureIndicators', 'featureRootIndicator',
-      'featureSubagentActivity', 'featureFolderColors', 'folderColorGlyph', 'folderColorTitle',
-      'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay',
-    ].map(field => ({ op: 'set' as const, path: [field], value: settings[field as keyof PluginSettings] }))
-    ops.push({ op: 'set', path: ['palette'], value: settings.palette as unknown as boolean })
-    ops.push({ op: 'set', path: ['tagPalette'], value: settings.tagPalette as unknown as boolean })
+    const ops = SETTINGS_FIELDS.map(field => ({
+      op: 'set' as const,
+      path: [field],
+      value: settings[field as keyof PluginSettings] as unknown,
+    }))
     return this.port.write(ops, revision)
   }
 

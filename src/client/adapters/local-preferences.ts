@@ -1,6 +1,6 @@
 /** localStorage-backed preferences with the 2.2.0 key shapes. */
 
-import { LIMITS, STORAGE_KEYS } from '../../shared/defaults.ts'
+import { NOTE_LIMITS, STORAGE_KEYS } from '../../shared/defaults.ts'
 import type { Note, Preferences } from '../../shared/types.ts'
 import type { PreferencePort } from '../ports/preference-port.ts'
 
@@ -77,7 +77,7 @@ function readNotes(storage: StorageLike): Record<string, Note> {
     const text = note.text.trim()
     if (text === '') continue
     result[workspaceId] = {
-      text: text.slice(0, LIMITS.noteChars),
+      text: text.slice(0, NOTE_LIMITS.max),
       updatedAt: typeof note.updatedAt === 'number' && Number.isFinite(note.updatedAt) ? note.updatedAt : 0,
     }
   }

@@ -9,12 +9,13 @@ import {
   type PreviewModel,
 } from './preview-model.ts'
 
-export type FeaturePreviewId = FeatureId | SubSettingId | 'palette-editor' | 'tags-editor'
+export type FeaturePreviewId = FeatureId | SubSettingId | 'palette-editor' | 'tags-editor' | 'status-display' | 'status-collapse'
 
 type OverridableSetting =
   | 'featurePins' | 'featureArchiveHiding' | 'featureIndicators' | 'featureRootIndicator'
   | 'featureSubagentActivity' | 'featureFolderColors' | 'folderColorGlyph' | 'folderColorTitle'
-  | 'featureTags' | 'featureComments' | 'commentMarkdown' | 'commentDisplay'
+  | 'featureTags' | 'featureComments' | 'commentMarkdown' | 'commentDisplay' | 'commentMaxChars'
+  | 'statusDisplay' | 'statusCollapse'
 
 export interface PreviewScenario {
   readonly workspaceIds: readonly string[]
@@ -40,6 +41,14 @@ export const PREVIEW_SCENARIOS: Readonly<Record<FeaturePreviewId, PreviewScenari
   'subagent-activity': {
     workspaceIds: ['ws-design'], sessionIds: ['s-review'], enable: { featureIndicators: true }, subagentCallout: true,
   },
+  'status-display': {
+    workspaceIds: ['ws-projects', 'ws-design'], sessionIds: ['s-polish', 's-review'],
+    enable: { featureIndicators: true, featureSubagentActivity: true },
+  },
+  'status-collapse': {
+    workspaceIds: ['ws-projects', 'ws-design'], sessionIds: ['s-polish', 's-review'],
+    enable: { featureIndicators: true, featureSubagentActivity: true },
+  },
   'folder-colors': {
     workspaceIds: ['ws-design', 'ws-research'], sessionIds: ['s-polish', 's-plan'], enable: { featureFolderColors: true },
   },
@@ -56,6 +65,9 @@ export const PREVIEW_SCENARIOS: Readonly<Record<FeaturePreviewId, PreviewScenari
     workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, commentPreview: true,
   },
   'comment-display': {
+    workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, commentPreview: true,
+  },
+  'comment-limit': {
     workspaceIds: ['ws-design'], sessionIds: ['s-polish'], enable: { featureComments: true }, commentPreview: true,
   },
   'comment-markdown': {

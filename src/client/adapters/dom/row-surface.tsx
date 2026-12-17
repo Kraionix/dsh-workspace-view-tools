@@ -83,6 +83,7 @@ export class DomRowSurface implements RowSurface {
   private tree?: HTMLElement
   private observer?: MutationObserver
   private probe?: MutationObserver
+  private removals?: MutationObserver
   private frame?: number
   private rows: ReadonlyMap<string, RowModel> = new Map()
   private order: ReadonlyMap<string, readonly string[]> = new Map()
@@ -146,6 +147,8 @@ export class DomRowSurface implements RowSurface {
     this.observer = undefined
     this.probe?.disconnect()
     this.probe = undefined
+    this.removals?.disconnect()
+    this.removals = undefined
     this.hover.stop()
     this.root?.unmount()
     this.root = undefined
@@ -191,12 +194,34 @@ export class DomRowSurface implements RowSurface {
       })
       this.probe?.disconnect()
       this.probe = undefined
+      this.observeAncestors(tree)
       this.schedule()
       return
     }
     if (this.probe !== undefined) return
     this.probe = new MutationObserver(() => this.attach())
     this.probe.observe(document.body, { childList: true, subtree: true })
+  }
+
+  /** Observe the ancestor chain's direct child lists so a replaced tree is re-discovered. */
+  private observeAncestors(tree: HTMLElement): void {
+    this.removals?.disconnect()
+    const observer = new MutationObserver(() => {
+      if (this.tree !== undefined && !this.tree.isConnected) {
+        this.observer?.disconnect()
+        this.observer = undefined
+        this.removals?.disconnect()
+        this.removals = undefined
+        this.tree = undefined
+        this.attach()
+      }
+    })
+    this.removals = observer
+    let node: HTMLElement | null = tree.parentElement
+    while (node !== null) {
+      observer.observe(node, { childList: true })
+      node = node.parentElement
+    }
   }
 
   private schedule(): void {

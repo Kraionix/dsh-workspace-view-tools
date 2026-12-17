@@ -1,6 +1,7 @@
 /** Nested settings that live under a feature switch. */
 
-import type { CommentDisplayMode, PluginSettings } from '../../shared/types.ts'
+import { NOTE_LIMITS } from '../../shared/defaults.ts'
+import type { CommentDisplayMode, PluginSettings, StatusCollapseMode, StatusDisplayMode } from '../../shared/types.ts'
 import type { FeatureId } from './feature-registry.ts'
 
 export type SubSettingToggle =
@@ -12,13 +13,30 @@ export type SubSettingToggle =
 
 export type SubSettingSelect = 'commentDisplay'
 
+export type SubSettingNumber = 'commentMaxChars'
+
 export type SubSettingId =
   | 'root-indicator'
   | 'subagent-activity'
   | 'color-glyph'
   | 'color-title'
   | 'comment-display'
+  | 'comment-limit'
   | 'comment-markdown'
+
+export interface StatusDisplayOption { readonly value: StatusDisplayMode; readonly labelKey: string }
+export interface StatusCollapseOption { readonly value: StatusCollapseMode; readonly labelKey: string }
+
+export const STATUS_DISPLAY_OPTIONS: readonly StatusDisplayOption[] = Object.freeze([
+  { value: 'popover', labelKey: 'settings.statusDisplayPopover' },
+  { value: 'dialog', labelKey: 'settings.statusDisplayDialog' },
+])
+
+export const STATUS_COLLAPSE_OPTIONS: readonly StatusCollapseOption[] = Object.freeze([
+  { value: 'subagents', labelKey: 'settings.statusCollapseSubagents' },
+  { value: 'top-folders', labelKey: 'settings.statusCollapseTopFolders' },
+  { value: 'all', labelKey: 'settings.statusCollapseAll' },
+])
 
 export interface SubSettingOption {
   readonly value: CommentDisplayMode
@@ -45,7 +63,14 @@ export interface SelectSubSettingDefinition extends SubSettingBase {
   readonly options: readonly SubSettingOption[]
 }
 
-export type SubSettingDefinition = ToggleSubSettingDefinition | SelectSubSettingDefinition
+export interface NumberSubSettingDefinition extends SubSettingBase {
+  readonly kind: 'number'
+  readonly number: SubSettingNumber
+  readonly min: number
+  readonly max: number
+}
+
+export type SubSettingDefinition = ToggleSubSettingDefinition | SelectSubSettingDefinition | NumberSubSettingDefinition
 
 /** The single source for the settings UI, mirroring FEATURES. */
 export const SUB_SETTINGS: readonly SubSettingDefinition[] = Object.freeze([
@@ -72,6 +97,11 @@ export const SUB_SETTINGS: readonly SubSettingDefinition[] = Object.freeze([
       { value: 'dialog', labelKey: 'settings.commentDisplayDialog' },
       { value: 'popover', labelKey: 'settings.commentDisplayPopover' },
     ],
+  },
+  {
+    id: 'comment-limit', kind: 'number', parent: 'comments', number: 'commentMaxChars',
+    labelKey: 'settings.commentMaxChars', descriptionKey: 'settings.commentMaxCharsHint', requiresParent: true,
+    min: NOTE_LIMITS.min, max: NOTE_LIMITS.max,
   },
   {
     id: 'comment-markdown', kind: 'toggle', parent: 'comments', toggle: 'commentMarkdown',

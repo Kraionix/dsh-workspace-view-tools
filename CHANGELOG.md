@@ -2,6 +2,26 @@
 
 All notable changes to `@local/dsh-workspace-view-tools` are documented here.
 
+## 0.1.3 — 2026-12-17
+
+### Added
+- **Status details** display setting with **Popover** (default) and **Dialog** modes, configurable in Settings; the dialog uses the shared modal shell and the popover the shared anchored card, both resizable with persisted sizes.
+- Collapsible Workspace folders and subagent Sessions in Status details, with subagent states and running counts; the **Collapse by default** setting offers **Subagent sessions** (default), **Top-level folders**, and **Everything**, with the root Workspace always open.
+- **Mark all as read** in Status details for unread Sessions in the opened Workspace subtree, including subagents and excluding archived Sessions, through the public Session status service.
+- **Comment length limit** setting (default 8192 characters, range 256–32768); **Comment length limit** preview card and status-tree preview cards for both status settings.
+- Bottom-right resize grip for status popover/dialog and comment popover/dialog, with arrow-key resizing and persisted sizes in `dsh.workspace.layout.v1`.
+- Inline delete confirmation for comments in both the popover and the read dialog; Escape cancels the confirmation only.
+
+### Changed
+- The stale-Host settings compatibility cache now covers `commentDisplay`, `statusDisplay`, `statusCollapse`, and `commentMaxChars`; the legacy `dsh.workspace.commentDisplay.v1` key remains supported.
+- Subagent Session rows open through `sessions.subagentAddress` when the Session Controller exposes it.
+- The Settings **Status details** card is disabled with a hint while `Root workspace indicator` (`featureIndicators`) is off.
+- Comment length defaults to 8192 characters instead of 2000; notes longer than a lowered limit stay readable but cannot be saved until shortened.
+
+### Fixed
+- Switching the DSH sidebar between tree, list, and flat views now updates plugin decorations without a manual page reload: the client watches the shipped view-mode key for same-tab writes and reattaches the DOM surface when the sidebar replaces its tree.
+- Adapter tests preload jsdom before React so React does not fall back to its legacy IE input-event polyfill in the test environment; the adapter runner also caps its Node heap.
+
 ## 0.1.2 — 2026-12-16
 
 ### Added

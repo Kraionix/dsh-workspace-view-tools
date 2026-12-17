@@ -1,8 +1,8 @@
 # Workspace view tools
 
-Read-only Workspace sidebar enhancements for **DeepSeek Harness (DSH) 0.3.0-rc.2**.
+Workspace sidebar enhancements for **DeepSeek Harness (DSH) 0.3.0-rc.2** with one explicit native action: **Mark all as read** in Status details.
 
-Workspace view tools adds pins, folder colours, emoji tags, local notes, status rollups, archive-aware visibility, and live settings previews to the DSH Workspace list. The live preview cards and the Interactive preview tab render one canonical Workspace preview that shares the production row widgets and matches the stock sidebar geometry. It never changes Workspace or Session data, archive state, or titles.
+Workspace view tools adds pins, folder colours, emoji tags, local notes, status rollups, archive-aware visibility, and live settings previews to the DSH Workspace list. The live preview cards and the Interactive preview tab render one canonical Workspace preview that shares the production row widgets and matches the stock sidebar geometry. It never changes Workspace archive state, titles, or Session content; the only Session-data change is clearing native unread markers when you press **Mark all as read**.
 
 ![Workspace view tools — Interactive preview tab](docs/assets/interactive-preview.png)
 
@@ -10,13 +10,13 @@ Workspace view tools adds pins, folder colours, emoji tags, local notes, status 
 
 ## Highlights
 
-- **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary.
+- **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary. Status details opens as a resizable dialog or compact popover, collapses folders and subagent sessions by default, shows subagent states, and offers **Mark all as read** for unread Sessions in the opened Workspace subtree.
 - **Pins** — local Workspace pins, a static resting indicator, a hover action, and pinned-first ordering (per sibling group in tree view, global in list view).
 - **Folder colours** — seven editable light/dark colour pairs for the folder glyph and/or Workspace title.
-- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit and Delete actions.
+- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit, confirmed Delete, and a configurable length limit. Comment and status surfaces can be resized from the bottom-right grip, and the sizes persist locally.
 - **Archive-aware folders** — hide and dim Workspaces whose own Sessions are archived, while keeping pinned rows visible.
 - **DOM-injected row widgets** — status, tag/comment controls, pins, and hover actions render through React portals into contracted containers injected into shipped Workspace rows; the hover card gains status lines and rows get folder/title colour, archive hide/dim, and pinned-first CSS order.
-- **One canonical Workspace preview** — every feature row, nested switch, palette editor, and tag editor includes a compact live preview of the same Workspace preview used by the Interactive preview tab. Both render the shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry over one synthetic fixture; the larger tab adds row menus, overlays, and demo-only toolbar controls.
+- **One canonical Workspace preview** — every feature row, nested setting, status-details control, palette editor, and tag editor includes a compact live preview over one synthetic fixture. Workspace cards render the same canonical preview as the Interactive preview tab with shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry; status previews render the production status tree; the larger tab adds row menus, overlays, and demo-only toolbar controls.
 
 ## Requirements
 
@@ -70,15 +70,16 @@ The plugin adds **Settings → Workspace view tools**, with two top tabs:
 
 ### Settings tab
 
-The Settings tab keeps the feature switches, nested sub-settings, palette editor, tag editor, and Save/Discard bar. Every feature row, nested switch, palette editor, and tag editor includes a compact live preview card of the canonical synthetic Workspace tree with one to three Session rows. Cards are inert viewports of the same preview component and row widgets used by the Interactive preview tab; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
+The Settings tab keeps the feature switches, nested sub-settings, status-details controls, palette editor, tag editor, and Save/Discard bar. Every feature row, nested setting, status-details control, palette editor, and tag editor includes a compact live preview card over the synthetic fixture with one to three Session rows. Cards are inert viewports of the same preview components used by the Interactive preview tab; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
 
 ![Settings tab with live preview cards](docs/assets/settings-cards.png)
 
 *The Settings tab shows the canonical Workspace preview in the Pins card; the screenshot uses only synthetic data.*
 
 - **Folder indicators** — `Root workspace indicator` and `Subagent activity`.
+- **Status details** — `Status details display` (Popover or Dialog, default Popover) and `Collapse by default` (Subagent sessions, Top-level folders, or Everything). The root Workspace always starts open; manual chevron toggles are local to the open window. This card is disabled while Folder indicators is off.
 - **Folder colours** — `Colour folder glyph` and `Colour Workspace title`.
-- **Comments** — `Comment display` (Dialog or Popover dropdown) and `Render Markdown`. The popover is view-only; `Edit` still opens the modal editor directly in edit mode.
+- **Comments** — `Comment display` (Dialog or Popover dropdown, default Dialog), `Comment length limit` (default 8192 characters, range 256–32768), and `Render Markdown`. The popover is view-only; `Edit` still opens the modal editor directly in edit mode. Stored comments longer than a lowered limit remain readable and require shortening before saving an edit.
 - **Archive-aware folders** — top-level switch.
 - **Folder colours** and **Tags** stay separate collapsible editor cards and grey out when their feature is off.
 
@@ -101,13 +102,16 @@ The **Interactive preview** tab renders the same canonical preview as a larger, 
 - **Public shell slots** — only the stock `settings.section`, `settings.section.icon`, and `shell.overlay` slots are used (the last owns the plugin stylesheet and popovers). No native Workspace-row slots are required.
 - **Fail-closed contract gate** — features activate only when settings, a tree snapshot, and an active decoration mode are present; the DOM surface waits for the shipped tree and rows, then verifies the row contract and reports failures instead of decorating unknown markup.
 - **No fork or monkey patch** — the plugin does not shadow the sidebar, fork DSH, or patch shipped modules. All cleanup removes injected nodes, hooks, observers, portals, styles, and listeners on suspension or disposal.
+- **View-mode and tree reactivity** — the plugin watches the shipped `dsh.workspace.view.<version>` key for same-tab changes and reattaches its DOM surface after the sidebar replaces its tree, so switching between tree, list, and flat views updates decorations without a reload.
 
 ## Privacy and local data
 
-Workspace view tools is read-only toward DSH data:
+Workspace view tools is read-only toward DSH data except for one explicit user action:
 
 - No Host-side persistence of Workspace, Session, archive, or title data.
-- Pins, colours, tags, and notes live only in browser `localStorage` under `dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and `dsh.workspace.notes.v1`. While a running Host schema predates `commentDisplay`, that display mode uses the local `dsh.workspace.commentDisplay.v1` compatibility cache.
+- **Mark all as read** calls the public `uiSession.sessionStatus.mark(sessionId, false)` service for unread Sessions in the opened Workspace subtree, including subagents and excluding archived Sessions, only when you press it. It writes no Session storage directly.
+- Pins, colours, tags, and notes live only in browser `localStorage` under `dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and `dsh.workspace.notes.v1`. Overlay sizes live under `dsh.workspace.layout.v1`.
+- While a running Host schema predates a setting, that value uses the local `dsh.workspace.settings-compat.v1` cache (and the existing `dsh.workspace.commentDisplay.v1` key for the legacy comment-display value); the unsupported fields are omitted from Host writes until the schema exposes them.
 - The newest `dsh.workspace.view.<version>` key is read for the current view mode and never written.
 - Settings previews and the Interactive preview tab use synthetic fixtures only; screenshots in this README contain no real Workspace data.
 - Comment Markdown never injects raw HTML, never fetches remote images, and allows only `http`, `https`, and `mailto` links.
@@ -119,7 +123,7 @@ All commands run from the repository root:
 ```sh
 npm install
 npm run typecheck
-npm test              # 51 domain/application tests + 29 jsdom adapter tests
+npm test              # domain/application tests + jsdom adapter tests
 npm run build         # dist/index.js and dist/client.js
 node scripts/smoke-dist.mjs
 npm run check         # typecheck + tests + build

@@ -2,9 +2,9 @@
 
 import React, { type ReactNode } from 'react'
 import { PROJECTION_SLOTS } from './slots-list.ts'
-import { LIMITS } from '../../shared/defaults.ts'
+import { NOTE_LIMITS } from '../../shared/defaults.ts'
 import type { Translate } from '../../shared/i18n.ts'
-import type { PluginSettings, RowModel, RowProjection } from '../../shared/types.ts'
+import type { PluginSettings, RowModel, RowProjection, TreeSnapshot } from '../../shared/types.ts'
 import { LOCALE_NS, ROW_ID } from '../../shared/identity.ts'
 import { en } from '../i18n/en.ts'
 import type { ClientContext } from '../context.ts'
@@ -19,6 +19,7 @@ import type { PageSnapshot, PageStore } from '../application/page-store.ts'
 import { PreferenceService } from '../application/preference-service.ts'
 import { ConfigFormSettingsPort } from '../adapters/config-forms.ts'
 import { LocalPreferencePort } from '../adapters/local-preferences.ts'
+import { LocalLayoutPort } from '../adapters/local-layout.ts'
 import { StoreTreePort } from '../adapters/tree-store.ts'
 import { registerShellOverlay } from '../adapters/dsh/shell-overlay.tsx'
 import { DomRowSurface } from '../adapters/dom/row-surface.tsx'
@@ -38,6 +39,7 @@ export class Runtime {
   private readonly settingsService: SettingsService
   private readonly prefsPort: LocalPreferencePort
   private readonly preferences: PreferenceService
+  private readonly layout: LocalLayoutPort
   private readonly treePort: StoreTreePort
   private readonly menus: MenuRegistry
   private readonly host: FeatureHost
@@ -47,6 +49,7 @@ export class Runtime {
   private overlayActions!: OverlayActions
   private overlay?: Overlay
   private rows?: RowProjection
+  private tree?: TreeSnapshot
   private settings?: PluginSettings
   private failure?: string
   private frame?: number
@@ -62,6 +65,7 @@ export class Runtime {
     this.settingsService = new SettingsService(this.settingsPort)
     this.prefsPort = new LocalPreferencePort()
     this.preferences = new PreferenceService(this.prefsPort)
+    this.layout = new LocalLayoutPort()
     this.treePort = new StoreTreePort(ctx)
     this.menus = new MenuRegistry(ctx)
     this.surface = new DomRowSurface({
@@ -83,7 +87,10 @@ export class Runtime {
         ...current,
         notes: {
           ...current.notes,
-          [workspaceId]: { text: text.slice(0, LIMITS.noteChars), updatedAt: Date.now() },
+          [workspaceId]: {
+            text: text.slice(0, this.settings?.commentMaxChars ?? NOTE_LIMITS.default),
+            updatedAt: Date.now(),
+          },
         },
       })),
       deleteNote: (workspaceId) => this.prefsPort.update(current => {
@@ -105,8 +112,13 @@ export class Runtime {
       },
       openSession: (sessionId) => {
         this.overlay = undefined
-        this.ctx.uiWorkspace?.openSession(sessionId)
+        this.openNativeSession(sessionId)
         this.schedule()
+      },
+      markRead: async (sessionId) => {
+        const status = this.ctx.uiSession.sessionStatus
+        if (typeof status.mark !== 'function') throw new Error('Session reading is unavailable')
+        await status.mark(sessionId, false)
       },
     }
   }
@@ -206,6 +218,7 @@ export class Runtime {
       this.host.sync(false, settings)
       this.surface.clear()
       this.overlay = undefined
+      this.tree = undefined
       this.rows = undefined
       this.notify()
       return
@@ -217,6 +230,7 @@ export class Runtime {
       active: true,
     })
     this.rows = projection
+    this.tree = tree
     this.host.sync(true, settings)
     this.surface.mount()
     this.surface.apply(projection)
@@ -286,7 +300,7 @@ export class Runtime {
         })
       },
       openSession: (sessionId) => {
-        this.ctx.uiWorkspace?.openSession(sessionId)
+        this.openNativeSession(sessionId)
       },
     }
   }
@@ -295,6 +309,11 @@ export class Runtime {
     if (this.settings === undefined) return null
     const props = { row, settings: this.settings, t: this.t, actions: this.actions }
     return <>{names.map(name => <React.Fragment key={name}>{this.slots.render(name, props)}</React.Fragment>)}</>
+  }
+
+  private openNativeSession(sessionId: string): void {
+    const target = this.ctx.sessions.subagentAddress?.(sessionId) ?? sessionId
+    this.ctx.uiWorkspace?.openSession(target)
   }
 
   private renderActions(row: RowModel): ReactNode {
@@ -320,6 +339,12 @@ export class Runtime {
         palette={this.settings?.palette ?? []}
         markdown={this.settings?.commentMarkdown ?? true}
         commentDisplay={this.settings?.commentDisplay ?? 'dialog'}
+        commentMaxChars={this.settings?.commentMaxChars ?? NOTE_LIMITS.default}
+        statusDisplay={this.settings?.statusDisplay ?? 'popover'}
+        statusCollapse={this.settings?.statusCollapse ?? 'subagents'}
+        includeSubagents={this.settings?.featureSubagentActivity ?? true}
+        {...(this.tree === undefined ? {} : { tree: this.tree })}
+        layout={this.layout}
         t={this.t}
         actions={this.overlayActions}
       />
@@ -343,6 +368,7 @@ export class Runtime {
     this.host.stopAll()
     this.surface.clear()
     this.overlay = undefined
+    this.tree = undefined
     this.rows = undefined
     this.notify()
     this.updatePage({ ...this.page, contract: 'failed', failure: message })

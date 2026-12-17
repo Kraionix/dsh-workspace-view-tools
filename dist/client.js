@@ -41,7 +41,7 @@ __export(main_exports, {
 module.exports = __toCommonJS(main_exports);
 
 // src/client/composition/runtime.tsx
-var import_react38 = __toESM(require("react"), 1);
+var import_react40 = __toESM(require("react"), 1);
 
 // src/client/composition/slots-list.ts
 var PROJECTION_SLOTS = {
@@ -84,6 +84,9 @@ var DEFAULT_SETTINGS = Object.freeze({
   featureComments: true,
   commentMarkdown: true,
   commentDisplay: "dialog",
+  commentMaxChars: 8192,
+  statusDisplay: "popover",
+  statusCollapse: "subagents",
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS
 });
@@ -94,16 +97,54 @@ var STORAGE_KEYS = Object.freeze({
   tags: "dsh.workspace.tags.v1",
   notes: "dsh.workspace.notes.v1",
   viewPrefix: "dsh.workspace.view.",
-  commentDisplay: "dsh.workspace.commentDisplay.v1"
+  commentDisplay: "dsh.workspace.commentDisplay.v1",
+  settingsCompat: "dsh.workspace.settings-compat.v1",
+  layout: "dsh.workspace.layout.v1"
 });
 var LIMITS = Object.freeze({
   paletteEntries: 24,
   tagEntries: 32,
   labelChars: 40,
-  noteChars: 2e3,
   statusRows: 50
 });
-var MAX_NOTE_LENGTH = LIMITS.noteChars;
+var NOTE_LIMITS = Object.freeze({ min: 256, max: 32768, default: DEFAULT_SETTINGS.commentMaxChars });
+var COMPAT_SETTINGS = Object.freeze([
+  "commentDisplay",
+  "statusDisplay",
+  "statusCollapse",
+  "commentMaxChars"
+]);
+function normalizeCompatValue(field, value) {
+  switch (field) {
+    case "commentDisplay":
+      return value === "dialog" || value === "popover" ? value : void 0;
+    case "statusDisplay":
+      return value === "dialog" || value === "popover" ? value : void 0;
+    case "statusCollapse":
+      return value === "all" || value === "top-folders" || value === "subagents" ? value : void 0;
+    case "commentMaxChars":
+      return typeof value === "number" && Number.isInteger(value) && value >= NOTE_LIMITS.min && value <= NOTE_LIMITS.max ? value : void 0;
+  }
+}
+var SETTINGS_FIELDS = Object.freeze([
+  "featurePins",
+  "featureArchiveHiding",
+  "featureIndicators",
+  "featureRootIndicator",
+  "featureSubagentActivity",
+  "featureFolderColors",
+  "folderColorGlyph",
+  "folderColorTitle",
+  "featureTags",
+  "featureComments",
+  "commentMarkdown",
+  "commentDisplay",
+  "commentMaxChars",
+  "statusDisplay",
+  "statusCollapse",
+  "palette",
+  "tagPalette"
+]);
 
 // src/shared/identity.ts
 var ROW_ID = "workspace-view-tools";
@@ -147,6 +188,22 @@ var en = {
   "settings.commentDisplayHint": "Choose where a saved comment opens from the sidebar",
   "settings.commentDisplayDialog": "Dialog",
   "settings.commentDisplayPopover": "Popover",
+  "settings.commentMaxChars": "Comment length limit",
+  "settings.commentMaxCharsHint": "Maximum number of characters accepted when writing a comment",
+  "settings.commentMaxCharsRange": "Allowed range: {min}\u2013{max} characters.",
+  "settings.commentMaxCharsInvalid": "Enter a whole number from {min} to {max}.",
+  "settings.statusDetails": "Status details",
+  "settings.statusDetailsHint": "Display and collapse defaults for the status-details window",
+  "settings.statusDisplay": "Status details display",
+  "settings.statusDisplayHint": "Choose where Status details opens from a Workspace",
+  "settings.statusDisplayDialog": "Dialog",
+  "settings.statusDisplayPopover": "Popover",
+  "settings.statusCollapse": "Collapse by default",
+  "settings.statusCollapseHint": "Choose which groups start collapsed when Status details opens",
+  "settings.statusCollapseAll": "Everything",
+  "settings.statusCollapseTopFolders": "Top-level folders",
+  "settings.statusCollapseSubagents": "Subagent sessions",
+  "settings.statusDetailsDisabled": "Turn on Folder indicators to edit Status details.",
   "settings.requires": "Requires {feature}",
   "settings.options": "Show options for {label}",
   "settings.optionsCollapse": "Hide options for {label}",
@@ -223,10 +280,16 @@ var en = {
   "status.running": "running",
   "status.subagentOne": "1 subagent running",
   "status.subagents": "{count} subagents running",
+  "status.idle": "idle",
   "status.details": "Status details",
   "status.expand": "Expand workspace",
   "status.collapse": "Collapse workspace",
   "status.hint": "Click a workspace to open it in the sidebar; click a session to open it.",
+  "status.expandChildren": "Expand subagent sessions",
+  "status.collapseChildren": "Collapse subagent sessions",
+  "status.markAllReadWithCount": "Mark all as read ({count})",
+  "status.markingRead": "Marking as read\u2026",
+  "status.markReadFailed": "Could not mark every session read. Try again.",
   "status.nested": "Nested workspaces",
   "status.sessions": "Sessions",
   "status.empty": "No active status",
@@ -239,9 +302,12 @@ var en = {
   "note.edited": "Edited {date}",
   "note.markdownOn": "Markdown is on; the saved comment renders formatted.",
   "note.counter": "{count}/{max}",
+  "note.overLimit": "Shorten the comment to {max} characters or fewer before saving.",
+  "note.deleteConfirm": "Delete this comment?",
   "tag.none": "No tag",
   "tag.select": "Choose a tag",
   "common.close": "Close",
+  "common.resize": "Resize",
   "preview.heading": "Workspaces",
   "preview.actions": "Workspace actions",
   "preview.collapse": "Collapse {title}",
@@ -1424,6 +1490,9 @@ function uniqueId(label, taken) {
 var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 var bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
 var commentDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
+var statusDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
+var statusCollapse = (value, fallback) => value === "all" || value === "top-folders" || value === "subagents" ? value : fallback;
+var commentMaxChars = (value) => normalizeCompatValue("commentMaxChars", value) ?? DEFAULT_SETTINGS.commentMaxChars;
 function normalizePaletteEntry(raw) {
   if (!isRecord(raw)) return void 0;
   const { id, label, light, dark } = raw;
@@ -1481,9 +1550,15 @@ function normalizeSettings(raw) {
     featureComments: bool(source.featureComments, DEFAULT_SETTINGS.featureComments),
     commentMarkdown: bool(source.commentMarkdown, DEFAULT_SETTINGS.commentMarkdown),
     commentDisplay: commentDisplay(source.commentDisplay, DEFAULT_SETTINGS.commentDisplay),
+    commentMaxChars: commentMaxChars(source.commentMaxChars),
+    statusDisplay: statusDisplay(source.statusDisplay, DEFAULT_SETTINGS.statusDisplay),
+    statusCollapse: statusCollapse(source.statusCollapse, DEFAULT_SETTINGS.statusCollapse),
     palette,
     tagPalette
   };
+}
+function isValidCommentMaxChars(value) {
+  return Number.isInteger(value) && value >= NOTE_LIMITS.min && value <= NOTE_LIMITS.max;
 }
 function validatePaletteDraft(entry, others) {
   const errors = {};
@@ -1528,22 +1603,11 @@ var SettingsService = class {
   }
   /** Write every field with one revision fence. */
   async write(settings, revision) {
-    const ops = [
-      "featurePins",
-      "featureArchiveHiding",
-      "featureIndicators",
-      "featureRootIndicator",
-      "featureSubagentActivity",
-      "featureFolderColors",
-      "folderColorGlyph",
-      "folderColorTitle",
-      "featureTags",
-      "featureComments",
-      "commentMarkdown",
-      "commentDisplay"
-    ].map((field) => ({ op: "set", path: [field], value: settings[field] }));
-    ops.push({ op: "set", path: ["palette"], value: settings.palette });
-    ops.push({ op: "set", path: ["tagPalette"], value: settings.tagPalette });
+    const ops = SETTINGS_FIELDS.map((field) => ({
+      op: "set",
+      path: [field],
+      value: settings[field]
+    }));
     return this.port.write(ops, revision);
   }
   dispose() {
@@ -1595,7 +1659,6 @@ var PreferenceService = class {
 
 // src/client/adapters/config-forms.ts
 var SENTINEL_FIELD = "featurePins";
-var COMMENT_DISPLAY_FIELD = "commentDisplay";
 function discoverNamespace(ctx) {
   try {
     const view = ctx.configForms.describe().getSnapshot().view;
@@ -1615,18 +1678,45 @@ function schemaHasField(schema, field) {
   const dict = root.dict;
   return dict !== void 0 && Object.hasOwn(dict, field);
 }
-function readLocalCommentDisplay(storage) {
+function readJson(storage, key) {
   try {
-    const raw = storage.getItem(STORAGE_KEYS.commentDisplay);
+    const raw = storage.getItem(key);
     if (raw === null) return void 0;
-    const parsed = JSON.parse(raw);
-    const value = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed.value : parsed;
-    return value === "dialog" || value === "popover" ? value : void 0;
+    return JSON.parse(raw);
   } catch {
     return void 0;
   }
 }
-function writeLocalCommentDisplay(storage, value) {
+function readLegacyCommentDisplay(storage) {
+  const parsed = readJson(storage, STORAGE_KEYS.commentDisplay);
+  if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+    return parsed.value;
+  }
+  return parsed;
+}
+function readCompatValues(storage) {
+  const parsed = readJson(storage, STORAGE_KEYS.settingsCompat);
+  const values = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed.values : void 0;
+  const result = {};
+  if (values !== null && typeof values === "object" && !Array.isArray(values)) {
+    for (const field of COMPAT_SETTINGS) {
+      const value = normalizeCompatValue(field, values[field]);
+      if (value !== void 0) result[field] = value;
+    }
+  }
+  if (result.commentDisplay === void 0) {
+    const legacy = normalizeCompatValue("commentDisplay", readLegacyCommentDisplay(storage));
+    if (legacy !== void 0) result.commentDisplay = legacy;
+  }
+  return result;
+}
+function writeCompatValues(storage, values) {
+  try {
+    storage.setItem(STORAGE_KEYS.settingsCompat, JSON.stringify({ version: 1, values }));
+  } catch {
+  }
+}
+function writeLegacyCommentDisplay(storage, value) {
   try {
     storage.setItem(STORAGE_KEYS.commentDisplay, JSON.stringify({ version: 1, value }));
   } catch {
@@ -1650,7 +1740,7 @@ var ConfigFormSettingsPort = class {
   offForm;
   offDescribe;
   onStorage = (event) => {
-    if (event.key === STORAGE_KEYS.commentDisplay || event.key === null) this.emit();
+    if (event.key === STORAGE_KEYS.commentDisplay || event.key === STORAGE_KEYS.settingsCompat || event.key === null) this.emit();
   };
   /** Namespace currently read; the settings page shows it in diagnostics. */
   get namespaceId() {
@@ -1659,11 +1749,16 @@ var ConfigFormSettingsPort = class {
   getSnapshot() {
     const snapshot = this.form.getSnapshot();
     const value = snapshot.value;
-    const local = !this.hostSupportsCommentDisplay() && snapshot.status === "ready" && value !== null && typeof value === "object" && !Array.isArray(value) ? readLocalCommentDisplay(this.storage) : void 0;
+    const fallback = snapshot.status === "ready" && value !== null && typeof value === "object" && !Array.isArray(value) ? readCompatValues(this.storage) : {};
+    const merged = {};
+    for (const field of COMPAT_SETTINGS) {
+      if (this.hostSupportsField(field) || fallback[field] === void 0) continue;
+      merged[field] = fallback[field];
+    }
     return {
       status: snapshot.status,
       ...value === void 0 ? {} : {
-        value: local === void 0 ? value : { ...value, [COMMENT_DISPLAY_FIELD]: local }
+        value: Object.keys(merged).length === 0 || value === null || typeof value !== "object" || Array.isArray(value) ? value : { ...value, ...merged }
       },
       ...snapshot.revision === void 0 ? {} : { revision: snapshot.revision },
       writable: snapshot.writable
@@ -1676,19 +1771,29 @@ var ConfigFormSettingsPort = class {
     };
   }
   async write(ops, revision) {
-    if (this.hostSupportsCommentDisplay()) return this.form.mutate(ops, revision);
-    const localOps = ops.filter((op2) => op2.path.length === 1 && op2.path[0] === COMMENT_DISPLAY_FIELD);
-    const hostOps = ops.filter((op2) => !(op2.path.length === 1 && op2.path[0] === COMMENT_DISPLAY_FIELD));
+    const localOps = ops.filter((op2) => op2.path.length === 1 && this.isUnsupportedCompatField(op2.path[0]));
+    const hostOps = ops.filter((op2) => !localOps.includes(op2));
     if (hostOps.length > 0) {
       const accepted = await this.form.mutate(hostOps, revision);
       if (!accepted) return false;
     }
-    const last = localOps[localOps.length - 1]?.value;
-    if (last === "dialog" || last === "popover") {
-      writeLocalCommentDisplay(this.storage, last);
+    let changed = false;
+    if (localOps.length > 0) {
+      const values = readCompatValues(this.storage);
+      for (const op2 of localOps) {
+        const field = op2.path[0];
+        const value = normalizeCompatValue(field, op2.value);
+        if (value === void 0) continue;
+        values[field] = value;
+        if (field === "commentDisplay") writeLegacyCommentDisplay(this.storage, value);
+        changed = true;
+      }
+      if (changed) writeCompatValues(this.storage, values);
+    }
+    if (changed) {
       this.emit();
     }
-    return true;
+    return hostOps.length > 0 || changed || localOps.length === 0;
   }
   dispose() {
     this.offForm();
@@ -1696,11 +1801,14 @@ var ConfigFormSettingsPort = class {
     if (typeof window !== "undefined") window.removeEventListener("storage", this.onStorage);
     this.listeners.clear();
   }
-  hostSupportsCommentDisplay() {
+  isUnsupportedCompatField(field) {
+    return typeof field === "string" && COMPAT_SETTINGS.includes(field) && !this.hostSupportsField(field);
+  }
+  hostSupportsField(field) {
     try {
       const namespaces = this.ctx.configForms.describe().getSnapshot().view?.namespaces ?? [];
       const current = namespaces.find((entry) => entry.ns === this.namespace);
-      return current !== void 0 && schemaHasField(current.schema, COMMENT_DISPLAY_FIELD);
+      return current !== void 0 && schemaHasField(current.schema, field);
     } catch {
       return false;
     }
@@ -1723,7 +1831,7 @@ var ConfigFormSettingsPort = class {
 };
 
 // src/client/adapters/local-preferences.ts
-function readJson(storage, key) {
+function readJson2(storage, key) {
   try {
     const raw = storage.getItem(key);
     return raw === null ? void 0 : JSON.parse(raw);
@@ -1738,7 +1846,7 @@ function writeJson(storage, key, value) {
   }
 }
 function readPins(storage) {
-  const raw = readJson(storage, STORAGE_KEYS.pins);
+  const raw = readJson2(storage, STORAGE_KEYS.pins);
   if (raw === null || typeof raw !== "object") return [];
   const order = raw.order;
   if (!Array.isArray(order)) return [];
@@ -1752,7 +1860,7 @@ function readPins(storage) {
   return pins;
 }
 function readColors(storage) {
-  const raw = readJson(storage, STORAGE_KEYS.colors);
+  const raw = readJson2(storage, STORAGE_KEYS.colors);
   if (raw === null || typeof raw !== "object") return {};
   const colors = raw.colors;
   if (colors === null || typeof colors !== "object" || Array.isArray(colors)) return {};
@@ -1764,7 +1872,7 @@ function readColors(storage) {
   return result;
 }
 function readTags(storage) {
-  const raw = readJson(storage, STORAGE_KEYS.tags);
+  const raw = readJson2(storage, STORAGE_KEYS.tags);
   if (raw === null || typeof raw !== "object") return {};
   const tags = raw.tags;
   if (tags === null || typeof tags !== "object" || Array.isArray(tags)) return {};
@@ -1776,7 +1884,7 @@ function readTags(storage) {
   return result;
 }
 function readNotes(storage) {
-  const raw = readJson(storage, STORAGE_KEYS.notes);
+  const raw = readJson2(storage, STORAGE_KEYS.notes);
   if (raw === null || typeof raw !== "object") return {};
   const notes = raw.notes;
   if (notes === null || typeof notes !== "object" || Array.isArray(notes)) return {};
@@ -1788,7 +1896,7 @@ function readNotes(storage) {
     const text2 = note.text.trim();
     if (text2 === "") continue;
     result[workspaceId] = {
-      text: text2.slice(0, LIMITS.noteChars),
+      text: text2.slice(0, NOTE_LIMITS.max),
       updatedAt: typeof note.updatedAt === "number" && Number.isFinite(note.updatedAt) ? note.updatedAt : 0
     };
   }
@@ -1848,7 +1956,48 @@ var LocalPreferencePort = class {
   }
 };
 
-// src/client/adapters/tree-store.ts
+// src/client/adapters/local-layout.ts
+var SURFACES = ["comment-popover", "comment-dialog", "status-popover", "status-dialog"];
+function validSize(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return void 0;
+  const { width, height } = value;
+  if (typeof width !== "number" || typeof height !== "number") return void 0;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 80 || height < 80) return void 0;
+  return { width: Math.round(width), height: Math.round(height) };
+}
+var LocalLayoutPort = class {
+  constructor(storage = localStorage) {
+    this.storage = storage;
+  }
+  read(id) {
+    return this.readAll()[id];
+  }
+  write(id, size) {
+    const sizes = { ...this.readAll(), [id]: { width: Math.round(size.width), height: Math.round(size.height) } };
+    try {
+      this.storage.setItem(STORAGE_KEYS.layout, JSON.stringify({ version: 1, sizes }));
+    } catch {
+    }
+  }
+  readAll() {
+    try {
+      const raw = this.storage.getItem(STORAGE_KEYS.layout);
+      if (raw === null) return {};
+      const parsed = JSON.parse(raw);
+      if (parsed === null || typeof parsed !== "object" || parsed.sizes === null || typeof parsed.sizes !== "object") return {};
+      const result = {};
+      for (const surface of SURFACES) {
+        const size = validSize(parsed.sizes[surface]);
+        if (size !== void 0) result[surface] = size;
+      }
+      return result;
+    } catch {
+      return {};
+    }
+  }
+};
+
+// src/client/adapters/view-state.ts
 function readViewState(storage = localStorage) {
   let bestKey;
   let bestVersion = -1;
@@ -1873,6 +2022,65 @@ function readViewState(storage = localStorage) {
   }
   return DEFAULT_VIEW;
 }
+function sameView(left, right) {
+  return left.groupBy === right.groupBy && left.archivedFilter === right.archivedFilter;
+}
+var ViewStateWatcher = class {
+  constructor(emit, storage = localStorage, pollMs = 250) {
+    this.emit = emit;
+    this.storage = storage;
+    this.pollMs = pollMs;
+    this.last = readViewState(this.storage);
+  }
+  last;
+  timer;
+  onWindowChange = () => {
+    this.tick();
+  };
+  onVisibility = () => {
+    if (typeof document === "undefined" || document.visibilityState !== "hidden") this.tick();
+  };
+  onStorage = (event) => {
+    if (event.key === null || event.key.startsWith(STORAGE_KEYS.viewPrefix)) this.tick();
+  };
+  start() {
+    this.last = readViewState(this.storage);
+    if (this.timer !== void 0) return;
+    this.timer = setInterval(() => {
+      this.tick();
+    }, this.pollMs);
+    const timer = this.timer;
+    timer.unref?.();
+    if (typeof window !== "undefined") {
+      window.addEventListener("storage", this.onStorage);
+      window.addEventListener("focus", this.onWindowChange);
+      window.addEventListener("pageshow", this.onWindowChange);
+    }
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", this.onVisibility);
+    }
+  }
+  dispose() {
+    if (this.timer !== void 0) clearInterval(this.timer);
+    this.timer = void 0;
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", this.onStorage);
+      window.removeEventListener("focus", this.onWindowChange);
+      window.removeEventListener("pageshow", this.onWindowChange);
+    }
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", this.onVisibility);
+    }
+  }
+  tick() {
+    const next = readViewState(this.storage);
+    if (sameView(next, this.last)) return;
+    this.last = next;
+    this.emit();
+  }
+};
+
+// src/client/adapters/tree-store.ts
 function toSession(raw) {
   return {
     id: raw.id,
@@ -1902,13 +2110,12 @@ var StoreTreePort = class {
       ctx.sessions.list.subscribe(emit),
       ctx.uiSession.sessionStatus.subscribe(emit)
     ];
-    window.addEventListener("storage", this.onStorage);
+    this.viewWatcher = new ViewStateWatcher(emit);
+    this.viewWatcher.start();
   }
   listeners = /* @__PURE__ */ new Set();
   offs;
-  onStorage = (event) => {
-    if (event.key !== null && event.key.startsWith(STORAGE_KEYS.viewPrefix)) this.emit();
-  };
+  viewWatcher;
   getSnapshot() {
     const workspaces = this.ctx.workspaces.list.getSnapshot();
     const sessions = this.ctx.sessions.list.getSnapshot();
@@ -1964,7 +2171,7 @@ var StoreTreePort = class {
   }
   dispose() {
     for (const off of this.offs) off();
-    window.removeEventListener("storage", this.onStorage);
+    this.viewWatcher.dispose();
     this.listeners.clear();
   }
   emit() {
@@ -3092,6 +3299,62 @@ var BASE_CSS = `
 .wvt-emoji-cell { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; font-size: 16px; line-height: 1; cursor: pointer; }
 .wvt-emoji-cell:hover { background: var(--dsw-alias-interactive-bg-hover); }
 
+/* ---- Resizable overlays, status actions, confirmations ------------------ */
+.wvt-popover.is-resizable { max-height: none; overflow: hidden; display: flex; flex-direction: column; }
+.wvt-popover.is-resizable .wvt-tree { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.wvt-popover-status { display: flex; flex-direction: column; }
+.wvt-popover-status .wvt-popover-title,
+.wvt-popover-status .wvt-popover-summary,
+.wvt-popover-status .wvt-tree-hint,
+.wvt-popover-status .wvt-status-actions { flex: none; }
+.wvt-popover-comment.is-resizable { max-height: none; padding: 0; }
+.wvt-popover-comment .wvt-comment-card { flex: 1 1 auto; min-height: 0; }
+.wvt-popover-comment .wvt-comment-card-body { flex: 1 1 auto; min-height: 0; max-height: none; }
+.wvt-resize-grip {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: .7;
+}
+.wvt-resize-grip:hover { opacity: 1; background: var(--dsw-alias-interactive-bg-hover); }
+.wvt-resize-grip:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: -1px; }
+.wvt-modal.is-resizable .wvt-modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.wvt-modal.is-resizable .wvt-textarea { max-height: none; }
+.wvt-status-dialog .wvt-modal-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; gap: 8px; }
+.wvt-status-dialog .wvt-tree { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.wvt-status-dialog .wvt-popover-title,
+.wvt-status-dialog .wvt-popover-summary,
+.wvt-status-dialog .wvt-tree-hint,
+.wvt-status-dialog .wvt-status-actions { flex: none; }
+.wvt-status-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px; border-top: .5px solid var(--dsw-alias-border-l2); }
+.wvt-status-dialog .wvt-status-actions { padding: 8px 24px 20px; }
+.wvt-status-error { color: var(--dsw-alias-state-error-primary); font-size: 11px; line-height: 16px; }
+.wvt-confirm-delete { display: inline-flex; align-items: center; gap: 6px; }
+.wvt-confirm-text { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+.wvt-comment-error { color: var(--dsw-alias-state-error-primary); font-size: 11px; line-height: 16px; }
+.wvt-comment-meta.is-error { color: var(--dsw-alias-state-error-primary); }
+.wvt-number-input { width: 110px; }
+.wvt-tree-row.subagent .wvt-tree-title { color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.wvt-status-preview { display: flex; flex-direction: column; width: 100%; padding: 6px 8px; box-sizing: border-box; border: .5px solid var(--dsw-alias-border-l2); border-radius: 10px; background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2)); }
+.wvt-status-preview.is-dialog { border-radius: 14px; background: var(--dsw-alias-bg-layer-2); box-shadow: var(--dsw-elevation-prominent); }
+.wvt-status-preview .wvt-popover-title { padding-top: 0; }
+.wvt-status-preview .wvt-tree { overflow: visible; }
+.wvt-status-preview .wvt-tree-row { cursor: default; }
+.wvt-status-preview .wvt-tree-hint { display: none; }
+
 `;
 
 // src/client/adapters/dom/row-surface.tsx
@@ -3137,6 +3400,7 @@ var DomRowSurface = class {
   tree;
   observer;
   probe;
+  removals;
   frame;
   rows = /* @__PURE__ */ new Map();
   order = /* @__PURE__ */ new Map();
@@ -3186,6 +3450,8 @@ var DomRowSurface = class {
     this.observer = void 0;
     this.probe?.disconnect();
     this.probe = void 0;
+    this.removals?.disconnect();
+    this.removals = void 0;
     this.hover.stop();
     this.root?.unmount();
     this.root = void 0;
@@ -3228,12 +3494,33 @@ var DomRowSurface = class {
       });
       this.probe?.disconnect();
       this.probe = void 0;
+      this.observeAncestors(tree);
       this.schedule();
       return;
     }
     if (this.probe !== void 0) return;
     this.probe = new MutationObserver(() => this.attach());
     this.probe.observe(document.body, { childList: true, subtree: true });
+  }
+  /** Observe the ancestor chain's direct child lists so a replaced tree is re-discovered. */
+  observeAncestors(tree) {
+    this.removals?.disconnect();
+    const observer = new MutationObserver(() => {
+      if (this.tree !== void 0 && !this.tree.isConnected) {
+        this.observer?.disconnect();
+        this.observer = void 0;
+        this.removals?.disconnect();
+        this.removals = void 0;
+        this.tree = void 0;
+        this.attach();
+      }
+    });
+    this.removals = observer;
+    let node = tree.parentElement;
+    while (node !== null) {
+      observer.observe(node, { childList: true });
+      node = node.parentElement;
+    }
   }
   schedule() {
     if (!this.mounted || this.disposed || this.frame !== void 0) return;
@@ -3383,9 +3670,18 @@ var DomRowSurface = class {
 };
 
 // src/client/ui/settings/SettingsSection.tsx
-var import_react36 = __toESM(require("react"), 1);
+var import_react38 = __toESM(require("react"), 1);
 
 // src/client/application/sub-settings.ts
+var STATUS_DISPLAY_OPTIONS = Object.freeze([
+  { value: "popover", labelKey: "settings.statusDisplayPopover" },
+  { value: "dialog", labelKey: "settings.statusDisplayDialog" }
+]);
+var STATUS_COLLAPSE_OPTIONS = Object.freeze([
+  { value: "subagents", labelKey: "settings.statusCollapseSubagents" },
+  { value: "top-folders", labelKey: "settings.statusCollapseTopFolders" },
+  { value: "all", labelKey: "settings.statusCollapseAll" }
+]);
 var SUB_SETTINGS = Object.freeze([
   {
     id: "root-indicator",
@@ -3435,6 +3731,17 @@ var SUB_SETTINGS = Object.freeze([
       { value: "dialog", labelKey: "settings.commentDisplayDialog" },
       { value: "popover", labelKey: "settings.commentDisplayPopover" }
     ]
+  },
+  {
+    id: "comment-limit",
+    kind: "number",
+    parent: "comments",
+    number: "commentMaxChars",
+    labelKey: "settings.commentMaxChars",
+    descriptionKey: "settings.commentMaxCharsHint",
+    requiresParent: true,
+    min: NOTE_LIMITS.min,
+    max: NOTE_LIMITS.max
   },
   {
     id: "comment-markdown",
@@ -3711,7 +4018,7 @@ function ColorPicker(props) {
 }
 
 // src/client/ui/settings/SettingsPreview.tsx
-var import_react23 = __toESM(require("react"), 1);
+var import_react25 = __toESM(require("react"), 1);
 
 // src/client/application/preview-model.ts
 var PREVIEW_STATUS_CYCLE = ["ongoing", "warning", "done", "error", "idle"];
@@ -3803,7 +4110,7 @@ function buildPreviewTree(fixture, archivedFilter = "default") {
       if (entry.subagents > 0) {
         const agentIds = Array.from({ length: entry.subagents }, (_, index) => `${entry.id}:sub:${index + 1}`);
         for (const agentId of agentIds) {
-          sessions.set(agentId, { id: agentId, origin: "subagent", running: true });
+          sessions.set(agentId, { id: agentId, title: `${entry.title} subagent ${agentIds.indexOf(agentId) + 1}`, origin: "subagent", running: true });
           statuses.set(agentId, { running: true });
         }
         projections.set(entry.id, { subagentIds: agentIds });
@@ -3928,6 +4235,16 @@ var PREVIEW_SCENARIOS = Object.freeze({
     enable: { featureIndicators: true },
     subagentCallout: true
   },
+  "status-display": {
+    workspaceIds: ["ws-projects", "ws-design"],
+    sessionIds: ["s-polish", "s-review"],
+    enable: { featureIndicators: true, featureSubagentActivity: true }
+  },
+  "status-collapse": {
+    workspaceIds: ["ws-projects", "ws-design"],
+    sessionIds: ["s-polish", "s-review"],
+    enable: { featureIndicators: true, featureSubagentActivity: true }
+  },
   "folder-colors": {
     workspaceIds: ["ws-design", "ws-research"],
     sessionIds: ["s-polish", "s-plan"],
@@ -3955,6 +4272,12 @@ var PREVIEW_SCENARIOS = Object.freeze({
     commentPreview: true
   },
   "comment-display": {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish"],
+    enable: { featureComments: true },
+    commentPreview: true
+  },
+  "comment-limit": {
     workspaceIds: ["ws-design"],
     sessionIds: ["s-polish"],
     enable: { featureComments: true },
@@ -4034,10 +4357,10 @@ function PreviewFrame(props) {
 }
 
 // src/client/ui/workspace/workspace-preview.tsx
-var import_react22 = __toESM(require("react"), 1);
+var import_react23 = __toESM(require("react"), 1);
 
 // src/client/ui/CommentCard.tsx
-var import_react20 = __toESM(require("react"), 1);
+var import_react21 = __toESM(require("react"), 1);
 
 // src/client/ui/CommentContent.tsx
 var import_react19 = __toESM(require("react"), 1);
@@ -20060,21 +20383,88 @@ function CommentContent(props) {
   return props.markdown ? /* @__PURE__ */ import_react19.default.createElement("div", { className: "wvt-comment-read" + className }, /* @__PURE__ */ import_react19.default.createElement(CommentMarkdown, { text: props.text })) : /* @__PURE__ */ import_react19.default.createElement("div", { className: "wvt-comment-text" + className }, props.text);
 }
 
+// src/client/ui/ConfirmDeleteButton.tsx
+var import_react20 = __toESM(require("react"), 1);
+function ConfirmDeleteButton(props) {
+  const { t, onConfirm } = props;
+  const [confirming, setConfirming] = (0, import_react20.useState)(false);
+  const cancelRef = (0, import_react20.useRef)(null);
+  const deleteRef = (0, import_react20.useRef)(null);
+  const restoreFocus = (0, import_react20.useRef)(false);
+  (0, import_react20.useEffect)(() => {
+    if (confirming) cancelRef.current?.focus();
+    else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      deleteRef.current?.focus();
+    }
+  }, [confirming]);
+  (0, import_react20.useEffect)(() => {
+    if (!confirming) return;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      restoreFocus.current = true;
+      setConfirming(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [confirming]);
+  if (!confirming) {
+    return /* @__PURE__ */ import_react20.default.createElement(
+      Button,
+      {
+        ref: deleteRef,
+        variant: "danger",
+        size: "sm",
+        tabIndex: props.tabIndex,
+        onClick: () => setConfirming(true)
+      },
+      t("note.delete")
+    );
+  }
+  return /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-confirm-delete", role: "group", "aria-label": t("note.deleteConfirm") }, /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-confirm-text" }, t("note.deleteConfirm")), /* @__PURE__ */ import_react20.default.createElement(
+    Button,
+    {
+      ref: cancelRef,
+      variant: "ghost",
+      size: "sm",
+      tabIndex: props.tabIndex,
+      onClick: () => {
+        restoreFocus.current = true;
+        setConfirming(false);
+      }
+    },
+    t("note.cancel")
+  ), /* @__PURE__ */ import_react20.default.createElement(
+    Button,
+    {
+      variant: "danger",
+      size: "sm",
+      tabIndex: props.tabIndex,
+      onClick: () => {
+        onConfirm();
+      }
+    },
+    t("note.delete")
+  ));
+}
+
 // src/client/ui/CommentCard.tsx
 function CloseGlyph() {
-  return /* @__PURE__ */ import_react20.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react20.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
+  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
 }
 function CommentCard(props) {
   const { row, t, markdown, variant = "popover" } = props;
   if (row.note === void 0) return null;
-  return /* @__PURE__ */ import_react20.default.createElement(
+  return /* @__PURE__ */ import_react21.default.createElement(
     "div",
     {
       className: "wvt-comment-card is-" + variant + (props.preview === true ? " is-preview" : ""),
       "data-wvt-comment-card": "",
       "data-variant": variant
     },
-    /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-card-head" }, /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-comment-card-title" }, t("note.title")), /* @__PURE__ */ import_react20.default.createElement(
+    /* @__PURE__ */ import_react21.default.createElement("div", { className: "wvt-comment-card-head" }, /* @__PURE__ */ import_react21.default.createElement("span", { className: "wvt-comment-card-title" }, t("note.title")), /* @__PURE__ */ import_react21.default.createElement(
       "button",
       {
         type: "button",
@@ -20083,19 +20473,17 @@ function CommentCard(props) {
         tabIndex: props.preview === true ? -1 : void 0,
         onClick: props.onClose
       },
-      /* @__PURE__ */ import_react20.default.createElement(CloseGlyph, null)
+      /* @__PURE__ */ import_react21.default.createElement(CloseGlyph, null)
     )),
-    /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-card-body" }, /* @__PURE__ */ import_react20.default.createElement(CommentContent, { text: row.note.text, markdown }), row.note.updatedAt > 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-meta" }, t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") })) : null),
-    /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-card-foot" }, /* @__PURE__ */ import_react20.default.createElement(
-      Button,
+    /* @__PURE__ */ import_react21.default.createElement("div", { className: "wvt-comment-card-body" }, /* @__PURE__ */ import_react21.default.createElement(CommentContent, { text: row.note.text, markdown }), row.note.updatedAt > 0 ? /* @__PURE__ */ import_react21.default.createElement("div", { className: "wvt-comment-meta" }, t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") })) : null),
+    /* @__PURE__ */ import_react21.default.createElement("div", { className: "wvt-comment-card-foot" }, /* @__PURE__ */ import_react21.default.createElement(
+      ConfirmDeleteButton,
       {
-        variant: "danger",
-        size: "sm",
-        tabIndex: props.preview === true ? -1 : void 0,
-        onClick: props.onDelete
-      },
-      t("note.delete")
-    ), /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react20.default.createElement(
+        t,
+        ...props.preview === true ? { tabIndex: -1 } : {},
+        onConfirm: () => props.onDelete?.()
+      }
+    ), /* @__PURE__ */ import_react21.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react21.default.createElement(
       Button,
       {
         variant: "outline",
@@ -20104,7 +20492,7 @@ function CommentCard(props) {
         onClick: props.onEdit
       },
       t("note.edit")
-    ), variant === "dialog" ? /* @__PURE__ */ import_react20.default.createElement(
+    ), variant === "dialog" ? /* @__PURE__ */ import_react21.default.createElement(
       Button,
       {
         variant: "ghost",
@@ -20118,34 +20506,34 @@ function CommentCard(props) {
 }
 
 // src/client/ui/stock/workspace-icons.tsx
-var import_react21 = __toESM(require("react"), 1);
+var import_react22 = __toESM(require("react"), 1);
 function FolderCloseIcon(props) {
   const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M1.50439 3.11059C1.50439 2.55831 1.95211 2.1106 2.50439 2.1106H5.43389C5.67773 2.1106 5.91318 2.19969 6.09593 2.36113L7.71649 3.79265C7.89924 3.95409 8.1347 4.04319 8.3785 4.04319H13.4958C14.0481 4.04319 14.4958 4.4909 14.4958 5.04319V12.8894C14.4958 13.4417 14.0481 13.8894 13.4958 13.8894H2.50439C1.95211 13.8894 1.50439 13.4417 1.50439 12.8894V4.04319V3.11059Z", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M3.63501 7.66614H12.3647", stroke: "currentColor" }));
+  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("path", { d: "M1.50439 3.11059C1.50439 2.55831 1.95211 2.1106 2.50439 2.1106H5.43389C5.67773 2.1106 5.91318 2.19969 6.09593 2.36113L7.71649 3.79265C7.89924 3.95409 8.1347 4.04319 8.3785 4.04319H13.4958C14.0481 4.04319 14.4958 4.4909 14.4958 5.04319V12.8894C14.4958 13.4417 14.0481 13.8894 13.4958 13.8894H2.50439C1.95211 13.8894 1.50439 13.4417 1.50439 12.8894V4.04319V3.11059Z", stroke: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("path", { d: "M3.63501 7.66614H12.3647", stroke: "currentColor" }));
 }
 function FolderOpenIcon(props) {
   const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M2.55912 7.93683C2.67584 7.49906 3.0723 7.19446 3.52536 7.19446H13.6491C14.3061 7.19446 14.7846 7.81725 14.6153 8.45209L13.4411 12.856C13.3244 13.2938 12.9279 13.5984 12.4748 13.5984H2.35113C1.69411 13.5984 1.21562 12.9756 1.38489 12.3407L2.55912 7.93683Z", fill: "currentColor", opacity: 0.16 }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M13.6491 6.69446C14.6346 6.69453 15.3522 7.62895 15.0983 8.58118L13.9245 12.9845C13.7494 13.6412 13.1539 14.0988 12.4743 14.0988H2.35126C1.36574 14.0988 0.648153 13.1643 0.902044 12.212L2.07587 7.80774C2.25102 7.15128 2.84567 6.69455 3.52509 6.69446H13.6491ZM3.52509 7.69446C3.29865 7.69455 3.10004 7.84674 3.04169 8.06555L1.86786 12.4698C1.78345 12.7872 2.02285 13.0988 2.35126 13.0988H12.4743C12.7007 13.0988 12.8992 12.9463 12.9577 12.7277L14.1325 8.32336C14.2171 8.00598 13.9776 7.69453 13.6491 7.69446H3.52509Z", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M4.7666 1.90137C5.13227 1.90144 5.48571 2.03525 5.75977 2.27734L7.27246 3.61328C7.36379 3.69382 7.48174 3.73828 7.60352 3.73828H12.3994C13.2276 3.73841 13.8993 4.41005 13.8994 5.23828V6.7168C13.8183 6.70327 13.735 6.69436 13.6494 6.69434H12.8994V5.23828C12.8993 4.96233 12.6754 4.73841 12.3994 4.73828H7.60352C7.23781 4.73828 6.88446 4.60438 6.61035 4.3623L5.09766 3.02637C5.00636 2.94576 4.88838 2.90144 4.7666 2.90137H2.0498C1.77366 2.90137 1.5498 3.12523 1.5498 3.40137V9.78223L0.902344 12.2119C0.648452 13.1642 1.36604 14.0986 2.35156 14.0986H2.0498C1.2214 14.0986 0.549838 13.427 0.549805 12.5986V3.40137C0.549805 2.57294 1.22138 1.90137 2.0498 1.90137H4.7666Z", fill: "currentColor" }));
+  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("path", { d: "M2.55912 7.93683C2.67584 7.49906 3.0723 7.19446 3.52536 7.19446H13.6491C14.3061 7.19446 14.7846 7.81725 14.6153 8.45209L13.4411 12.856C13.3244 13.2938 12.9279 13.5984 12.4748 13.5984H2.35113C1.69411 13.5984 1.21562 12.9756 1.38489 12.3407L2.55912 7.93683Z", fill: "currentColor", opacity: 0.16 }), /* @__PURE__ */ import_react22.default.createElement("path", { d: "M13.6491 6.69446C14.6346 6.69453 15.3522 7.62895 15.0983 8.58118L13.9245 12.9845C13.7494 13.6412 13.1539 14.0988 12.4743 14.0988H2.35126C1.36574 14.0988 0.648153 13.1643 0.902044 12.212L2.07587 7.80774C2.25102 7.15128 2.84567 6.69455 3.52509 6.69446H13.6491ZM3.52509 7.69446C3.29865 7.69455 3.10004 7.84674 3.04169 8.06555L1.86786 12.4698C1.78345 12.7872 2.02285 13.0988 2.35126 13.0988H12.4743C12.7007 13.0988 12.8992 12.9463 12.9577 12.7277L14.1325 8.32336C14.2171 8.00598 13.9776 7.69453 13.6491 7.69446H3.52509Z", fill: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("path", { d: "M4.7666 1.90137C5.13227 1.90144 5.48571 2.03525 5.75977 2.27734L7.27246 3.61328C7.36379 3.69382 7.48174 3.73828 7.60352 3.73828H12.3994C13.2276 3.73841 13.8993 4.41005 13.8994 5.23828V6.7168C13.8183 6.70327 13.735 6.69436 13.6494 6.69434H12.8994V5.23828C12.8993 4.96233 12.6754 4.73841 12.3994 4.73828H7.60352C7.23781 4.73828 6.88446 4.60438 6.61035 4.3623L5.09766 3.02637C5.00636 2.94576 4.88838 2.90144 4.7666 2.90137H2.0498C1.77366 2.90137 1.5498 3.12523 1.5498 3.40137V9.78223L0.902344 12.2119C0.648452 13.1642 1.36604 14.0986 2.35156 14.0986H2.0498C1.2214 14.0986 0.549838 13.427 0.549805 12.5986V3.40137C0.549805 2.57294 1.22138 1.90137 2.0498 1.90137H4.7666Z", fill: "currentColor" }));
 }
 function ChevronRightIcon(props) {
   const size = props.size ?? 14;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M5.5 4.5C5.5 4.40714 5.52586 4.31612 5.57467 4.23713C5.62349 4.15815 5.69334 4.09431 5.77639 4.05279C5.85945 4.01126 5.95242 3.99368 6.0449 4.00202C6.13738 4.01036 6.22572 4.04429 6.3 4.1L10.967 7.6C11.0291 7.64657 11.0795 7.70697 11.1142 7.77639C11.1489 7.84582 11.167 7.92238 11.167 8C11.167 8.07762 11.1489 8.15418 11.1142 8.22361C11.0795 8.29303 11.0291 8.35343 10.967 8.4L6.3 11.9C6.22572 11.9557 6.13738 11.9896 6.0449 11.998C5.95242 12.0063 5.85945 11.9887 5.77639 11.9472C5.69334 11.9057 5.62349 11.8419 5.57467 11.7629C5.52586 11.6839 5.5 11.5929 5.5 11.5V4.5Z", fill: "currentColor" }));
+  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("path", { d: "M5.5 4.5C5.5 4.40714 5.52586 4.31612 5.57467 4.23713C5.62349 4.15815 5.69334 4.09431 5.77639 4.05279C5.85945 4.01126 5.95242 3.99368 6.0449 4.00202C6.13738 4.01036 6.22572 4.04429 6.3 4.1L10.967 7.6C11.0291 7.64657 11.0795 7.70697 11.1142 7.77639C11.1489 7.84582 11.167 7.92238 11.167 8C11.167 8.07762 11.1489 8.15418 11.1142 8.22361C11.0795 8.29303 11.0291 8.35343 10.967 8.4L6.3 11.9C6.22572 11.9557 6.13738 11.9896 6.0449 11.998C5.95242 12.0063 5.85945 11.9887 5.77639 11.9472C5.69334 11.9057 5.62349 11.8419 5.57467 11.7629C5.52586 11.6839 5.5 11.5929 5.5 11.5V4.5Z", fill: "currentColor" }));
 }
 function SearchIcon(props) {
   const size = props.size ?? 14;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M6.58727 11.8586C9.55061 11.8586 11.9529 9.45637 11.9529 6.49304C11.9529 3.5297 9.55061 1.12744 6.58727 1.12744C3.62394 1.12744 1.22168 3.5297 1.22168 6.49304C1.22168 9.45637 3.62394 11.8586 6.58727 11.8586Z", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M10.2991 10.3933L14.7783 14.8725", stroke: "currentColor" }));
+  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("path", { d: "M6.58727 11.8586C9.55061 11.8586 11.9529 9.45637 11.9529 6.49304C11.9529 3.5297 9.55061 1.12744 6.58727 1.12744C3.62394 1.12744 1.22168 3.5297 1.22168 6.49304C1.22168 9.45637 3.62394 11.8586 6.58727 11.8586Z", stroke: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("path", { d: "M10.2991 10.3933L14.7783 14.8725", stroke: "currentColor" }));
 }
 function SlidersIcon(props) {
   const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M1.5 5H8.5M11.5 5H14.5M1.5 11H4.5M7.5 11H14.5", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "10", cy: "5", r: "1.5", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "6", cy: "11", r: "1.5", stroke: "currentColor" }));
+  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("path", { d: "M1.5 5H8.5M11.5 5H14.5M1.5 11H4.5M7.5 11H14.5", stroke: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("circle", { cx: "10", cy: "5", r: "1.5", stroke: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("circle", { cx: "6", cy: "11", r: "1.5", stroke: "currentColor" }));
 }
 function ProjectAddIcon(props) {
   const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M5.54492 2.06738C5.91034 2.06754 6.26318 2.20149 6.53711 2.44336L7.94043 3.68164V4.7998C7.71462 4.74105 7.50367 4.63139 7.32617 4.47461L5.87598 3.19238C5.78477 3.11185 5.66658 3.06754 5.54492 3.06738H2.94922C2.67322 3.06738 2.44946 3.29145 2.44922 3.56738V12.4326C2.44927 12.7087 2.67311 12.9326 2.94922 12.9326H12.9326C13.2086 12.9325 13.4326 12.7086 13.4326 12.4326V8.53613H14.4326V12.4326C14.4326 13.2609 13.7609 13.9325 12.9326 13.9326H2.94922C2.12083 13.9326 1.44927 13.261 1.44922 12.4326V3.56738C1.44946 2.73916 2.12094 2.06738 2.94922 2.06738H5.54492Z", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M9.75977 4.50208H14.5509", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M12.1492 6.89758L12.1492 2.10642", stroke: "currentColor" }));
+  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("path", { d: "M5.54492 2.06738C5.91034 2.06754 6.26318 2.20149 6.53711 2.44336L7.94043 3.68164V4.7998C7.71462 4.74105 7.50367 4.63139 7.32617 4.47461L5.87598 3.19238C5.78477 3.11185 5.66658 3.06754 5.54492 3.06738H2.94922C2.67322 3.06738 2.44946 3.29145 2.44922 3.56738V12.4326C2.44927 12.7087 2.67311 12.9326 2.94922 12.9326H12.9326C13.2086 12.9325 13.4326 12.7086 13.4326 12.4326V8.53613H14.4326V12.4326C14.4326 13.2609 13.7609 13.9325 12.9326 13.9326H2.94922C2.12083 13.9326 1.44927 13.261 1.44922 12.4326V3.56738C1.44946 2.73916 2.12094 2.06738 2.94922 2.06738H5.54492Z", fill: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("path", { d: "M9.75977 4.50208H14.5509", stroke: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("path", { d: "M12.1492 6.89758L12.1492 2.10642", stroke: "currentColor" }));
 }
 function MoreIcon(props) {
   const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "3.5", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "8", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "12.5", cy: "8", r: "1.1", fill: "currentColor" }));
+  return /* @__PURE__ */ import_react22.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("circle", { cx: "3.5", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("circle", { cx: "8", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react22.default.createElement("circle", { cx: "12.5", cy: "8", r: "1.1", fill: "currentColor" }));
 }
 
 // src/client/ui/workspace/metrics.ts
@@ -20198,8 +20586,8 @@ function sessionState(model, session2) {
 }
 function WorkspacePreview(props) {
   const { model, settings, t, actions, selectedId, onSelectRow, interactive = false, showHeader = true } = props;
-  const graph = (0, import_react22.useMemo)(() => buildGraph(model.tree.workspaces), [model.tree.workspaces]);
-  const fixtureById = (0, import_react22.useMemo)(() => new Map(model.fixture.workspaces.map((workspace) => [workspace.id, workspace])), [model.fixture.workspaces]);
+  const graph = (0, import_react23.useMemo)(() => buildGraph(model.tree.workspaces), [model.tree.workspaces]);
+  const fixtureById = (0, import_react23.useMemo)(() => new Map(model.fixture.workspaces.map((workspace) => [workspace.id, workspace])), [model.fixture.workspaces]);
   const archivedFilter = model.tree.view.archivedFilter;
   function renderSession(workspace, row, session2) {
     const visible = archivedFilter === "show" || archivedFilter === "only" ? true : !session2.archived;
@@ -20208,7 +20596,7 @@ function WorkspacePreview(props) {
     const state = sessionState(model, session2);
     const selected = selectedId === `session:${session2.id}`;
     const style = { "--wvt-wp-indent": `${row.depth * WORKSPACE_VIEW_METRICS.indent}px` };
-    return /* @__PURE__ */ import_react22.default.createElement(
+    return /* @__PURE__ */ import_react23.default.createElement(
       "div",
       {
         key: session2.id,
@@ -20222,9 +20610,9 @@ function WorkspacePreview(props) {
         tabIndex: 0,
         onClick: () => onSelectRow?.(`session:${session2.id}`)
       },
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-slot", "aria-hidden": "true" }, state === "idle" ? null : /* @__PURE__ */ import_react22.default.createElement(StateDot, { state })),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-title" }, session2.title),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-rest" }, model.sessionTimes.get(session2.id) ?? session2.time)
+      /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-session-slot", "aria-hidden": "true" }, state === "idle" ? null : /* @__PURE__ */ import_react23.default.createElement(StateDot, { state })),
+      /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-session-title" }, session2.title),
+      /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-session-rest" }, model.sessionTimes.get(session2.id) ?? session2.time)
     );
   }
   function renderWorkspace(workspace) {
@@ -20245,7 +20633,7 @@ function WorkspacePreview(props) {
     };
     const classes = "wvt-wp-row wvt-wp-project-row" + (selected ? " is-selected" : "") + (menuOpen ? " is-menu-open" : "") + (hasMenu ? " wvt-wp-has-actions" : "") + (row.dim ? " wvt-dim" : "");
     const subagentCount = row.status?.subagentCount ?? 0;
-    return /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-group", key: workspace.workspaceId, "data-wvt-workspace": workspace.workspaceId }, /* @__PURE__ */ import_react22.default.createElement(
+    return /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-wp-group", key: workspace.workspaceId, "data-wvt-workspace": workspace.workspaceId }, /* @__PURE__ */ import_react23.default.createElement(
       "div",
       {
         className: classes,
@@ -20261,7 +20649,7 @@ function WorkspacePreview(props) {
         tabIndex: 0,
         onClick: () => onSelectRow?.(row.id)
       },
-      /* @__PURE__ */ import_react22.default.createElement(
+      /* @__PURE__ */ import_react23.default.createElement(
         "button",
         {
           type: "button",
@@ -20276,12 +20664,12 @@ function WorkspacePreview(props) {
             props.onToggleCollapse?.(workspace.workspaceId);
           }
         },
-        /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-slot wvt-wp-folder" + (selected ? " is-active" : ""), "aria-hidden": "true" }, collapsed ? /* @__PURE__ */ import_react22.default.createElement(FolderCloseIcon, null) : /* @__PURE__ */ import_react22.default.createElement(FolderOpenIcon, null)),
-        /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-slot wvt-wp-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement(ChevronRightIcon, null))
+        /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-slot wvt-wp-folder" + (selected ? " is-active" : ""), "aria-hidden": "true" }, collapsed ? /* @__PURE__ */ import_react23.default.createElement(FolderCloseIcon, null) : /* @__PURE__ */ import_react23.default.createElement(FolderOpenIcon, null)),
+        /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-slot wvt-wp-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react23.default.createElement(ChevronRightIcon, null))
       ),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-projectText" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-title" }, row.title)),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-resting", "data-wvt-resting": true }, /* @__PURE__ */ import_react22.default.createElement(RowRestingWidgets, { row, settings, t, actions })),
-      hasMenu ? /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-rowActions" }, /* @__PURE__ */ import_react22.default.createElement(
+      /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-projectText" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-title" }, row.title)),
+      /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-resting", "data-wvt-resting": true }, /* @__PURE__ */ import_react23.default.createElement(RowRestingWidgets, { row, settings, t, actions })),
+      hasMenu ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-rowActions" }, /* @__PURE__ */ import_react23.default.createElement(
         "button",
         {
           type: "button",
@@ -20295,16 +20683,16 @@ function WorkspacePreview(props) {
             props.onOpenMenu?.(row.id, event.currentTarget);
           }
         },
-        /* @__PURE__ */ import_react22.default.createElement(MoreIcon, { size: 14 })
-      ), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-actions", "data-wvt-actions": true }, /* @__PURE__ */ import_react22.default.createElement(RowActionWidgets, { row, settings, t, actions }))) : null
-    ), collapsed ? null : /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, props.commentPreview === true && row.note !== void 0 ? /* @__PURE__ */ import_react22.default.createElement(
+        /* @__PURE__ */ import_react23.default.createElement(MoreIcon, { size: 14 })
+      ), /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-actions", "data-wvt-actions": true }, /* @__PURE__ */ import_react23.default.createElement(RowActionWidgets, { row, settings, t, actions }))) : null
+    ), collapsed ? null : /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, null, props.commentPreview === true && row.note !== void 0 ? /* @__PURE__ */ import_react23.default.createElement(
       "div",
       {
         className: "wvt-wp-comment-preview is-" + settings.commentDisplay,
         style,
         "data-wvt-preview-comment": settings.commentDisplay
       },
-      /* @__PURE__ */ import_react22.default.createElement(
+      /* @__PURE__ */ import_react23.default.createElement(
         CommentCard,
         {
           row,
@@ -20314,11 +20702,296 @@ function WorkspacePreview(props) {
           preview: true
         }
       )
-    ) : null, props.calloutSubagents === true && subagentCount > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-callout", style, "data-wvt-preview-callout": "subagents" }, /* @__PURE__ */ import_react22.default.createElement(StateDot, { state: "ongoing", size: 10 }), /* @__PURE__ */ import_react22.default.createElement("span", null, subagentLine(t, subagentCount).label)) : null, orderedChildren.length > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2))));
+    ) : null, props.calloutSubagents === true && subagentCount > 0 ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-wp-callout", style, "data-wvt-preview-callout": "subagents" }, /* @__PURE__ */ import_react23.default.createElement(StateDot, { state: "ongoing", size: 10 }), /* @__PURE__ */ import_react23.default.createElement("span", null, subagentLine(t, subagentCount).label)) : null, orderedChildren.length > 0 ? /* @__PURE__ */ import_react23.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2))));
   }
   const rootOrder = model.projection.order.get(ROOT_ORDER_KEY) ?? graph.roots.map((workspace) => workspace.workspaceId);
   const roots = rootOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
-  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp" + (props.className === void 0 ? "" : " " + props.className), style: METRICS_STYLE, "data-wvt-preview-host": true }, showHeader ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-header", "data-wvt-preview-header": true }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-heading" }, t("preview.heading")), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-actions", "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SearchIcon, { size: 14 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SlidersIcon, { size: 16 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(ProjectAddIcon, { size: 16 })))) : null, /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-body", role: "tree" }, roots.map((workspace) => renderWorkspace(workspace))));
+  return /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-wp" + (props.className === void 0 ? "" : " " + props.className), style: METRICS_STYLE, "data-wvt-preview-host": true }, showHeader ? /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-wp-header", "data-wvt-preview-header": true }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-heading" }, t("preview.heading")), /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-head-actions", "aria-hidden": "true" }, /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react23.default.createElement(SearchIcon, { size: 14 })), /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react23.default.createElement(SlidersIcon, { size: 16 })), /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react23.default.createElement(ProjectAddIcon, { size: 16 })))) : null, /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-wp-body", role: "tree" }, roots.map((workspace) => renderWorkspace(workspace))));
+}
+
+// src/client/ui/popovers/StatusTree.tsx
+var import_react24 = __toESM(require("react"), 1);
+
+// src/client/domain/status-tree.ts
+var STATE_ORDER = { warning: 0, error: 1, done: 2, ongoing: 3 };
+function sortSessions(sessions) {
+  return [...sessions].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state] || a.title.localeCompare(b.title));
+}
+function sessionTitle(title) {
+  return title?.trim() || "Untitled session";
+}
+function buildSubagents(source, parentId, seen) {
+  const ids = source.tree.projectionsBySession.get(parentId)?.subagentIds ?? [];
+  const nodes = [];
+  for (const id of ids) {
+    if (seen.has(id) || source.tree.archivedSessionIds.has(id)) continue;
+    const summary = source.tree.sessions.get(id);
+    const activity = sessionActivity(
+      source.tree.statuses.get(id),
+      summary?.running,
+      runningSubagentCount(source.tree, id),
+      true
+    );
+    const nextSeen = new Set(seen);
+    nextSeen.add(id);
+    nodes.push({
+      id,
+      title: sessionTitle(summary?.title),
+      ...activity.state === void 0 ? {} : { state: activity.state },
+      runningChildren: activity.subagentCount,
+      children: buildSubagents(source, id, nextSeen)
+    });
+  }
+  return nodes;
+}
+function buildStatusTree(rootId, rows, source) {
+  const root = rows.get(rootId);
+  if (root?.status === void 0) return void 0;
+  const visit = (entry) => {
+    const children = entry.children.map((child) => rows.get(child.workspaceId)?.status).filter((candidate) => candidate !== void 0).map(visit).filter((child) => child !== void 0).sort((a, b) => a.title.localeCompare(b.title));
+    const sessions = sortSessions(entry.ownSessions).map((session2) => ({
+      ...session2,
+      subagents: source?.includeSubagents === true ? buildSubagents(source, session2.id, /* @__PURE__ */ new Set([session2.id])) : []
+    }));
+    const counts = entry.counts;
+    if (sessions.length === 0 && children.length === 0) return void 0;
+    if (totalCounts(counts) === 0 && children.length === 0) return void 0;
+    const state = primaryState(counts);
+    return {
+      workspaceId: entry.workspaceId,
+      title: rows.get(entry.workspaceId)?.title ?? entry.workspaceId,
+      counts: { ...counts },
+      ...state === void 0 ? {} : { state },
+      sessions,
+      children
+    };
+  };
+  return visit(root.status);
+}
+function initialWorkspaceExpanded(depth, collapse) {
+  if (depth === 0) return true;
+  if (collapse === "all") return false;
+  if (collapse === "top-folders") return depth !== 1;
+  return depth <= 1;
+}
+function initialSubagentGroupExpanded(collapse) {
+  return collapse === "top-folders";
+}
+function flattenStatusTree(tree, overrides = /* @__PURE__ */ new Map(), rootDepth = 0, collapse = "subagents") {
+  const output = [];
+  const visitSubagent = (node, depth) => {
+    const key = "subagent:" + node.id;
+    const hasChildren = node.children.length > 0;
+    const expanded = overrides.get(node.id) ?? initialSubagentGroupExpanded(collapse);
+    output.push({
+      key,
+      kind: "subagent",
+      id: node.id,
+      title: node.title,
+      depth,
+      ...node.state === void 0 ? {} : { state: node.state },
+      subagent: node,
+      hasChildren,
+      expanded: hasChildren && expanded
+    });
+    if (hasChildren && expanded) for (const child of node.children) visitSubagent(child, depth + 1);
+  };
+  const visitSession = (session2, depth) => {
+    const key = "session:" + session2.id;
+    const hasChildren = session2.subagents.length > 0;
+    const expanded = overrides.get(session2.id) ?? initialSubagentGroupExpanded(collapse);
+    output.push({
+      key,
+      kind: "session",
+      id: session2.id,
+      title: session2.title,
+      depth,
+      state: session2.state,
+      session: session2,
+      hasChildren,
+      expanded: hasChildren && expanded
+    });
+    if (hasChildren && expanded) for (const subagent of session2.subagents) visitSubagent(subagent, depth + 1);
+  };
+  const visitWorkspace = (node, depth) => {
+    const key = "workspace:" + node.workspaceId;
+    const hasChildren = node.children.length > 0 || node.sessions.length > 0;
+    const expanded = depth === 0 ? overrides.get(node.workspaceId) ?? true : overrides.get(node.workspaceId) ?? initialWorkspaceExpanded(depth, collapse);
+    output.push({
+      key,
+      kind: "workspace",
+      id: node.workspaceId,
+      title: node.title,
+      depth,
+      ...node.state === void 0 ? {} : { state: node.state },
+      counts: node.counts,
+      hasChildren,
+      expanded: hasChildren && expanded
+    });
+    if (!expanded) return;
+    for (const session2 of node.sessions) visitSession(session2, depth + 1);
+    for (const child of node.children) visitWorkspace(child, depth + 1);
+  };
+  visitWorkspace(tree, rootDepth);
+  return output;
+}
+function collectUnreadSubagents(nodes, statuses, archived, output) {
+  for (const node of nodes) {
+    if (!archived.has(node.id) && statuses.get(node.id)?.completionUnread === true) output.push(node.id);
+    collectUnreadSubagents(node.children, statuses, archived, output);
+  }
+}
+function collectUnreadSessionIds(tree, statuses, archived) {
+  const output = [];
+  const visit = (node) => {
+    for (const session2 of node.sessions) {
+      if (!archived.has(session2.id) && statuses.get(session2.id)?.completionUnread === true) output.push(session2.id);
+      collectUnreadSubagents(session2.subagents, statuses, archived, output);
+    }
+    for (const child of node.children) visit(child);
+  };
+  visit(tree);
+  return output;
+}
+
+// src/client/ui/popovers/StatusTree.tsx
+var STATE_KEYS = {
+  warning: "status.waiting",
+  error: "status.failed",
+  done: "status.unread",
+  ongoing: "status.running"
+};
+function countSummary(t, counts) {
+  return ["warning", "error", "done", "ongoing"].filter((state) => counts[state] > 0).map((state) => `${counts[state]} ${t(STATE_KEYS[state])}`).join(" \xB7 ");
+}
+function subagentText(t, count) {
+  return count === 1 ? t("status.subagentOne") : t("status.subagents", { count });
+}
+function StatusTree(props) {
+  const { root, rows, t, tree } = props;
+  const collapse = props.collapse ?? "subagents";
+  const includeSubagents = props.includeSubagents === true;
+  const detailTree = (0, import_react24.useMemo)(
+    () => buildStatusTree(
+      root.id,
+      rows,
+      tree === void 0 ? void 0 : { tree, includeSubagents }
+    ),
+    [root.id, rows, tree, includeSubagents]
+  );
+  const [overrides, setOverrides] = (0, import_react24.useState)(() => /* @__PURE__ */ new Map());
+  const visible = (0, import_react24.useMemo)(
+    () => (detailTree === void 0 ? [] : flattenStatusTree(detailTree, overrides, 0, collapse)).slice(0, LIMITS.statusRows),
+    [detailTree, overrides, collapse]
+  );
+  const [active, setActive] = (0, import_react24.useState)(0);
+  const container = (0, import_react24.useRef)(null);
+  const entry = root.status;
+  const summary = entry === void 0 ? "" : [countSummary(t, { ...entry.counts }), entry.subagentCount > 0 ? subagentText(t, entry.subagentCount) : ""].filter((part) => part !== "").join(" \xB7 ");
+  (0, import_react24.useEffect)(() => {
+    if (active >= visible.length && visible.length > 0) setActive(visible.length - 1);
+  }, [active, visible.length]);
+  (0, import_react24.useEffect)(() => {
+    if (props.preview === true) return;
+    const first = container.current?.querySelector('[role="treeitem"]');
+    first?.focus();
+  }, [props.preview]);
+  if (detailTree === void 0) return null;
+  const focusRow = (index) => {
+    const clamped = Math.max(0, Math.min(visible.length - 1, index));
+    setActive(clamped);
+    requestAnimationFrame(() => {
+      container.current?.querySelectorAll('[role="treeitem"]')[clamped]?.focus();
+    });
+  };
+  const toggle = (row, open2) => {
+    if (!row.hasChildren) return;
+    setOverrides((current) => new Map(current).set(row.id, open2));
+  };
+  const activate = (row) => {
+    if (row.kind === "workspace") props.focusWorkspace(row.id);
+    else props.openSession(row.id);
+  };
+  const onKeyDown = (event) => {
+    const row = visible[active];
+    if (row === void 0) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      focusRow(active + 1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      focusRow(active - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      focusRow(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      focusRow(visible.length - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      if (row.hasChildren && !row.expanded) toggle(row, true);
+      else focusRow(active + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      if (row.hasChildren && row.expanded) toggle(row, false);
+      else {
+        for (let index = active - 1; index >= 0; index -= 1) {
+          const candidate = visible[index];
+          if (candidate !== void 0 && candidate.depth < row.depth) {
+            focusRow(index);
+            break;
+          }
+        }
+      }
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      activate(row);
+    }
+  };
+  return /* @__PURE__ */ import_react24.default.createElement(import_react24.default.Fragment, null, /* @__PURE__ */ import_react24.default.createElement("div", { className: "wvt-popover-title" }, root.title), /* @__PURE__ */ import_react24.default.createElement("div", { className: "wvt-popover-summary" }, summary === "" ? t("status.empty") : summary), /* @__PURE__ */ import_react24.default.createElement("div", { className: "wvt-tree", role: "tree", "aria-label": t("status.details"), ref: container, onKeyDown }, visible.map((row, index) => {
+    const selected = index === active;
+    const childCount = row.kind === "session" ? row.session?.subagentCount ?? 0 : row.kind === "subagent" ? row.subagent?.runningChildren ?? 0 : 0;
+    const meta = row.kind === "workspace" ? countSummary(t, { ...row.counts ?? { warning: 0, error: 0, done: 0, ongoing: 0 } }) : [row.state === void 0 ? t("status.idle") : t(STATE_KEYS[row.state]), childCount > 0 ? subagentText(t, childCount) : ""].filter((part) => part !== "").join(" \xB7 ");
+    const expandLabel = row.kind === "workspace" ? row.expanded ? t("status.collapse") : t("status.expand") : row.expanded ? t("status.collapseChildren") : t("status.expandChildren");
+    return /* @__PURE__ */ import_react24.default.createElement(
+      "div",
+      {
+        key: row.key,
+        role: "treeitem",
+        "aria-level": row.depth + 1,
+        ...row.hasChildren ? { "aria-expanded": row.expanded } : {},
+        "aria-selected": selected,
+        tabIndex: props.preview === true ? -1 : selected ? 0 : -1,
+        className: `wvt-tree-row ${row.kind} ${selected ? "active" : ""}`,
+        style: { paddingLeft: 6 + row.depth * 16 },
+        onClick: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setActive(index);
+          activate(row);
+        },
+        onFocus: () => setActive(index)
+      },
+      row.hasChildren ? /* @__PURE__ */ import_react24.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "wvt-tree-chevron",
+          tabIndex: -1,
+          "aria-label": expandLabel,
+          onClick: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            toggle(row, !row.expanded);
+          }
+        },
+        /* @__PURE__ */ import_react24.default.createElement(ChevronIcon, { open: row.expanded, size: 14 })
+      ) : /* @__PURE__ */ import_react24.default.createElement("span", { className: "wvt-tree-chevron", "aria-hidden": "true" }),
+      row.state === void 0 ? /* @__PURE__ */ import_react24.default.createElement("span", { className: "wvt-tree-idle", "aria-hidden": "true" }) : /* @__PURE__ */ import_react24.default.createElement(StateDot, { state: row.state, size: row.state === "ongoing" ? 14 : 10 }),
+      /* @__PURE__ */ import_react24.default.createElement("span", { className: "wvt-tree-title" }, row.title),
+      /* @__PURE__ */ import_react24.default.createElement("span", { className: "wvt-tree-meta" }, meta)
+    );
+  })), /* @__PURE__ */ import_react24.default.createElement("div", { className: "wvt-tree-hint" }, t("status.hint")));
 }
 
 // src/client/ui/settings/SettingsPreview.tsx
@@ -20343,7 +21016,48 @@ var STATIC_ACTIONS = {
 function SettingsPreview(props) {
   const { model, scenario, settings } = buildScenarioModel(props.id, props.draft, props.t);
   const ariaLabel = props.t("settings.previewAria", { label: props.label });
-  return /* @__PURE__ */ import_react23.default.createElement(
+  if (props.id === "status-display" || props.id === "status-collapse") {
+    const root = model.projection.rows.get("ws-projects") ?? model.projection.rows.get("ws-design");
+    if (root !== void 0) {
+      return /* @__PURE__ */ import_react25.default.createElement(
+        PreviewFrame,
+        {
+          variant: "compact",
+          className: "is-status-preview is-" + props.draft.statusDisplay,
+          previewId: props.id,
+          role: "img",
+          ariaLabel,
+          muted: props.muted === true,
+          inert: true
+        },
+        /* @__PURE__ */ import_react25.default.createElement(
+          "div",
+          {
+            className: "wvt-status-preview is-" + props.draft.statusDisplay,
+            "data-status-display": props.draft.statusDisplay,
+            "data-status-collapse": props.draft.statusCollapse
+          },
+          /* @__PURE__ */ import_react25.default.createElement(
+            StatusTree,
+            {
+              root,
+              rows: model.projection.rows,
+              tree: model.tree,
+              collapse: props.draft.statusCollapse,
+              includeSubagents: props.draft.featureSubagentActivity,
+              preview: true,
+              t: props.t,
+              focusWorkspace: () => {
+              },
+              openSession: () => {
+              }
+            }
+          )
+        )
+      );
+    }
+  }
+  return /* @__PURE__ */ import_react25.default.createElement(
     PreviewFrame,
     {
       variant: "compact",
@@ -20354,7 +21068,7 @@ function SettingsPreview(props) {
       muted: props.muted === true,
       inert: true
     },
-    /* @__PURE__ */ import_react23.default.createElement(
+    /* @__PURE__ */ import_react25.default.createElement(
       WorkspacePreview,
       {
         model,
@@ -20369,25 +21083,136 @@ function SettingsPreview(props) {
 }
 
 // src/client/ui/settings/SelectButton.tsx
-var import_react26 = __toESM(require("react"), 1);
+var import_react29 = __toESM(require("react"), 1);
 
 // src/client/ui/popovers/MenuCard.tsx
-var import_react24 = __toESM(require("react"), 1);
+var import_react27 = __toESM(require("react"), 1);
 var import_react_dom3 = require("react-dom");
+
+// src/client/ui/ResizableSurface.tsx
+var import_react26 = __toESM(require("react"), 1);
+var STEP = 16;
+function viewportMax(inset) {
+  if (typeof window === "undefined") return { width: 4096, height: 4096 };
+  return {
+    width: Math.max(160, window.innerWidth - inset * 2),
+    height: Math.max(160, window.innerHeight - inset * 2)
+  };
+}
+function useResizable(options) {
+  const { minWidth, minHeight, maxWidth, maxHeight, viewportInset = 8 } = options;
+  const clamp4 = (0, import_react26.useCallback)((size2) => {
+    const viewport = viewportMax(viewportInset);
+    const ceilingW = Math.min(maxWidth ?? viewport.width, viewport.width);
+    const ceilingH = Math.min(maxHeight ?? viewport.height, viewport.height);
+    return {
+      width: Math.max(minWidth, Math.min(Math.max(minWidth, ceilingW), size2.width)),
+      height: Math.max(minHeight, Math.min(Math.max(minHeight, ceilingH), size2.height))
+    };
+  }, [minWidth, minHeight, maxWidth, maxHeight, viewportInset]);
+  const [size, setSize] = (0, import_react26.useState)(() => clamp4(options.initial ?? options.defaultSize));
+  const [resizing, setResizing] = (0, import_react26.useState)(false);
+  const sizeRef = (0, import_react26.useRef)(size);
+  sizeRef.current = size;
+  const drag = (0, import_react26.useRef)(void 0);
+  const commitRef = (0, import_react26.useRef)(options.onCommit);
+  commitRef.current = options.onCommit;
+  const commit = (0, import_react26.useCallback)((next) => {
+    sizeRef.current = next;
+    commitRef.current?.(next);
+  }, []);
+  const onPointerDown = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      width: sizeRef.current.width,
+      height: sizeRef.current.height
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setResizing(true);
+  };
+  const onPointerMove = (event) => {
+    const current = drag.current;
+    if (current === void 0 || current.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    const next = clamp4({
+      width: current.width + event.clientX - current.startX,
+      height: current.height + event.clientY - current.startY
+    });
+    setSize(next);
+  };
+  const endDrag = (event) => {
+    const current = drag.current;
+    if (current === void 0 || current.pointerId !== event.pointerId) return;
+    drag.current = void 0;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    setResizing(false);
+    commit(sizeRef.current);
+  };
+  const onKeyDown = (event) => {
+    const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (direction === 0) return;
+    event.preventDefault();
+    const next = clamp4({
+      width: sizeRef.current.width + (event.key === "ArrowRight" || event.key === "ArrowLeft" ? direction * STEP : 0),
+      height: sizeRef.current.height + (event.key === "ArrowDown" || event.key === "ArrowUp" ? direction * STEP : 0)
+    });
+    setSize(next);
+    commit(next);
+  };
+  return {
+    size,
+    resizing,
+    style: { width: size.width, height: size.height },
+    gripProps: {
+      type: "button",
+      className: "wvt-resize-grip",
+      "aria-label": options.label ?? "Resize",
+      title: options.label ?? "Resize",
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
+      onKeyDown
+    }
+  };
+}
+function ResizeGrip(props) {
+  return /* @__PURE__ */ import_react26.default.createElement("button", { ...props.gripProps, type: "button" }, /* @__PURE__ */ import_react26.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react26.default.createElement("path", { d: "M11 5 5 11M11 9l-2 2", stroke: "currentColor", strokeWidth: "1.1", strokeLinecap: "round" })));
+}
+
+// src/client/ui/popovers/MenuCard.tsx
 var MARGIN2 = 8;
 function MenuCard(props) {
   const { anchor, width, gap = 6, placement = "side", role = "dialog", ariaLabel, onClose } = props;
-  const ref = (0, import_react24.useRef)(null);
-  const closeRef = (0, import_react24.useRef)(onClose);
+  const resizable = props.resizable === true;
+  const initial = resizable && props.surfaceId !== void 0 ? props.layout?.read(props.surfaceId) : void 0;
+  const resize = useResizable({
+    defaultSize: props.defaultSize ?? { width: width ?? 340, height: 280 },
+    minWidth: props.minWidth ?? 220,
+    minHeight: props.minHeight ?? 160,
+    ...props.maxWidth === void 0 ? {} : { maxWidth: props.maxWidth },
+    ...props.maxHeight === void 0 ? {} : { maxHeight: props.maxHeight },
+    ...initial === void 0 ? {} : { initial },
+    ...props.resizeLabel === void 0 ? {} : { label: props.resizeLabel },
+    onCommit: (size) => {
+      if (resizable && props.surfaceId !== void 0) props.layout?.write(props.surfaceId, size);
+    }
+  });
+  const ref = (0, import_react27.useRef)(null);
+  const closeRef = (0, import_react27.useRef)(onClose);
   closeRef.current = onClose;
-  const [position, setPosition] = (0, import_react24.useState)(() => {
+  const [position, setPosition] = (0, import_react27.useState)(() => {
     const initialWidth = width ?? 163;
     if (anchor === void 0) return { left: Math.max(MARGIN2, (window.innerWidth - initialWidth) / 2), top: 96 };
     const rect = anchor.getBoundingClientRect();
     if (placement === "below-end") return { left: Math.max(MARGIN2, rect.right - initialWidth), top: rect.bottom + gap };
     return { left: Math.max(MARGIN2, rect.right + gap), top: rect.top };
   });
-  (0, import_react24.useLayoutEffect)(() => {
+  (0, import_react27.useLayoutEffect)(() => {
     const element = ref.current;
     if (element === null) return;
     const place = () => {
@@ -20426,7 +21251,7 @@ function MenuCard(props) {
       window.removeEventListener("scroll", place, true);
     };
   }, [anchor, width, gap, placement]);
-  (0, import_react24.useEffect)(() => {
+  (0, import_react27.useEffect)(() => {
     const previous = anchor ?? (document.activeElement instanceof HTMLElement ? document.activeElement : void 0);
     const onPointer = (event) => {
       if (!(event.target instanceof Node)) return;
@@ -20449,35 +21274,40 @@ function MenuCard(props) {
     };
   }, [anchor]);
   return (0, import_react_dom3.createPortal)(
-    /* @__PURE__ */ import_react24.default.createElement(
+    /* @__PURE__ */ import_react27.default.createElement(
       "div",
       {
         ref,
-        className: "wvt-popover " + (props.className ?? ""),
+        className: "wvt-popover " + (props.className ?? "") + (resizable ? " is-resizable" : ""),
         role,
         "aria-label": ariaLabel,
-        style: { left: position.left, top: position.top, ...width === void 0 ? {} : { width } }
+        style: {
+          left: position.left,
+          top: position.top,
+          ...resizable ? resize.style : width === void 0 ? {} : { width }
+        }
       },
-      props.children
+      props.children,
+      resizable ? /* @__PURE__ */ import_react27.default.createElement(ResizeGrip, { gripProps: resize.gripProps }) : null
     ),
     document.body
   );
 }
 
 // src/client/ui/popovers/MenuCheckGlyph.tsx
-var import_react25 = __toESM(require("react"), 1);
+var import_react28 = __toESM(require("react"), 1);
 function MenuCheckGlyph() {
-  return /* @__PURE__ */ import_react25.default.createElement("svg", { className: "wvt-tag-option-check", width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react25.default.createElement("path", { d: "m2.8 7.3 2.8 2.8 5.6-6.2", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round", strokeLinejoin: "round" }));
+  return /* @__PURE__ */ import_react28.default.createElement("svg", { className: "wvt-tag-option-check", width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react28.default.createElement("path", { d: "m2.8 7.3 2.8 2.8 5.6-6.2", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round", strokeLinejoin: "round" }));
 }
 
 // src/client/ui/settings/SelectButton.tsx
 function OptionList(props) {
-  const list = (0, import_react26.useRef)(null);
-  (0, import_react26.useEffect)(() => {
+  const list = (0, import_react29.useRef)(null);
+  (0, import_react29.useEffect)(() => {
     const selected = list.current?.querySelector('[aria-checked="true"]') ?? list.current?.querySelector('[role="menuitemradio"]');
     selected?.focus();
   }, []);
-  return /* @__PURE__ */ import_react26.default.createElement(
+  return /* @__PURE__ */ import_react29.default.createElement(
     "div",
     {
       ref: list,
@@ -20492,7 +21322,7 @@ function OptionList(props) {
         options[next]?.focus();
       }
     },
-    props.options.map((option) => /* @__PURE__ */ import_react26.default.createElement(
+    props.options.map((option) => /* @__PURE__ */ import_react29.default.createElement(
       "button",
       {
         key: option.value,
@@ -20502,17 +21332,17 @@ function OptionList(props) {
         className: "wvt-tag-option wvt-select-option",
         onClick: () => props.onChoose(option.value)
       },
-      /* @__PURE__ */ import_react26.default.createElement("span", { className: "wvt-tag-option-label" }, option.label),
-      props.value === option.value ? /* @__PURE__ */ import_react26.default.createElement(MenuCheckGlyph, null) : null
+      /* @__PURE__ */ import_react29.default.createElement("span", { className: "wvt-tag-option-label" }, option.label),
+      props.value === option.value ? /* @__PURE__ */ import_react29.default.createElement(MenuCheckGlyph, null) : null
     ))
   );
 }
 function SelectButton(props) {
   const { value, options, label, disabled = false, onChange } = props;
-  const [open2, setOpen] = (0, import_react26.useState)(false);
-  const trigger = (0, import_react26.useRef)(null);
+  const [open2, setOpen] = (0, import_react29.useState)(false);
+  const trigger = (0, import_react29.useRef)(null);
   const selected = options.find((option) => option.value === value) ?? options[0];
-  return /* @__PURE__ */ import_react26.default.createElement(import_react26.default.Fragment, null, /* @__PURE__ */ import_react26.default.createElement(
+  return /* @__PURE__ */ import_react29.default.createElement(import_react29.default.Fragment, null, /* @__PURE__ */ import_react29.default.createElement(
     "button",
     {
       ref: trigger,
@@ -20527,9 +21357,9 @@ function SelectButton(props) {
         setOpen((current) => !current);
       }
     },
-    /* @__PURE__ */ import_react26.default.createElement("span", { className: "wvt-select-value" }, selected?.label ?? value),
-    /* @__PURE__ */ import_react26.default.createElement("span", { className: "wvt-select-chevron" + (open2 ? " is-open" : ""), "aria-hidden": "true" }, /* @__PURE__ */ import_react26.default.createElement(ChevronDownIcon, null))
-  ), open2 && trigger.current !== null ? /* @__PURE__ */ import_react26.default.createElement(
+    /* @__PURE__ */ import_react29.default.createElement("span", { className: "wvt-select-value" }, selected?.label ?? value),
+    /* @__PURE__ */ import_react29.default.createElement("span", { className: "wvt-select-chevron" + (open2 ? " is-open" : ""), "aria-hidden": "true" }, /* @__PURE__ */ import_react29.default.createElement(ChevronDownIcon, null))
+  ), open2 && trigger.current !== null ? /* @__PURE__ */ import_react29.default.createElement(
     MenuCard,
     {
       anchor: trigger.current,
@@ -20542,7 +21372,7 @@ function SelectButton(props) {
         setOpen(false);
       }
     },
-    /* @__PURE__ */ import_react26.default.createElement(
+    /* @__PURE__ */ import_react29.default.createElement(
       OptionList,
       {
         value,
@@ -20557,7 +21387,7 @@ function SelectButton(props) {
 }
 
 // src/client/ui/settings/TagEmojiPicker.tsx
-var import_react27 = __toESM(require("react"), 1);
+var import_react30 = __toESM(require("react"), 1);
 var EMOJI = [
   "\u{1F3AF}",
   "\u{1F9EA}",
@@ -20585,9 +21415,9 @@ var EMOJI = [
   "\u2615"
 ];
 function TagEmojiPicker(props) {
-  const panel = (0, import_react27.useRef)(null);
-  const [position, setPosition] = (0, import_react27.useState)({ left: 8, top: 8 });
-  (0, import_react27.useLayoutEffect)(() => {
+  const panel = (0, import_react30.useRef)(null);
+  const [position, setPosition] = (0, import_react30.useState)({ left: 8, top: 8 });
+  (0, import_react30.useLayoutEffect)(() => {
     const rect = props.anchor.getBoundingClientRect();
     const width = 280;
     const height = panel.current?.offsetHeight ?? 140;
@@ -20596,7 +21426,7 @@ function TagEmojiPicker(props) {
     const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 6) : below;
     setPosition({ left, top });
   }, [props.anchor]);
-  (0, import_react27.useEffect)(() => {
+  (0, import_react30.useEffect)(() => {
     const onKey = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -20613,7 +21443,7 @@ function TagEmojiPicker(props) {
       document.removeEventListener("pointerdown", onPointer, true);
     };
   }, [props]);
-  return /* @__PURE__ */ import_react27.default.createElement("div", { ref: panel, className: "wvt-emoji-pop", role: "dialog", "aria-label": props.t("settings.emoji"), style: { left: position.left, top: position.top } }, EMOJI.map((emoji) => /* @__PURE__ */ import_react27.default.createElement(
+  return /* @__PURE__ */ import_react30.default.createElement("div", { ref: panel, className: "wvt-emoji-pop", role: "dialog", "aria-label": props.t("settings.emoji"), style: { left: position.left, top: position.top } }, EMOJI.map((emoji) => /* @__PURE__ */ import_react30.default.createElement(
     "button",
     {
       key: emoji,
@@ -20630,16 +21460,16 @@ function TagEmojiPicker(props) {
 }
 
 // src/client/ui/settings/InteractivePreview.tsx
-var import_react35 = __toESM(require("react"), 1);
+var import_react37 = __toESM(require("react"), 1);
 
 // src/client/ui/popovers/Overlays.tsx
-var import_react34 = __toESM(require("react"), 1);
+var import_react36 = __toESM(require("react"), 1);
 
 // src/client/ui/CommentPopover.tsx
-var import_react28 = __toESM(require("react"), 1);
+var import_react31 = __toESM(require("react"), 1);
 function CommentPopover(props) {
-  const { row, t, markdown, anchor, onClose, onEdit, onDelete } = props;
-  return /* @__PURE__ */ import_react28.default.createElement(
+  const { row, t, markdown, anchor, layout, onClose, onEdit, onDelete } = props;
+  return /* @__PURE__ */ import_react31.default.createElement(
     MenuCard,
     {
       anchor,
@@ -20647,9 +21477,16 @@ function CommentPopover(props) {
       role: "dialog",
       ariaLabel: t("note.title"),
       className: "wvt-popover-comment",
+      resizable: true,
+      surfaceId: "comment-popover",
+      ...layout === void 0 ? {} : { layout },
+      defaultSize: { width: 340, height: 280 },
+      minWidth: 240,
+      minHeight: 180,
+      resizeLabel: t("common.resize"),
       onClose
     },
-    /* @__PURE__ */ import_react28.default.createElement(
+    /* @__PURE__ */ import_react31.default.createElement(
       CommentCard,
       {
         row,
@@ -20665,20 +21502,37 @@ function CommentPopover(props) {
 }
 
 // src/client/ui/CommentsDialog.tsx
-var import_react30 = __toESM(require("react"), 1);
+var import_react33 = __toESM(require("react"), 1);
 
 // src/client/ui/DialogShell.tsx
-var import_react29 = __toESM(require("react"), 1);
+var import_react32 = __toESM(require("react"), 1);
 var import_react_dom4 = require("react-dom");
 var FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
 function CloseGlyph2() {
-  return /* @__PURE__ */ import_react29.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react29.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
+  return /* @__PURE__ */ import_react32.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react32.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
 }
 function DialogShell(props) {
   const { title, closeLabel, onClose } = props;
-  const dialog = (0, import_react29.useRef)(null);
-  const previous = (0, import_react29.useRef)(null);
-  (0, import_react29.useEffect)(() => {
+  const dialog = (0, import_react32.useRef)(null);
+  const previous = (0, import_react32.useRef)(null);
+  const closeRef = (0, import_react32.useRef)(onClose);
+  closeRef.current = onClose;
+  const resizable = props.resizable === true;
+  const initial = resizable && props.surfaceId !== void 0 ? props.layout?.read(props.surfaceId) : void 0;
+  const resize = useResizable({
+    defaultSize: props.defaultSize ?? { width: 420, height: 320 },
+    minWidth: props.minWidth ?? 320,
+    minHeight: props.minHeight ?? 200,
+    ...props.maxWidth === void 0 ? {} : { maxWidth: props.maxWidth },
+    ...props.maxHeight === void 0 ? {} : { maxHeight: props.maxHeight },
+    viewportInset: 24,
+    ...props.resizeLabel === void 0 ? {} : { label: props.resizeLabel },
+    ...initial === void 0 ? {} : { initial },
+    onCommit: (size) => {
+      if (resizable && props.surfaceId !== void 0) props.layout?.write(props.surfaceId, size);
+    }
+  });
+  (0, import_react32.useEffect)(() => {
     previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const element = dialog.current;
     if (element === null) return;
@@ -20687,7 +21541,7 @@ function DialogShell(props) {
     const onKey = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        closeRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -20714,20 +21568,22 @@ function DialogShell(props) {
       if (props.returnFocusSelector === void 0) restore();
       else requestAnimationFrame(restore);
     };
-  }, [onClose, props.returnFocusSelector]);
+  }, [props.returnFocusSelector]);
   return (0, import_react_dom4.createPortal)(
-    /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-root", role: "presentation" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-mask", "aria-hidden": "true", onClick: onClose }), /* @__PURE__ */ import_react29.default.createElement(
+    /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-modal-root", role: "presentation" }, /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-modal-mask", "aria-hidden": "true", onClick: onClose }), /* @__PURE__ */ import_react32.default.createElement(
       "div",
       {
         ref: dialog,
-        className: props.className === void 0 ? "wvt-modal" : "wvt-modal " + props.className,
+        className: "wvt-modal" + (props.className === void 0 ? "" : " " + props.className) + (resizable ? " is-resizable" : ""),
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": title
+        "aria-label": title,
+        style: resizable ? resize.style : void 0
       },
-      /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-header" }, /* @__PURE__ */ import_react29.default.createElement("h2", { className: "wvt-modal-title" }, title), /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "wvt-modal-close", "aria-label": closeLabel, onClick: onClose }, /* @__PURE__ */ import_react29.default.createElement(CloseGlyph2, null))),
+      /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-modal-header" }, /* @__PURE__ */ import_react32.default.createElement("h2", { className: "wvt-modal-title" }, title), /* @__PURE__ */ import_react32.default.createElement("button", { type: "button", className: "wvt-modal-close", "aria-label": closeLabel, onClick: onClose }, /* @__PURE__ */ import_react32.default.createElement(CloseGlyph2, null))),
       props.children,
-      props.footer === void 0 ? null : /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-footer" }, props.footer)
+      props.footer === void 0 ? null : /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-modal-footer" }, props.footer),
+      resizable ? /* @__PURE__ */ import_react32.default.createElement(ResizeGrip, { gripProps: resize.gripProps }) : null
     )),
     document.body
   );
@@ -20735,27 +21591,28 @@ function DialogShell(props) {
 
 // src/client/ui/CommentsDialog.tsx
 function CommentsDialog(props) {
-  const { row, t, onClose, markdown } = props;
-  const [mode, setMode] = (0, import_react30.useState)(() => row.note === void 0 ? "edit" : props.initialMode ?? "read");
-  const [text2, setText] = (0, import_react30.useState)(row.note?.text ?? "");
-  const textarea = (0, import_react30.useRef)(null);
+  const { row, t, onClose, markdown, maxChars } = props;
+  const [mode, setMode] = (0, import_react33.useState)(() => row.note === void 0 ? "edit" : props.initialMode ?? "read");
+  const [text2, setText] = (0, import_react33.useState)(row.note?.text ?? "");
+  const textarea = (0, import_react33.useRef)(null);
   const trimmed = text2.trim();
-  (0, import_react30.useEffect)(() => {
+  const overLimit = text2.length > maxChars;
+  (0, import_react33.useEffect)(() => {
     if (mode === "edit") textarea.current?.focus();
   }, [mode]);
   const save = () => {
-    if (trimmed === "") return;
+    if (trimmed === "" || overLimit) return;
     props.onSave(trimmed);
     onClose();
   };
-  const footer = mode === "read" ? /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, null, /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "danger", size: "sm", onClick: () => {
+  const footer = mode === "read" ? /* @__PURE__ */ import_react33.default.createElement(import_react33.default.Fragment, null, /* @__PURE__ */ import_react33.default.createElement(ConfirmDeleteButton, { t, onConfirm: () => {
     props.onDelete();
     onClose();
-  } }, t("note.delete")), /* @__PURE__ */ import_react30.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => {
+  } }), /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react33.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => {
     setText(row.note?.text ?? "");
     setMode("edit");
-  } }, t("note.edit")), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "ghost", size: "sm", onClick: onClose, "data-wvt-autofocus": true }, t("common.close"))) : /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, null, /* @__PURE__ */ import_react30.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "outline", size: "sm", onClick: onClose }, t("note.cancel")), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "primary", size: "sm", disabled: trimmed === "", onClick: save }, t("note.save")));
-  return /* @__PURE__ */ import_react30.default.createElement(
+  } }, t("note.edit")), /* @__PURE__ */ import_react33.default.createElement(Button, { variant: "ghost", size: "sm", onClick: onClose, "data-wvt-autofocus": true }, t("common.close"))) : /* @__PURE__ */ import_react33.default.createElement(import_react33.default.Fragment, null, /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react33.default.createElement(Button, { variant: "outline", size: "sm", onClick: onClose }, t("note.cancel")), /* @__PURE__ */ import_react33.default.createElement(Button, { variant: "primary", size: "sm", disabled: trimmed === "" || overLimit, onClick: save }, t("note.save")));
+  return /* @__PURE__ */ import_react33.default.createElement(
     DialogShell,
     {
       title: t("note.title"),
@@ -20763,15 +21620,22 @@ function CommentsDialog(props) {
       onClose,
       className: "wvt-comment-dialog",
       footer,
-      returnFocusSelector: props.returnFocusSelector ?? '[data-wvt-anchor="comment"]'
+      returnFocusSelector: props.returnFocusSelector ?? '[data-wvt-anchor="comment"]',
+      resizable: true,
+      surfaceId: "comment-dialog",
+      ...props.layout === void 0 ? {} : { layout: props.layout },
+      defaultSize: { width: 720, height: 520 },
+      minWidth: 360,
+      minHeight: 260,
+      resizeLabel: t("common.resize")
     },
-    /* @__PURE__ */ import_react30.default.createElement("div", { className: "wvt-modal-body" }, mode === "read" ? /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, null, /* @__PURE__ */ import_react30.default.createElement(CommentContent, { text: row.note?.text ?? "", markdown }), /* @__PURE__ */ import_react30.default.createElement("div", { className: "wvt-comment-meta" }, row.note !== void 0 && row.note.updatedAt > 0 ? t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") }) : "")) : /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, null, /* @__PURE__ */ import_react30.default.createElement(
+    /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-modal-body" }, mode === "read" ? /* @__PURE__ */ import_react33.default.createElement(import_react33.default.Fragment, null, /* @__PURE__ */ import_react33.default.createElement(CommentContent, { text: row.note?.text ?? "", markdown }), /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-comment-meta" }, row.note !== void 0 && row.note.updatedAt > 0 ? t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") }) : "")) : /* @__PURE__ */ import_react33.default.createElement(import_react33.default.Fragment, null, /* @__PURE__ */ import_react33.default.createElement(
       "textarea",
       {
         ref: textarea,
         className: "wvt-textarea",
         value: text2,
-        maxLength: LIMITS.noteChars,
+        maxLength: maxChars,
         placeholder: t("note.placeholder"),
         "data-wvt-autofocus": true,
         onChange: (event) => setText(event.target.value),
@@ -20782,16 +21646,16 @@ function CommentsDialog(props) {
           }
         }
       }
-    ), markdown ? /* @__PURE__ */ import_react30.default.createElement("div", { className: "wvt-comment-hint" }, t("note.markdownOn")) : null, /* @__PURE__ */ import_react30.default.createElement("div", { className: "wvt-comment-meta" }, t("note.counter", { count: text2.length, max: LIMITS.noteChars }))))
+    ), markdown ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-comment-hint" }, t("note.markdownOn")) : null, overLimit ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-comment-error", role: "status" }, t("note.overLimit", { max: maxChars })) : null, /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-comment-meta" + (overLimit ? " is-error" : "") }, t("note.counter", { count: text2.length, max: maxChars }))))
   );
 }
 
 // src/client/ui/TagMenu.tsx
-var import_react31 = __toESM(require("react"), 1);
+var import_react34 = __toESM(require("react"), 1);
 function TagMenu(props) {
   const { row, tags, t, onClose, onSave } = props;
-  const list = (0, import_react31.useRef)(null);
-  (0, import_react31.useEffect)(() => {
+  const list = (0, import_react34.useRef)(null);
+  (0, import_react34.useEffect)(() => {
     const selected = list.current?.querySelector('[aria-checked="true"]') ?? list.current?.querySelector('[role="menuitemradio"]');
     selected?.focus();
   }, []);
@@ -20799,7 +21663,7 @@ function TagMenu(props) {
     onSave(tagId);
     onClose();
   };
-  return /* @__PURE__ */ import_react31.default.createElement(
+  return /* @__PURE__ */ import_react34.default.createElement(
     "div",
     {
       ref: list,
@@ -20814,7 +21678,7 @@ function TagMenu(props) {
         options[next]?.focus();
       }
     },
-    /* @__PURE__ */ import_react31.default.createElement(
+    /* @__PURE__ */ import_react34.default.createElement(
       "button",
       {
         type: "button",
@@ -20823,12 +21687,12 @@ function TagMenu(props) {
         className: "wvt-tag-option",
         onClick: () => choose(void 0)
       },
-      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react31.default.createElement(TagIcon, null)),
-      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-label" }, t("tag.none")),
-      row.tagId === void 0 ? /* @__PURE__ */ import_react31.default.createElement(MenuCheckGlyph, null) : null
+      /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react34.default.createElement(TagIcon, null)),
+      /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-label" }, t("tag.none")),
+      row.tagId === void 0 ? /* @__PURE__ */ import_react34.default.createElement(MenuCheckGlyph, null) : null
     ),
-    tags.length > 0 ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null,
-    tags.map((tag) => /* @__PURE__ */ import_react31.default.createElement(
+    tags.length > 0 ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null,
+    tags.map((tag) => /* @__PURE__ */ import_react34.default.createElement(
       "button",
       {
         key: tag.id,
@@ -20838,22 +21702,22 @@ function TagMenu(props) {
         className: "wvt-tag-option",
         onClick: () => choose(tag.id)
       },
-      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, tag.emoji),
-      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-label" }, tag.label),
-      row.tagId === tag.id ? /* @__PURE__ */ import_react31.default.createElement(MenuCheckGlyph, null) : null
+      /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, tag.emoji),
+      /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-label" }, tag.label),
+      row.tagId === tag.id ? /* @__PURE__ */ import_react34.default.createElement(MenuCheckGlyph, null) : null
     ))
   );
 }
 
 // src/client/ui/popovers/ColorMenu.tsx
-var import_react32 = __toESM(require("react"), 1);
+var import_react35 = __toESM(require("react"), 1);
 function ColorMenu(props) {
   const { row, palette, t, onClose, onSave } = props;
   const choose = (colorId) => {
     onSave(colorId);
     onClose();
   };
-  return /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-tag-list" }, /* @__PURE__ */ import_react32.default.createElement(
+  return /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-tag-list" }, /* @__PURE__ */ import_react35.default.createElement(
     "button",
     {
       type: "button",
@@ -20862,10 +21726,10 @@ function ColorMenu(props) {
       className: "wvt-tag-option",
       onClick: () => choose(void 0)
     },
-    /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react32.default.createElement(PaletteIcon, null)),
-    /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-label" }, t("menu.colorNone")),
-    row.colorId === void 0 ? /* @__PURE__ */ import_react32.default.createElement(MenuCheckGlyph, null) : null
-  ), palette.length > 0 ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null, palette.map((entry) => /* @__PURE__ */ import_react32.default.createElement(
+    /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react35.default.createElement(PaletteIcon, null)),
+    /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-tag-option-label" }, t("menu.colorNone")),
+    row.colorId === void 0 ? /* @__PURE__ */ import_react35.default.createElement(MenuCheckGlyph, null) : null
+  ), palette.length > 0 ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null, palette.map((entry) => /* @__PURE__ */ import_react35.default.createElement(
     "button",
     {
       key: entry.id,
@@ -20875,233 +21739,116 @@ function ColorMenu(props) {
       className: "wvt-tag-option",
       onClick: () => choose(entry.id)
     },
-    /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react32.default.createElement(Swatch, { light: entry.light, dark: entry.dark })),
-    /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-label" }, entry.label),
-    row.colorId === entry.id ? /* @__PURE__ */ import_react32.default.createElement(MenuCheckGlyph, null) : null
+    /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react35.default.createElement(Swatch, { light: entry.light, dark: entry.dark })),
+    /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-tag-option-label" }, entry.label),
+    row.colorId === entry.id ? /* @__PURE__ */ import_react35.default.createElement(MenuCheckGlyph, null) : null
   )));
 }
 
-// src/client/ui/popovers/StatusTree.tsx
-var import_react33 = __toESM(require("react"), 1);
-
-// src/client/domain/status-tree.ts
-var STATE_ORDER = { warning: 0, error: 1, done: 2, ongoing: 3 };
-function sortSessions(sessions) {
-  return [...sessions].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state] || a.title.localeCompare(b.title));
-}
-function buildStatusTree(rootId, rows) {
-  const root = rows.get(rootId);
-  if (root?.status === void 0) return void 0;
-  const visit = (entry) => {
-    const children = entry.children.map((child) => rows.get(child.workspaceId)?.status).filter((candidate) => candidate !== void 0).map(visit).filter((child) => child !== void 0).sort((a, b) => a.title.localeCompare(b.title));
-    const sessions = sortSessions(entry.ownSessions);
-    const counts = entry.counts;
-    if (sessions.length === 0 && children.length === 0) return void 0;
-    if (totalCounts(counts) === 0 && children.length === 0) return void 0;
-    const state = primaryState(counts);
-    return {
-      workspaceId: entry.workspaceId,
-      title: rows.get(entry.workspaceId)?.title ?? entry.workspaceId,
-      counts: { ...counts },
-      ...state === void 0 ? {} : { state },
-      sessions,
-      children
-    };
-  };
-  return visit(root.status);
-}
-function flattenStatusTree(tree, overrides = /* @__PURE__ */ new Map(), rootDepth = 0) {
-  const output = [];
-  const visit = (node, depth) => {
-    const hasChildren = node.children.length > 0;
-    const expanded = overrides.get(node.workspaceId) ?? depth <= 1;
-    const expandedNow = expanded;
-    output.push({
-      key: "workspace:" + node.workspaceId,
-      kind: "workspace",
-      id: node.workspaceId,
-      title: node.title,
-      depth,
-      ...node.state === void 0 ? {} : { state: node.state },
-      counts: node.counts,
-      hasChildren,
-      expanded: expandedNow
-    });
-    if (expandedNow) for (const session2 of node.sessions) {
-      output.push({
-        key: "session:" + session2.id,
-        kind: "session",
-        id: session2.id,
-        title: session2.title,
-        depth: depth + 1,
-        state: session2.state,
-        session: session2,
-        hasChildren: false,
-        expanded: false
-      });
-    }
-    if (expandedNow) for (const child of node.children) visit(child, depth + 1);
-  };
-  visit(tree, rootDepth);
-  return output;
-}
-
-// src/client/ui/popovers/StatusTree.tsx
-var STATE_KEYS = {
-  warning: "status.waiting",
-  error: "status.failed",
-  done: "status.unread",
-  ongoing: "status.running"
-};
-function countSummary(t, counts) {
-  return ["warning", "error", "done", "ongoing"].filter((state) => counts[state] > 0).map((state) => `${counts[state]} ${t(STATE_KEYS[state])}`).join(" \xB7 ");
-}
-function subagentText(t, count) {
-  return count === 1 ? t("status.subagentOne") : t("status.subagents", { count });
-}
-function StatusTree(props) {
-  const { root, rows, t } = props;
-  const tree = (0, import_react33.useMemo)(() => buildStatusTree(root.id, rows), [root.id, rows]);
-  const [overrides, setOverrides] = (0, import_react33.useState)(() => /* @__PURE__ */ new Map());
-  const visible = (0, import_react33.useMemo)(() => (tree === void 0 ? [] : flattenStatusTree(tree, overrides)).slice(0, LIMITS.statusRows), [tree, overrides]);
-  const [active, setActive] = (0, import_react33.useState)(0);
-  const container = (0, import_react33.useRef)(null);
-  const entry = root.status;
-  const summary = entry === void 0 ? "" : [countSummary(t, { ...entry.counts }), entry.subagentCount > 0 ? subagentText(t, entry.subagentCount) : ""].filter((part) => part !== "").join(" \xB7 ");
-  (0, import_react33.useEffect)(() => {
-    if (active >= visible.length && visible.length > 0) setActive(visible.length - 1);
-  }, [active, visible.length]);
-  (0, import_react33.useEffect)(() => {
-    const first = container.current?.querySelector('[role="treeitem"]');
-    first?.focus();
-  }, []);
-  if (tree === void 0) return null;
-  const focusRow = (index) => {
-    const clamped = Math.max(0, Math.min(visible.length - 1, index));
-    setActive(clamped);
-    requestAnimationFrame(() => {
-      container.current?.querySelectorAll('[role="treeitem"]')[clamped]?.focus();
-    });
-  };
-  const toggle = (row, open2) => {
-    if (!row.hasChildren) return;
-    setOverrides((current) => new Map(current).set(row.id, open2));
-  };
-  const activate = (row) => {
-    if (row.kind === "workspace") props.focusWorkspace(row.id);
-    else props.openSession(row.id);
-  };
-  const onKeyDown = (event) => {
-    const row = visible[active];
-    if (row === void 0) return;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      focusRow(active + 1);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      focusRow(active - 1);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      focusRow(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      focusRow(visible.length - 1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      if (row.kind === "workspace" && row.hasChildren && !row.expanded) toggle(row, true);
-      else if (row.kind === "workspace") focusRow(active + 1);
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      if (row.kind === "workspace" && row.hasChildren && row.expanded) toggle(row, false);
-      else {
-        for (let index = active - 1; index >= 0; index -= 1) {
-          const candidate = visible[index];
-          if (candidate !== void 0 && candidate.depth < row.depth) {
-            focusRow(index);
-            break;
-          }
-        }
-      }
-    } else if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      activate(row);
-    }
-  };
-  return /* @__PURE__ */ import_react33.default.createElement(import_react33.default.Fragment, null, /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-popover-title" }, root.title), /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-popover-summary" }, summary === "" ? t("status.empty") : summary), /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-tree", role: "tree", "aria-label": t("status.details"), ref: container, onKeyDown }, visible.map((row, index) => {
-    const selected = index === active;
-    const meta = row.kind === "workspace" ? countSummary(t, { ...row.counts ?? { warning: 0, error: 0, done: 0, ongoing: 0 } }) : [row.state === void 0 ? "" : t(STATE_KEYS[row.state]), (row.session?.subagentCount ?? 0) > 0 ? subagentText(t, row.session.subagentCount) : ""].filter((part) => part !== "").join(" \xB7 ");
-    return /* @__PURE__ */ import_react33.default.createElement(
-      "div",
-      {
-        key: row.key,
-        role: "treeitem",
-        "aria-level": row.depth + 1,
-        ...row.kind === "workspace" && row.hasChildren ? { "aria-expanded": row.expanded } : {},
-        "aria-selected": selected,
-        tabIndex: selected ? 0 : -1,
-        className: `wvt-tree-row ${row.kind} ${selected ? "active" : ""}`,
-        style: { paddingLeft: 6 + row.depth * 16 },
-        onClick: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          setActive(index);
-          activate(row);
-        },
-        onFocus: () => setActive(index)
-      },
-      row.kind === "workspace" && row.hasChildren ? /* @__PURE__ */ import_react33.default.createElement(
-        "button",
-        {
-          type: "button",
-          className: "wvt-tree-chevron",
-          tabIndex: -1,
-          "aria-label": row.expanded ? t("status.collapse") : t("status.expand"),
-          onClick: (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            toggle(row, !row.expanded);
-          }
-        },
-        /* @__PURE__ */ import_react33.default.createElement(ChevronIcon, { open: row.expanded, size: 14 })
-      ) : /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tree-chevron", "aria-hidden": "true" }),
-      row.state === void 0 ? /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tree-idle", "aria-hidden": "true" }) : /* @__PURE__ */ import_react33.default.createElement(StateDot, { state: row.state, size: row.state === "ongoing" ? 14 : 10 }),
-      /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tree-title" }, row.title),
-      /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tree-meta" }, meta)
-    );
-  })), /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-tree-hint" }, t("status.hint")));
-}
-
 // src/client/ui/popovers/Overlays.tsx
+function StatusDetailsBody(props) {
+  const { root, rows, tree, collapse, includeSubagents, t, actions } = props;
+  const [busy, setBusy] = (0, import_react36.useState)(false);
+  const [failed, setFailed] = (0, import_react36.useState)(false);
+  const details = (0, import_react36.useMemo)(
+    () => buildStatusTree(root.id, rows, tree === void 0 ? void 0 : { tree, includeSubagents }),
+    [root.id, rows, tree, includeSubagents]
+  );
+  const unread = (0, import_react36.useMemo)(
+    () => details === void 0 || tree === void 0 ? [] : collectUnreadSessionIds(details, tree.statuses, tree.archivedSessionIds),
+    [details, tree]
+  );
+  const markAll = async () => {
+    if (busy || unread.length === 0) return;
+    setBusy(true);
+    setFailed(false);
+    const results = await Promise.allSettled(unread.map((id) => actions.markRead(id)));
+    if (results.some((result) => result.status === "rejected")) setFailed(true);
+    setBusy(false);
+  };
+  return /* @__PURE__ */ import_react36.default.createElement(import_react36.default.Fragment, null, /* @__PURE__ */ import_react36.default.createElement(
+    StatusTree,
+    {
+      root,
+      rows,
+      ...tree === void 0 ? {} : { tree },
+      collapse,
+      includeSubagents,
+      t,
+      focusWorkspace: (id) => {
+        actions.close();
+        actions.focusWorkspace(id);
+      },
+      openSession: (id) => {
+        actions.close();
+        actions.openSession(id);
+      }
+    }
+  ), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-status-actions" }, /* @__PURE__ */ import_react36.default.createElement(
+    Button,
+    {
+      variant: "outline",
+      size: "sm",
+      disabled: busy || unread.length === 0,
+      onClick: () => {
+        void markAll();
+      }
+    },
+    busy ? t("status.markingRead") : t("status.markAllReadWithCount", { count: unread.length })
+  ), failed ? /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-status-error", role: "status" }, t("status.markReadFailed")) : null));
+}
 function StatusOverlay(props) {
-  const { overlay, rows, t, actions } = props;
+  const { overlay, rows, tree, display, collapse, includeSubagents, t, actions, layout } = props;
   const row = rows.get(overlay.workspaceId);
   if (row === void 0) return null;
-  return /* @__PURE__ */ import_react34.default.createElement(
+  const body = /* @__PURE__ */ import_react36.default.createElement(
+    StatusDetailsBody,
+    {
+      root: row,
+      rows,
+      ...tree === void 0 ? {} : { tree },
+      collapse,
+      includeSubagents,
+      t,
+      actions
+    }
+  );
+  if (display === "dialog") {
+    return /* @__PURE__ */ import_react36.default.createElement(
+      DialogShell,
+      {
+        title: t("status.details"),
+        closeLabel: t("common.close"),
+        onClose: actions.close,
+        className: "wvt-status-dialog",
+        resizable: true,
+        surfaceId: "status-dialog",
+        ...layout === void 0 ? {} : { layout },
+        defaultSize: { width: 480, height: 520 },
+        minWidth: 320,
+        minHeight: 260,
+        resizeLabel: t("common.resize")
+      },
+      body
+    );
+  }
+  return /* @__PURE__ */ import_react36.default.createElement(
     MenuCard,
     {
       anchor: overlay.anchor,
-      width: 340,
       role: "dialog",
       ariaLabel: t("status.details"),
       className: "wvt-popover-status",
+      resizable: true,
+      surfaceId: "status-popover",
+      ...layout === void 0 ? {} : { layout },
+      defaultSize: { width: 360, height: 420 },
+      minWidth: 260,
+      minHeight: 220,
+      resizeLabel: t("common.resize"),
       onClose: actions.close
     },
-    /* @__PURE__ */ import_react34.default.createElement(
-      StatusTree,
-      {
-        root: row,
-        rows,
-        t,
-        focusWorkspace: (id) => {
-          actions.close();
-          actions.focusWorkspace(id);
-        },
-        openSession: (id) => {
-          actions.close();
-          actions.openSession(id);
-        }
-      }
-    )
+    body
   );
 }
 function OverlayLayer(props) {
@@ -21111,13 +21858,14 @@ function OverlayLayer(props) {
   if (overlay.kind === "note") {
     const editing = overlay.mode === "edit" || row.note === void 0;
     if (!editing && props.commentDisplay === "popover") {
-      return /* @__PURE__ */ import_react34.default.createElement(
+      return /* @__PURE__ */ import_react36.default.createElement(
         CommentPopover,
         {
           row,
           t,
           markdown: props.markdown,
           ...overlay.anchor === void 0 ? {} : { anchor: overlay.anchor },
+          ...props.layout === void 0 ? {} : { layout: props.layout },
           onClose: actions.close,
           onEdit: () => {
             actions.editNote(row.id);
@@ -21129,13 +21877,15 @@ function OverlayLayer(props) {
         }
       );
     }
-    return /* @__PURE__ */ import_react34.default.createElement(
+    return /* @__PURE__ */ import_react36.default.createElement(
       CommentsDialog,
       {
         row,
         t,
         markdown: props.markdown,
+        maxChars: props.commentMaxChars,
         initialMode: editing ? "edit" : "read",
+        ...props.layout === void 0 ? {} : { layout: props.layout },
         onClose: actions.close,
         onSave: (text2) => actions.saveNote(row.id, text2),
         onDelete: () => actions.deleteNote(row.id)
@@ -21143,7 +21893,7 @@ function OverlayLayer(props) {
     );
   }
   if (overlay.kind === "tag") {
-    return /* @__PURE__ */ import_react34.default.createElement(
+    return /* @__PURE__ */ import_react36.default.createElement(
       MenuCard,
       {
         anchor: overlay.anchor,
@@ -21153,7 +21903,7 @@ function OverlayLayer(props) {
         className: "wvt-popover-tag",
         onClose: actions.close
       },
-      /* @__PURE__ */ import_react34.default.createElement(
+      /* @__PURE__ */ import_react36.default.createElement(
         TagMenu,
         {
           row,
@@ -21166,7 +21916,7 @@ function OverlayLayer(props) {
     );
   }
   if (overlay.kind === "color") {
-    return /* @__PURE__ */ import_react34.default.createElement(
+    return /* @__PURE__ */ import_react36.default.createElement(
       MenuCard,
       {
         anchor: overlay.anchor,
@@ -21176,7 +21926,7 @@ function OverlayLayer(props) {
         className: "wvt-popover-tag",
         onClose: actions.close
       },
-      /* @__PURE__ */ import_react34.default.createElement(
+      /* @__PURE__ */ import_react36.default.createElement(
         ColorMenu,
         {
           row,
@@ -21188,23 +21938,36 @@ function OverlayLayer(props) {
       )
     );
   }
-  return /* @__PURE__ */ import_react34.default.createElement(StatusOverlay, { overlay, rows, t, actions });
+  return /* @__PURE__ */ import_react36.default.createElement(
+    StatusOverlay,
+    {
+      overlay,
+      rows,
+      ...props.tree === void 0 ? {} : { tree: props.tree },
+      display: props.statusDisplay,
+      collapse: props.statusCollapse,
+      includeSubagents: props.includeSubagents,
+      t,
+      actions,
+      ...props.layout === void 0 ? {} : { layout: props.layout }
+    }
+  );
 }
 
 // src/client/ui/settings/InteractivePreview.tsx
 function PreviewWorkspaceMenu(props) {
   const { settings, t } = props;
-  const item = (label, icon, onClick, key) => /* @__PURE__ */ import_react35.default.createElement("button", { key: key ?? label, type: "button", role: "menuitem", className: "wvt-tag-option", onClick }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, icon), /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-tag-option-label" }, label));
+  const item = (label, icon, onClick, key) => /* @__PURE__ */ import_react37.default.createElement("button", { key: key ?? label, type: "button", role: "menuitem", className: "wvt-tag-option", onClick }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, icon), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-tag-option-label" }, label));
   const items = [];
-  if (settings.featurePins) items.push(item(t("menu.pin"), /* @__PURE__ */ import_react35.default.createElement(PinMenuIcon, null), props.onPin, "pin"));
-  if (settings.featureFolderColors) items.push(item(t("menu.color"), /* @__PURE__ */ import_react35.default.createElement(PaletteIcon, null), () => props.onPick("color"), "color"));
-  if (settings.featureTags) items.push(item(t("menu.tag"), /* @__PURE__ */ import_react35.default.createElement(TagIcon, null), () => props.onPick("tag"), "tag"));
+  if (settings.featurePins) items.push(item(t("menu.pin"), /* @__PURE__ */ import_react37.default.createElement(PinMenuIcon, null), props.onPin, "pin"));
+  if (settings.featureFolderColors) items.push(item(t("menu.color"), /* @__PURE__ */ import_react37.default.createElement(PaletteIcon, null), () => props.onPick("color"), "color"));
+  if (settings.featureTags) items.push(item(t("menu.tag"), /* @__PURE__ */ import_react37.default.createElement(TagIcon, null), () => props.onPick("tag"), "tag"));
   if (settings.featureComments) {
-    items.push(item(props.hasComment ? t("menu.commentOpen") : t("menu.comment"), /* @__PURE__ */ import_react35.default.createElement(CommentIcon, null), () => props.onPick("note"), "note"));
+    items.push(item(props.hasComment ? t("menu.commentOpen") : t("menu.comment"), /* @__PURE__ */ import_react37.default.createElement(CommentIcon, null), () => props.onPick("note"), "note"));
   }
-  if (settings.featureIndicators && props.canStatus) items.push(item(t("menu.status"), /* @__PURE__ */ import_react35.default.createElement(StatusIcon, null), () => props.onPick("status"), "status"));
+  if (settings.featureIndicators && props.canStatus) items.push(item(t("menu.status"), /* @__PURE__ */ import_react37.default.createElement(StatusIcon, null), () => props.onPick("status"), "status"));
   if (items.length === 0) return null;
-  return /* @__PURE__ */ import_react35.default.createElement(
+  return /* @__PURE__ */ import_react37.default.createElement(
     MenuCard,
     {
       anchor: props.state.anchor,
@@ -21214,20 +21977,21 @@ function PreviewWorkspaceMenu(props) {
       className: "wvt-popover-tag",
       onClose: props.onClose
     },
-    /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-tag-list" }, items)
+    /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-tag-list" }, items)
   );
 }
 function InteractivePreview(props) {
   const { draft, t } = props;
-  const [fixture, setFixture] = (0, import_react35.useState)(() => createPreviewFixture(t));
-  const [disabledAll, setDisabledAll] = (0, import_react35.useState)(false);
-  const [showArchived, setShowArchived] = (0, import_react35.useState)(true);
-  const [selectedId, setSelectedId] = (0, import_react35.useState)();
-  const [collapsedIds, setCollapsedIds] = (0, import_react35.useState)(() => /* @__PURE__ */ new Set());
-  const [overlay, setOverlay] = (0, import_react35.useState)();
-  const [menu, setMenu] = (0, import_react35.useState)();
+  const [fixture, setFixture] = (0, import_react37.useState)(() => createPreviewFixture(t));
+  const [disabledAll, setDisabledAll] = (0, import_react37.useState)(false);
+  const [showArchived, setShowArchived] = (0, import_react37.useState)(true);
+  const [selectedId, setSelectedId] = (0, import_react37.useState)();
+  const [collapsedIds, setCollapsedIds] = (0, import_react37.useState)(() => /* @__PURE__ */ new Set());
+  const [overlay, setOverlay] = (0, import_react37.useState)();
+  const [menu, setMenu] = (0, import_react37.useState)();
+  const [layoutSizes, setLayoutSizes] = (0, import_react37.useState)({});
   const settings = disabledAll ? allPreviewFeaturesOff(draft) : draft;
-  const model = (0, import_react35.useMemo)(
+  const model = (0, import_react37.useMemo)(
     () => buildPreviewModel(fixture, settings, showArchived ? "show" : "default"),
     [fixture, settings, showArchived]
   );
@@ -21237,7 +22001,7 @@ function InteractivePreview(props) {
   const overlayActions = {
     close: () => setOverlay(void 0),
     saveNote: (workspaceId, text2) => {
-      patchWorkspace(workspaceId, { note: { text: text2.slice(0, LIMITS.noteChars), updatedAt: Date.now() } });
+      patchWorkspace(workspaceId, { note: { text: text2.slice(0, draft.commentMaxChars), updatedAt: Date.now() } });
     },
     deleteNote: (workspaceId) => {
       patchWorkspace(workspaceId, { note: void 0 });
@@ -21258,6 +22022,15 @@ function InteractivePreview(props) {
     openSession: (sessionId) => {
       setOverlay(void 0);
       setSelectedId(`session:${sessionId}`);
+    },
+    markRead: async (sessionId) => {
+      setFixture((current) => {
+        for (const workspace of current.workspaces) {
+          const entry = workspace.sessions.find((session2) => session2.id === sessionId);
+          if (entry !== void 0) return updatePreviewSession(current, workspace.id, sessionId, { state: "idle" });
+        }
+        return current;
+      });
     }
   };
   const featureActions = {
@@ -21303,7 +22076,7 @@ function InteractivePreview(props) {
     setMenu(void 0);
     setOverlay({ kind, workspaceId, anchor });
   };
-  return /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react35.default.createElement(
+  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react37.default.createElement(
     Button,
     {
       size: "sm",
@@ -21317,7 +22090,7 @@ function InteractivePreview(props) {
       }
     },
     disabledAll ? t("settings.sandboxEnable") : t("settings.sandboxDisable")
-  ), /* @__PURE__ */ import_react35.default.createElement(Button, { size: "sm", variant: "ghost", "data-wvt-preview-reset": true, onClick: resetDemo }, t("settings.sandboxReset"))), disabledAll ? /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-preview-disabled-hint", role: "status" }, t("settings.sandboxDisabledHint")) : null, /* @__PURE__ */ import_react35.default.createElement(PreviewFrame, { variant: "full", role: "region", ariaLabel: t("settings.sandboxAria") }, /* @__PURE__ */ import_react35.default.createElement(
+  ), /* @__PURE__ */ import_react37.default.createElement(Button, { size: "sm", variant: "ghost", "data-wvt-preview-reset": true, onClick: resetDemo }, t("settings.sandboxReset"))), disabledAll ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-preview-disabled-hint", role: "status" }, t("settings.sandboxDisabledHint")) : null, /* @__PURE__ */ import_react37.default.createElement(PreviewFrame, { variant: "full", role: "region", ariaLabel: t("settings.sandboxAria") }, /* @__PURE__ */ import_react37.default.createElement(
     WorkspacePreview,
     {
       model,
@@ -21342,7 +22115,7 @@ function InteractivePreview(props) {
         setMenu({ workspaceId, anchor });
       }
     }
-  )), /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-preview-footer" }, /* @__PURE__ */ import_react35.default.createElement(
+  )), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-preview-footer" }, /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",
@@ -21354,7 +22127,7 @@ function InteractivePreview(props) {
       }
     },
     showArchived ? t("settings.sandboxHideArchived") : t("settings.sandboxShowArchived")
-  ), selectedSession !== void 0 ? /* @__PURE__ */ import_react35.default.createElement(import_react35.default.Fragment, null, /* @__PURE__ */ import_react35.default.createElement(
+  ), selectedSession !== void 0 ? /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, null, /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",
@@ -21365,7 +22138,7 @@ function InteractivePreview(props) {
       }
     },
     t("settings.sandboxCycleStatus", { title: selectedSession.session.title })
-  ), /* @__PURE__ */ import_react35.default.createElement(
+  ), /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",
@@ -21377,7 +22150,7 @@ function InteractivePreview(props) {
       }
     },
     selectedSession.session.archived ? t("settings.sandboxRestore") : t("settings.sandboxArchive")
-  )) : null, /* @__PURE__ */ import_react35.default.createElement("span", { className: "wvt-preview-tip" }, t("settings.sandboxTip"))), menu !== void 0 && menuRow !== void 0 ? /* @__PURE__ */ import_react35.default.createElement(
+  )) : null, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-preview-tip" }, t("settings.sandboxTip"))), menu !== void 0 && menuRow !== void 0 ? /* @__PURE__ */ import_react37.default.createElement(
     PreviewWorkspaceMenu,
     {
       state: menu,
@@ -21392,7 +22165,7 @@ function InteractivePreview(props) {
       },
       onPick: selectOverlay
     }
-  ) : null, overlay !== void 0 ? /* @__PURE__ */ import_react35.default.createElement(
+  ) : null, overlay !== void 0 ? /* @__PURE__ */ import_react37.default.createElement(
     OverlayLayer,
     {
       overlay,
@@ -21401,6 +22174,17 @@ function InteractivePreview(props) {
       palette: settings.palette,
       markdown: settings.commentMarkdown,
       commentDisplay: settings.commentDisplay,
+      commentMaxChars: settings.commentMaxChars,
+      statusDisplay: settings.statusDisplay,
+      statusCollapse: settings.statusCollapse,
+      includeSubagents: settings.featureSubagentActivity,
+      tree: model.tree,
+      layout: {
+        read: (id) => layoutSizes[id],
+        write: (id, size) => {
+          setLayoutSizes((current) => ({ ...current, [id]: size }));
+        }
+      },
       t,
       actions: overlayActions
     }
@@ -21413,28 +22197,29 @@ function entryKey(entry, index) {
 }
 function SettingsSection(props) {
   const { t, service } = props;
-  const [snapshot, setSnapshot] = (0, import_react36.useState)(() => service.getSnapshot());
-  const [draft, setDraft] = (0, import_react36.useState)(() => normalizeSettings(snapshot.settings));
-  const [baseRevision, setBaseRevision] = (0, import_react36.useState)(snapshot.revision);
-  const [dirty, setDirty] = (0, import_react36.useState)(false);
-  const [saving, setSaving] = (0, import_react36.useState)(false);
-  const [notice, setNotice] = (0, import_react36.useState)();
-  const [page, setPage] = (0, import_react36.useState)(() => props.page.getSnapshot());
-  const [picker, setPicker] = (0, import_react36.useState)(null);
-  const [emojiAt, setEmojiAt] = (0, import_react36.useState)(null);
-  const [openGroups, setOpenGroups] = (0, import_react36.useState)(() => /* @__PURE__ */ new Set());
-  const [tab, setTab] = (0, import_react36.useState)("settings");
-  const [openFeatures, setOpenFeatures] = (0, import_react36.useState)(true);
-  const [openEditors, setOpenEditors] = (0, import_react36.useState)({ palette: true, tags: true });
-  const dirtyRef = (0, import_react36.useRef)(false);
+  const [snapshot, setSnapshot] = (0, import_react38.useState)(() => service.getSnapshot());
+  const [draft, setDraft] = (0, import_react38.useState)(() => normalizeSettings(snapshot.settings));
+  const [baseRevision, setBaseRevision] = (0, import_react38.useState)(snapshot.revision);
+  const [dirty, setDirty] = (0, import_react38.useState)(false);
+  const [saving, setSaving] = (0, import_react38.useState)(false);
+  const [notice, setNotice] = (0, import_react38.useState)();
+  const [page, setPage] = (0, import_react38.useState)(() => props.page.getSnapshot());
+  const [picker, setPicker] = (0, import_react38.useState)(null);
+  const [emojiAt, setEmojiAt] = (0, import_react38.useState)(null);
+  const [openGroups, setOpenGroups] = (0, import_react38.useState)(() => /* @__PURE__ */ new Set());
+  const [tab, setTab] = (0, import_react38.useState)("settings");
+  const [openFeatures, setOpenFeatures] = (0, import_react38.useState)(true);
+  const [openStatus, setOpenStatus] = (0, import_react38.useState)(true);
+  const [openEditors, setOpenEditors] = (0, import_react38.useState)({ palette: true, tags: true });
+  const dirtyRef = (0, import_react38.useRef)(false);
   dirtyRef.current = dirty;
-  const savingRef = (0, import_react36.useRef)(false);
-  (0, import_react36.useEffect)(() => service.subscribe(() => setSnapshot(service.getSnapshot())), [service]);
-  (0, import_react36.useEffect)(() => {
+  const savingRef = (0, import_react38.useRef)(false);
+  (0, import_react38.useEffect)(() => service.subscribe(() => setSnapshot(service.getSnapshot())), [service]);
+  (0, import_react38.useEffect)(() => {
     setPage(props.page.getSnapshot());
     return props.page.subscribe(() => setPage(props.page.getSnapshot()));
   }, [props.page]);
-  (0, import_react36.useEffect)(() => {
+  (0, import_react38.useEffect)(() => {
     if (snapshot.revision === void 0) return;
     if (savingRef.current) {
       setBaseRevision(snapshot.revision);
@@ -21473,9 +22258,11 @@ function SettingsSection(props) {
   const invalidTags = draft.tagPalette.some((entry, index) => Object.keys(
     validateTagDraft(entry, draft.tagPalette.filter((_, other) => other !== index).map((candidate) => candidate.id))
   ).length > 0);
-  const invalid = invalidPalette || invalidTags;
+  const invalidCommentLimit = !isValidCommentMaxChars(draft.commentMaxChars);
+  const invalid = invalidPalette || invalidTags || invalidCommentLimit;
   const paletteEnabled = draft.featureFolderColors;
   const tagsEnabled = draft.featureTags;
+  const statusEnabled = draft.featureIndicators;
   const available = snapshot.status === "ready" && snapshot.writable;
   const canSave = available && dirty && !saving && !invalid;
   const onChangeBoolean = (field, value) => {
@@ -21532,7 +22319,7 @@ function SettingsSection(props) {
       tablist?.querySelectorAll('[role="tab"]')[next === "settings" ? 0 : 1]?.focus();
     });
   };
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-page" }, /* @__PURE__ */ import_react36.default.createElement("h1", { className: "wvt-settings-title" }, t("settings.title")), /* @__PURE__ */ import_react36.default.createElement("p", { className: "wvt-settings-lead" }, t("settings.lead")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-tabs", role: "tablist", "aria-label": t("settings.tabs") }, /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-page" }, /* @__PURE__ */ import_react38.default.createElement("h1", { className: "wvt-settings-title" }, t("settings.title")), /* @__PURE__ */ import_react38.default.createElement("p", { className: "wvt-settings-lead" }, t("settings.lead")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-tabs", role: "tablist", "aria-label": t("settings.tabs") }, /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -21546,7 +22333,7 @@ function SettingsSection(props) {
       onKeyDown: onTabKeyDown
     },
     t("settings.tabSettings")
-  ), /* @__PURE__ */ import_react36.default.createElement(
+  ), /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -21560,7 +22347,7 @@ function SettingsSection(props) {
       onKeyDown: onTabKeyDown
     },
     t("settings.tabPreview")
-  )), tab === "settings" ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-settings", "aria-labelledby": "wvt-tab-settings" }, /* @__PURE__ */ import_react36.default.createElement("section", { className: "wvt-card", "aria-labelledby": "wvt-support-title" }, /* @__PURE__ */ import_react36.default.createElement("h2", { className: "wvt-card-title", id: "wvt-support-title" }, t("settings.support")), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-support" }, /* @__PURE__ */ import_react36.default.createElement("span", null, page.version === void 0 ? t("settings.unknown") : t("settings.running", { version: page.version })), /* @__PURE__ */ import_react36.default.createElement("span", { className: page.contract === "failed" ? "wvt-settings-error" : "wvt-settings-hint" }, page.contract === "ok" ? t("settings.contractOk") : page.contract === "failed" ? t("settings.contractFailed") : t("settings.contractPending")), page.viewMode === "flat" ? /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.flat")) : null, page.failure === void 0 ? null : /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-error" }, t("settings.failure", { message: page.failure })))), /* @__PURE__ */ import_react36.default.createElement("section", { className: "wvt-card", "aria-labelledby": "wvt-features-title" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react36.default.createElement(
+  )), tab === "settings" ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-settings", "aria-labelledby": "wvt-tab-settings" }, /* @__PURE__ */ import_react38.default.createElement("section", { className: "wvt-card", "aria-labelledby": "wvt-support-title" }, /* @__PURE__ */ import_react38.default.createElement("h2", { className: "wvt-card-title", id: "wvt-support-title" }, t("settings.support")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-support" }, /* @__PURE__ */ import_react38.default.createElement("span", null, page.version === void 0 ? t("settings.unknown") : t("settings.running", { version: page.version })), /* @__PURE__ */ import_react38.default.createElement("span", { className: page.contract === "failed" ? "wvt-settings-error" : "wvt-settings-hint" }, page.contract === "ok" ? t("settings.contractOk") : page.contract === "failed" ? t("settings.contractFailed") : t("settings.contractPending")), page.viewMode === "flat" ? /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.flat")) : null, page.failure === void 0 ? null : /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-error" }, t("settings.failure", { message: page.failure })))), /* @__PURE__ */ import_react38.default.createElement("section", { className: "wvt-card", "aria-labelledby": "wvt-features-title" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -21570,14 +22357,14 @@ function SettingsSection(props) {
       "aria-label": openFeatures ? t("settings.optionsCollapse", { label: t("settings.features") }) : t("settings.options", { label: t("settings.features") }),
       onClick: () => setOpenFeatures((current) => !current)
     },
-    /* @__PURE__ */ import_react36.default.createElement(ChevronIcon, { open: openFeatures })
-  ), /* @__PURE__ */ import_react36.default.createElement("h2", { className: "wvt-card-title", id: "wvt-features-title" }, t("settings.features"))), openFeatures ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-card-body", id: "wvt-features-body" }, FEATURES.map((feature) => {
+    /* @__PURE__ */ import_react38.default.createElement(ChevronIcon, { open: openFeatures })
+  ), /* @__PURE__ */ import_react38.default.createElement("h2", { className: "wvt-card-title", id: "wvt-features-title" }, t("settings.features"))), openFeatures ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-body", id: "wvt-features-body" }, FEATURES.map((feature) => {
     const subs = subSettingsOf(feature.id);
     const open2 = openGroups.has(feature.id);
     const labelId = "wvt-feature-" + feature.id;
     const panelId = "wvt-sub-" + feature.id;
     const featureLabel = t(feature.labelKey);
-    return /* @__PURE__ */ import_react36.default.createElement(import_react36.default.Fragment, { key: feature.id }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-row wvt-feature-row" }, subs.length === 0 ? /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-disclosure-spacer", "aria-hidden": "true" }) : /* @__PURE__ */ import_react36.default.createElement(
+    return /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, { key: feature.id }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-row wvt-feature-row" }, subs.length === 0 ? /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-disclosure-spacer", "aria-hidden": "true" }) : /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
@@ -21587,19 +22374,19 @@ function SettingsSection(props) {
         "aria-label": open2 ? t("settings.optionsCollapse", { label: featureLabel }) : t("settings.options", { label: featureLabel }),
         onClick: () => toggleGroup(feature.id)
       },
-      /* @__PURE__ */ import_react36.default.createElement(ChevronIcon, { open: open2 })
-    ), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-label", id: labelId }, featureLabel), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-desc" }, t(feature.descriptionKey))), /* @__PURE__ */ import_react36.default.createElement(
+      /* @__PURE__ */ import_react38.default.createElement(ChevronIcon, { open: open2 })
+    ), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-label", id: labelId }, featureLabel), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-desc" }, t(feature.descriptionKey))), /* @__PURE__ */ import_react38.default.createElement(
       Switch,
       {
         checked: draft[feature.toggle],
         label: featureLabel,
         onChange: (value) => onChangeBoolean(feature.toggle, value)
       }
-    ), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-feature-preview" }, /* @__PURE__ */ import_react36.default.createElement(SettingsPreview, { id: feature.id, draft, t, label: featureLabel, muted: draft[feature.toggle] !== true }))), subs.length > 0 && open2 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-subpanel", id: panelId, role: "group", "aria-labelledby": labelId }, subs.map((sub2) => {
+    ), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-feature-preview" }, /* @__PURE__ */ import_react38.default.createElement(SettingsPreview, { id: feature.id, draft, t, label: featureLabel, muted: draft[feature.toggle] !== true }))), subs.length > 0 && open2 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-subpanel", id: panelId, role: "group", "aria-labelledby": labelId }, subs.map((sub2) => {
       const viewDisabled = sub2.kind === "toggle" && sub2.toggle === "featureRootIndicator" && page.viewMode !== void 0 && page.viewMode !== "tree";
       const enabled = subSettingEnabled(sub2, draft, feature.toggle) && !viewDisabled;
       const hintId = "wvt-sub-hint-" + sub2.id;
-      return /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-subrow", key: sub2.id }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-label" }, t(sub2.labelKey)), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-desc" }, t(sub2.descriptionKey)), enabled ? null : /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-hint", id: hintId }, viewDisabled ? t("settings.rootIndicatorTreeOnly") : t("settings.requires", { feature: featureLabel }))), sub2.kind === "select" ? /* @__PURE__ */ import_react36.default.createElement(
+      return /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-subrow", key: sub2.id }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-label" }, t(sub2.labelKey)), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-desc" }, t(sub2.descriptionKey)), sub2.kind === "number" ? /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, null, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.commentMaxCharsRange", { min: sub2.min, max: sub2.max })), enabled && !isValidCommentMaxChars(draft.commentMaxChars) ? /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-error", role: "status" }, t("settings.commentMaxCharsInvalid", { min: sub2.min, max: sub2.max })) : null) : null, enabled ? null : /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-hint", id: hintId }, viewDisabled ? t("settings.rootIndicatorTreeOnly") : t("settings.requires", { feature: featureLabel }))), sub2.kind === "select" ? /* @__PURE__ */ import_react38.default.createElement(
         SelectButton,
         {
           value: draft[sub2.select],
@@ -21609,7 +22396,20 @@ function SettingsSection(props) {
           disabled: !enabled,
           onChange: (value) => update(sub2.select, value)
         }
-      ) : /* @__PURE__ */ import_react36.default.createElement(
+      ) : sub2.kind === "number" ? /* @__PURE__ */ import_react38.default.createElement(
+        "input",
+        {
+          type: "number",
+          className: "wvt-input wvt-number-input" + (enabled && !isValidCommentMaxChars(draft.commentMaxChars) ? " invalid" : ""),
+          min: sub2.min,
+          max: sub2.max,
+          step: 1,
+          value: draft[sub2.number],
+          "aria-label": t(sub2.labelKey),
+          disabled: !enabled,
+          onChange: (event) => update(sub2.number, Number(event.target.value))
+        }
+      ) : /* @__PURE__ */ import_react38.default.createElement(
         Switch,
         {
           checked: draft[sub2.toggle],
@@ -21618,9 +22418,38 @@ function SettingsSection(props) {
           describedBy: enabled ? void 0 : hintId,
           onChange: (value) => update(sub2.toggle, value)
         }
-      ), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react36.default.createElement(SettingsPreview, { id: sub2.id, draft, t, label: t(sub2.labelKey), muted: !enabled })));
+      ), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react38.default.createElement(SettingsPreview, { id: sub2.id, draft, t, label: t(sub2.labelKey), muted: !enabled })));
     })) : null);
-  })) : null), /* @__PURE__ */ import_react36.default.createElement("section", { className: "wvt-card wvt-editor-card" + (paletteEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-palette-title" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react36.default.createElement(
+  })) : null), /* @__PURE__ */ import_react38.default.createElement("section", { className: "wvt-card wvt-status-card" + (statusEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-status-title" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react38.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-settings-disclosure",
+      "aria-expanded": openStatus,
+      "aria-controls": "wvt-status-body",
+      "aria-label": openStatus ? t("settings.optionsCollapse", { label: t("settings.statusDetails") }) : t("settings.options", { label: t("settings.statusDetails") }),
+      onClick: () => setOpenStatus((current) => !current)
+    },
+    /* @__PURE__ */ import_react38.default.createElement(ChevronIcon, { open: openStatus })
+  ), /* @__PURE__ */ import_react38.default.createElement("h2", { className: "wvt-card-title", id: "wvt-status-title" }, t("settings.statusDetails"))), openStatus ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-body", id: "wvt-status-body", "aria-disabled": !statusEnabled }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.statusDetailsHint")), statusEnabled ? null : /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.statusDetailsDisabled")), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-subrow" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-label" }, t("settings.statusDisplay")), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.statusDisplayHint"))), /* @__PURE__ */ import_react38.default.createElement(
+    SelectButton,
+    {
+      value: draft.statusDisplay,
+      options: STATUS_DISPLAY_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })),
+      label: t("settings.statusDisplay"),
+      disabled: !statusEnabled,
+      onChange: (value) => update("statusDisplay", value)
+    }
+  ), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react38.default.createElement(SettingsPreview, { id: "status-display", draft, t, label: t("settings.statusDisplay"), muted: !statusEnabled }))), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-subrow" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-label" }, t("settings.statusCollapse")), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.statusCollapseHint"))), /* @__PURE__ */ import_react38.default.createElement(
+    SelectButton,
+    {
+      value: draft.statusCollapse,
+      options: STATUS_COLLAPSE_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })),
+      label: t("settings.statusCollapse"),
+      disabled: !statusEnabled,
+      onChange: (value) => update("statusCollapse", value)
+    }
+  ), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react38.default.createElement(SettingsPreview, { id: "status-collapse", draft, t, label: t("settings.statusCollapse"), muted: !statusEnabled })))) : null), /* @__PURE__ */ import_react38.default.createElement("section", { className: "wvt-card wvt-editor-card" + (paletteEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-palette-title" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -21630,8 +22459,8 @@ function SettingsSection(props) {
       "aria-label": openEditors.palette ? t("settings.optionsCollapse", { label: t("settings.colors") }) : t("settings.options", { label: t("settings.colors") }),
       onClick: () => toggleEditor("palette")
     },
-    /* @__PURE__ */ import_react36.default.createElement(ChevronIcon, { open: openEditors.palette })
-  ), /* @__PURE__ */ import_react36.default.createElement("h2", { className: "wvt-card-title", id: "wvt-palette-title" }, t("settings.colors")), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-count" }, draft.palette.length), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react36.default.createElement(Button, { size: "sm", disabled: !paletteEnabled, onClick: () => update("palette", DEFAULT_PALETTE.map((entry) => ({ ...entry }))) }, t("settings.reset")), /* @__PURE__ */ import_react36.default.createElement(
+    /* @__PURE__ */ import_react38.default.createElement(ChevronIcon, { open: openEditors.palette })
+  ), /* @__PURE__ */ import_react38.default.createElement("h2", { className: "wvt-card-title", id: "wvt-palette-title" }, t("settings.colors")), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-count" }, draft.palette.length), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react38.default.createElement(Button, { size: "sm", disabled: !paletteEnabled, onClick: () => update("palette", DEFAULT_PALETTE.map((entry) => ({ ...entry }))) }, t("settings.reset")), /* @__PURE__ */ import_react38.default.createElement(
     Button,
     {
       size: "sm",
@@ -21643,9 +22472,9 @@ function SettingsSection(props) {
       }
     },
     t("settings.add")
-  )), openEditors.palette ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-card-body", id: "wvt-palette-body", "aria-disabled": !paletteEnabled }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-editor-preview" }, /* @__PURE__ */ import_react36.default.createElement(SettingsPreview, { id: "palette-editor", draft, t, label: t("settings.colors"), muted: !paletteEnabled })), paletteEnabled ? null : /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.colorsDisabled")), draft.palette.length === 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyPalette")) : null, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-palette" }, draft.palette.map((entry, index) => {
+  )), openEditors.palette ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-body", id: "wvt-palette-body", "aria-disabled": !paletteEnabled }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-editor-preview" }, /* @__PURE__ */ import_react38.default.createElement(SettingsPreview, { id: "palette-editor", draft, t, label: t("settings.colors"), muted: !paletteEnabled })), paletteEnabled ? null : /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.colorsDisabled")), draft.palette.length === 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyPalette")) : null, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-palette" }, draft.palette.map((entry, index) => {
     const errors = validatePaletteDraft(entry, draft.palette.filter((_, other) => other !== index).map((candidate) => candidate.id));
-    return /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-color-row", key: entryKey(entry, index) }, /* @__PURE__ */ import_react36.default.createElement(
+    return /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-color-row", key: entryKey(entry, index) }, /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
@@ -21655,7 +22484,7 @@ function SettingsSection(props) {
         disabled: !paletteEnabled,
         onClick: (event) => setPicker({ index, channel: "light", anchor: event.currentTarget })
       }
-    ), /* @__PURE__ */ import_react36.default.createElement(
+    ), /* @__PURE__ */ import_react38.default.createElement(
       "input",
       {
         className: "wvt-input wvt-color-name" + (errors.label === void 0 ? "" : " invalid"),
@@ -21664,7 +22493,7 @@ function SettingsSection(props) {
         disabled: !paletteEnabled,
         onChange: (event) => editPalette(index, { label: event.target.value })
       }
-    ), ["light", "dark"].map((channel) => /* @__PURE__ */ import_react36.default.createElement(
+    ), ["light", "dark"].map((channel) => /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         key: channel,
@@ -21673,11 +22502,11 @@ function SettingsSection(props) {
         disabled: !paletteEnabled,
         onClick: (event) => setPicker({ index, channel, anchor: event.currentTarget })
       },
-      /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-chip-dot", style: { background: entry[channel] }, "aria-hidden": "true" }),
+      /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-chip-dot", style: { background: entry[channel] }, "aria-hidden": "true" }),
       t("settings." + channel),
       " ",
       entry[channel]
-    )), /* @__PURE__ */ import_react36.default.createElement(
+    )), /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
@@ -21686,9 +22515,9 @@ function SettingsSection(props) {
         disabled: !paletteEnabled,
         onClick: () => update("palette", draft.palette.filter((_, position) => position !== index))
       },
-      /* @__PURE__ */ import_react36.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react36.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }))
+      /* @__PURE__ */ import_react38.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react38.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }))
     ));
-  })), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-hint" }, invalidPalette ? t("settings.invalid") : t("settings.limits", { palette: LIMITS.paletteEntries, tags: LIMITS.tagEntries })))) : null), /* @__PURE__ */ import_react36.default.createElement("section", { className: "wvt-card wvt-editor-card" + (tagsEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-tags-title" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react36.default.createElement(
+  })), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-hint" }, invalidPalette ? t("settings.invalid") : t("settings.limits", { palette: LIMITS.paletteEntries, tags: LIMITS.tagEntries })))) : null), /* @__PURE__ */ import_react38.default.createElement("section", { className: "wvt-card wvt-editor-card" + (tagsEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-tags-title" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -21698,8 +22527,8 @@ function SettingsSection(props) {
       "aria-label": openEditors.tags ? t("settings.optionsCollapse", { label: t("settings.tags") }) : t("settings.options", { label: t("settings.tags") }),
       onClick: () => toggleEditor("tags")
     },
-    /* @__PURE__ */ import_react36.default.createElement(ChevronIcon, { open: openEditors.tags })
-  ), /* @__PURE__ */ import_react36.default.createElement("h2", { className: "wvt-card-title", id: "wvt-tags-title" }, t("settings.tags")), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-count" }, draft.tagPalette.length), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react36.default.createElement(Button, { size: "sm", disabled: !tagsEnabled, onClick: () => update("tagPalette", DEFAULT_TAGS.map((entry) => ({ ...entry }))) }, t("settings.reset")), /* @__PURE__ */ import_react36.default.createElement(
+    /* @__PURE__ */ import_react38.default.createElement(ChevronIcon, { open: openEditors.tags })
+  ), /* @__PURE__ */ import_react38.default.createElement("h2", { className: "wvt-card-title", id: "wvt-tags-title" }, t("settings.tags")), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-count" }, draft.tagPalette.length), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react38.default.createElement(Button, { size: "sm", disabled: !tagsEnabled, onClick: () => update("tagPalette", DEFAULT_TAGS.map((entry) => ({ ...entry }))) }, t("settings.reset")), /* @__PURE__ */ import_react38.default.createElement(
     Button,
     {
       size: "sm",
@@ -21711,9 +22540,9 @@ function SettingsSection(props) {
       }
     },
     t("settings.add")
-  )), openEditors.tags ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-card-body", id: "wvt-tags-body", "aria-disabled": !tagsEnabled }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-editor-preview" }, /* @__PURE__ */ import_react36.default.createElement(SettingsPreview, { id: "tags-editor", draft, t, label: t("settings.tags"), muted: !tagsEnabled })), tagsEnabled ? null : /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.tagsDisabled")), draft.tagPalette.length === 0 ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyTags")) : null, /* @__PURE__ */ import_react36.default.createElement("div", null, draft.tagPalette.map((entry, index) => {
+  )), openEditors.tags ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-card-body", id: "wvt-tags-body", "aria-disabled": !tagsEnabled }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-editor-preview" }, /* @__PURE__ */ import_react38.default.createElement(SettingsPreview, { id: "tags-editor", draft, t, label: t("settings.tags"), muted: !tagsEnabled })), tagsEnabled ? null : /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.tagsDisabled")), draft.tagPalette.length === 0 ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyTags")) : null, /* @__PURE__ */ import_react38.default.createElement("div", null, draft.tagPalette.map((entry, index) => {
     const errors = validateTagDraft(entry, draft.tagPalette.filter((_, other) => other !== index).map((candidate) => candidate.id));
-    return /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-tag-row", key: entryKey(entry, index) }, /* @__PURE__ */ import_react36.default.createElement(
+    return /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-tag-row", key: entryKey(entry, index) }, /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
@@ -21723,7 +22552,7 @@ function SettingsSection(props) {
         onClick: (event) => setEmojiAt({ index, anchor: event.currentTarget })
       },
       entry.emoji
-    ), /* @__PURE__ */ import_react36.default.createElement(
+    ), /* @__PURE__ */ import_react38.default.createElement(
       "input",
       {
         className: "wvt-input wvt-tag-name" + (errors.label === void 0 ? "" : " invalid"),
@@ -21732,7 +22561,7 @@ function SettingsSection(props) {
         disabled: !tagsEnabled,
         onChange: (event) => editTag(index, { label: event.target.value })
       }
-    ), /* @__PURE__ */ import_react36.default.createElement(
+    ), /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
@@ -21741,11 +22570,11 @@ function SettingsSection(props) {
         disabled: !tagsEnabled,
         onClick: () => update("tagPalette", draft.tagPalette.filter((_, position) => position !== index))
       },
-      /* @__PURE__ */ import_react36.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react36.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }))
+      /* @__PURE__ */ import_react38.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react38.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }))
     ));
-  })), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-settings-hint" }, invalidTags ? t("settings.invalid") : t("settings.limits", { palette: LIMITS.paletteEntries, tags: LIMITS.tagEntries })))) : null), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-actions" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-notice" + (invalid ? " error" : ""), "aria-live": "polite" }, notice === "saved" ? t("settings.saved") : notice === "conflict" ? t("settings.conflict") : invalid ? t("settings.invalid") : dirty ? t("settings.unsaved") : ""), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react36.default.createElement(Button, { size: "sm", disabled: !dirty || saving, onClick: discard }, t("settings.discard")), /* @__PURE__ */ import_react36.default.createElement(Button, { size: "sm", variant: "primary", disabled: !canSave, onClick: () => {
+  })), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-settings-hint" }, invalidTags ? t("settings.invalid") : t("settings.limits", { palette: LIMITS.paletteEntries, tags: LIMITS.tagEntries })))) : null), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-actions" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-notice" + (invalid ? " error" : ""), "aria-live": "polite" }, notice === "saved" ? t("settings.saved") : notice === "conflict" ? t("settings.conflict") : invalid ? t("settings.invalid") : dirty ? t("settings.unsaved") : ""), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react38.default.createElement(Button, { size: "sm", disabled: !dirty || saving, onClick: discard }, t("settings.discard")), /* @__PURE__ */ import_react38.default.createElement(Button, { size: "sm", variant: "primary", disabled: !canSave, onClick: () => {
     void save();
-  } }, saving ? t("settings.saving") : t("settings.save"))), !available ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.unavailable")) : null) : /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-preview", "aria-labelledby": "wvt-tab-preview" }, /* @__PURE__ */ import_react36.default.createElement(InteractivePreview, { draft, t })), picker !== null && pickerEntry !== void 0 ? /* @__PURE__ */ import_react36.default.createElement(
+  } }, saving ? t("settings.saving") : t("settings.save"))), !available ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.unavailable")) : null) : /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-preview", "aria-labelledby": "wvt-tab-preview" }, /* @__PURE__ */ import_react38.default.createElement(InteractivePreview, { draft, t })), picker !== null && pickerEntry !== void 0 ? /* @__PURE__ */ import_react38.default.createElement(
     ColorPicker,
     {
       entry: pickerEntry,
@@ -21755,7 +22584,7 @@ function SettingsSection(props) {
       onChange: (channel, hex) => editPalette(picker.index, { [channel]: hex }),
       onClose: () => setPicker(null)
     }
-  ) : null, emojiAt !== null && emojiEntry !== void 0 ? /* @__PURE__ */ import_react36.default.createElement(
+  ) : null, emojiAt !== null && emojiEntry !== void 0 ? /* @__PURE__ */ import_react38.default.createElement(
     TagEmojiPicker,
     {
       anchor: emojiAt.anchor,
@@ -21767,7 +22596,7 @@ function SettingsSection(props) {
 }
 
 // src/client/composition/slots.tsx
-var import_react37 = __toESM(require("react"), 1);
+var import_react39 = __toESM(require("react"), 1);
 var SlotRegistryImpl = class {
   slots = /* @__PURE__ */ new Map();
   register(slot, renderer) {
@@ -21784,7 +22613,7 @@ var SlotRegistryImpl = class {
   render(slot, props) {
     const set = this.slots.get(slot);
     if (set === void 0 || set.size === 0) return null;
-    return /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, null, [...set].map((renderer, index) => /* @__PURE__ */ import_react37.default.createElement(import_react37.Fragment, { key: index }, renderer(props))));
+    return /* @__PURE__ */ import_react39.default.createElement(import_react39.default.Fragment, null, [...set].map((renderer, index) => /* @__PURE__ */ import_react39.default.createElement(import_react39.Fragment, { key: index }, renderer(props))));
   }
 };
 function toMenuItem(item) {
@@ -21830,6 +22659,7 @@ var Runtime = class {
     this.settingsService = new SettingsService(this.settingsPort);
     this.prefsPort = new LocalPreferencePort();
     this.preferences = new PreferenceService(this.prefsPort);
+    this.layout = new LocalLayoutPort();
     this.treePort = new StoreTreePort(ctx);
     this.menus = new MenuRegistry(ctx);
     this.surface = new DomRowSurface({
@@ -21854,7 +22684,10 @@ var Runtime = class {
         ...current,
         notes: {
           ...current.notes,
-          [workspaceId]: { text: text2.slice(0, LIMITS.noteChars), updatedAt: Date.now() }
+          [workspaceId]: {
+            text: text2.slice(0, this.settings?.commentMaxChars ?? NOTE_LIMITS.default),
+            updatedAt: Date.now()
+          }
         }
       })),
       deleteNote: (workspaceId) => this.prefsPort.update((current) => {
@@ -21876,8 +22709,13 @@ var Runtime = class {
       },
       openSession: (sessionId) => {
         this.overlay = void 0;
-        this.ctx.uiWorkspace?.openSession(sessionId);
+        this.openNativeSession(sessionId);
         this.schedule();
+      },
+      markRead: async (sessionId) => {
+        const status = this.ctx.uiSession.sessionStatus;
+        if (typeof status.mark !== "function") throw new Error("Session reading is unavailable");
+        await status.mark(sessionId, false);
       }
     };
   }
@@ -21886,6 +22724,7 @@ var Runtime = class {
   settingsService;
   prefsPort;
   preferences;
+  layout;
   treePort;
   menus;
   host;
@@ -21895,6 +22734,7 @@ var Runtime = class {
   overlayActions;
   overlay;
   rows;
+  tree;
   settings;
   failure;
   frame;
@@ -21965,7 +22805,7 @@ var Runtime = class {
       id: ROW_ID,
       order: 100,
       label: () => this.t("settings.title")
-    }, (props) => /* @__PURE__ */ import_react38.default.createElement(IconWorkspaceViewTools, { size: props.size }))), "wvt: settings icon");
+    }, (props) => /* @__PURE__ */ import_react40.default.createElement(IconWorkspaceViewTools, { size: props.size }))), "wvt: settings icon");
   }
   schedule() {
     if (this.disposed || this.frame !== void 0) return;
@@ -21997,6 +22837,7 @@ var Runtime = class {
       this.host.sync(false, settings);
       this.surface.clear();
       this.overlay = void 0;
+      this.tree = void 0;
       this.rows = void 0;
       this.notify();
       return;
@@ -22008,6 +22849,7 @@ var Runtime = class {
       active: true
     });
     this.rows = projection;
+    this.tree = tree;
     this.host.sync(true, settings);
     this.surface.mount();
     this.surface.apply(projection);
@@ -22074,14 +22916,18 @@ var Runtime = class {
         });
       },
       openSession: (sessionId) => {
-        this.ctx.uiWorkspace?.openSession(sessionId);
+        this.openNativeSession(sessionId);
       }
     };
   }
   renderSlots(names, row) {
     if (this.settings === void 0) return null;
     const props = { row, settings: this.settings, t: this.t, actions: this.actions };
-    return /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, null, names.map((name) => /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, { key: name }, this.slots.render(name, props))));
+    return /* @__PURE__ */ import_react40.default.createElement(import_react40.default.Fragment, null, names.map((name) => /* @__PURE__ */ import_react40.default.createElement(import_react40.default.Fragment, { key: name }, this.slots.render(name, props))));
+  }
+  openNativeSession(sessionId) {
+    const target = this.ctx.sessions.subagentAddress?.(sessionId) ?? sessionId;
+    this.ctx.uiWorkspace?.openSession(target);
   }
   renderActions(row) {
     if (this.settings === void 0 || !this.settings.featurePins) return null;
@@ -22096,7 +22942,7 @@ var Runtime = class {
   }
   renderOverlay() {
     if (this.overlay === void 0 || this.rows === void 0) return null;
-    return /* @__PURE__ */ import_react38.default.createElement(
+    return /* @__PURE__ */ import_react40.default.createElement(
       OverlayLayer,
       {
         overlay: this.overlay,
@@ -22105,6 +22951,12 @@ var Runtime = class {
         palette: this.settings?.palette ?? [],
         markdown: this.settings?.commentMarkdown ?? true,
         commentDisplay: this.settings?.commentDisplay ?? "dialog",
+        commentMaxChars: this.settings?.commentMaxChars ?? NOTE_LIMITS.default,
+        statusDisplay: this.settings?.statusDisplay ?? "popover",
+        statusCollapse: this.settings?.statusCollapse ?? "subagents",
+        includeSubagents: this.settings?.featureSubagentActivity ?? true,
+        ...this.tree === void 0 ? {} : { tree: this.tree },
+        layout: this.layout,
         t: this.t,
         actions: this.overlayActions
       }
@@ -22123,6 +22975,7 @@ var Runtime = class {
     this.host.stopAll();
     this.surface.clear();
     this.overlay = void 0;
+    this.tree = void 0;
     this.rows = void 0;
     this.notify();
     this.updatePage({ ...this.page, contract: "failed", failure: message });

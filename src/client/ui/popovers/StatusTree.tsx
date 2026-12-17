@@ -1,9 +1,9 @@
-/** The status-details tree with keyboard navigation and Workspace focus. */
+/** The status-details tree with keyboard navigation, Workspace and Session focus, and subagent groups. */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { LIMITS } from '../../../shared/defaults.ts'
 import type { Translate } from '../../../shared/i18n.ts'
-import type { RowModel, StatusState } from '../../../shared/types.ts'
+import type { RowModel, StatusCollapseMode, StatusState, TreeSnapshot } from '../../../shared/types.ts'
 import { buildStatusTree, flattenStatusTree, type StatusTreeRow } from '../../domain/status-tree.ts'
 import { StateDot } from '../stock/StateDot.tsx'
 import { ChevronIcon } from '../icons.tsx'
@@ -29,16 +29,33 @@ function subagentText(t: Translate, count: number): string {
 export interface StatusTreeProps {
   root: RowModel
   rows: ReadonlyMap<string, RowModel>
+  tree?: TreeSnapshot
+  collapse?: StatusCollapseMode
+  includeSubagents?: boolean
+  /** Preview cards are inert snapshots and never take focus. */
+  preview?: boolean
   t: Translate
   focusWorkspace(workspaceId: string): void
   openSession(sessionId: string): void
 }
 
 export function StatusTree(props: StatusTreeProps): React.ReactNode {
-  const { root, rows, t } = props
-  const tree = useMemo(() => buildStatusTree(root.id, rows), [root.id, rows])
+  const { root, rows, t, tree } = props
+  const collapse = props.collapse ?? 'subagents'
+  const includeSubagents = props.includeSubagents === true
+  const detailTree = useMemo(
+    () => buildStatusTree(
+      root.id,
+      rows,
+      tree === undefined ? undefined : { tree, includeSubagents },
+    ),
+    [root.id, rows, tree, includeSubagents],
+  )
   const [overrides, setOverrides] = useState<ReadonlyMap<string, boolean>>(() => new Map())
-  const visible = useMemo(() => (tree === undefined ? [] : flattenStatusTree(tree, overrides)).slice(0, LIMITS.statusRows), [tree, overrides])
+  const visible = useMemo(
+    () => (detailTree === undefined ? [] : flattenStatusTree(detailTree, overrides, 0, collapse)).slice(0, LIMITS.statusRows),
+    [detailTree, overrides, collapse],
+  )
   const [active, setActive] = useState(0)
   const container = useRef<HTMLDivElement>(null)
   const entry = root.status
@@ -53,11 +70,12 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
   }, [active, visible.length])
 
   useEffect(() => {
+    if (props.preview === true) return
     const first = container.current?.querySelector<HTMLElement>('[role="treeitem"]')
     first?.focus()
-  }, [])
+  }, [props.preview])
 
-  if (tree === undefined) return null
+  if (detailTree === undefined) return null
 
   const focusRow = (index: number): void => {
     const clamped = Math.max(0, Math.min(visible.length - 1, index))
@@ -86,11 +104,11 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
     else if (event.key === 'End') { event.preventDefault(); focusRow(visible.length - 1) }
     else if (event.key === 'ArrowRight') {
       event.preventDefault()
-      if (row.kind === 'workspace' && row.hasChildren && !row.expanded) toggle(row, true)
-      else if (row.kind === 'workspace') focusRow(active + 1)
+      if (row.hasChildren && !row.expanded) toggle(row, true)
+      else focusRow(active + 1)
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault()
-      if (row.kind === 'workspace' && row.hasChildren && row.expanded) toggle(row, false)
+      if (row.hasChildren && row.expanded) toggle(row, false)
       else {
         for (let index = active - 1; index >= 0; index -= 1) {
           const candidate = visible[index]
@@ -110,19 +128,27 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
       <div className="wvt-tree" role="tree" aria-label={t('status.details')} ref={container} onKeyDown={onKeyDown}>
         {visible.map((row, index) => {
           const selected = index === active
+          const childCount = row.kind === 'session'
+            ? row.session?.subagentCount ?? 0
+            : row.kind === 'subagent'
+              ? row.subagent?.runningChildren ?? 0
+              : 0
           const meta = row.kind === 'workspace'
             ? countSummary(t, { ...(row.counts ?? { warning: 0, error: 0, done: 0, ongoing: 0 }) })
-            : [row.state === undefined ? '' : t(STATE_KEYS[row.state]), (row.session?.subagentCount ?? 0) > 0 ? subagentText(t, row.session!.subagentCount) : '']
+            : [row.state === undefined ? t('status.idle') : t(STATE_KEYS[row.state]), childCount > 0 ? subagentText(t, childCount) : '']
               .filter(part => part !== '')
               .join(' · ')
+          const expandLabel = row.kind === 'workspace'
+            ? (row.expanded ? t('status.collapse') : t('status.expand'))
+            : (row.expanded ? t('status.collapseChildren') : t('status.expandChildren'))
           return (
             <div
               key={row.key}
               role="treeitem"
               aria-level={row.depth + 1}
-              {...(row.kind === 'workspace' && row.hasChildren ? { 'aria-expanded': row.expanded } : {})}
+              {...(row.hasChildren ? { 'aria-expanded': row.expanded } : {})}
               aria-selected={selected}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={props.preview === true ? -1 : selected ? 0 : -1}
               className={`wvt-tree-row ${row.kind} ${selected ? 'active' : ''}`}
               style={{ paddingLeft: 6 + row.depth * 16 }}
               onClick={(event) => {
@@ -133,12 +159,12 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
               }}
               onFocus={() => setActive(index)}
             >
-              {row.kind === 'workspace' && row.hasChildren ? (
+              {row.hasChildren ? (
                 <button
                   type="button"
                   className="wvt-tree-chevron"
                   tabIndex={-1}
-                  aria-label={row.expanded ? t('status.collapse') : t('status.expand')}
+                  aria-label={expandLabel}
                   onClick={(event) => { event.preventDefault(); event.stopPropagation(); toggle(row, !row.expanded) }}
                 >
                   <ChevronIcon open={row.expanded} size={14} />

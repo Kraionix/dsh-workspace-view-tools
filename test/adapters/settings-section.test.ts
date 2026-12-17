@@ -37,9 +37,15 @@ test('settings section renders native controls, edits palette, and saves one fen
 
   assert.ok(host.querySelector('.wvt-settings-title') !== null)
   assert.equal(host.querySelectorAll('[role="switch"]').length, 6)
-  assert.equal(host.querySelectorAll('[data-wvt-preview]').length, 8)
+  assert.equal(host.querySelectorAll('[data-wvt-preview]').length, 10)
   assert.equal(host.querySelectorAll('.wvt-preview-frame img').length, 0)
   for (const preview of host.querySelectorAll('[data-wvt-preview]')) {
+    if ((preview.getAttribute('data-wvt-preview') ?? '').startsWith('status-')) {
+      assert.ok(preview.querySelector('.wvt-status-preview') !== null, 'status preview uses the canonical status tree')
+      const statusSessions = preview.querySelectorAll('.wvt-tree-row.session').length
+      assert.ok(statusSessions >= 1 && statusSessions <= 3, `${preview.getAttribute('data-wvt-preview')} has ${statusSessions} status sessions`)
+      continue
+    }
     const sessions = preview.querySelectorAll('[data-wvt-session]').length
     assert.ok(sessions >= 1 && sessions <= 3, `${preview.getAttribute('data-wvt-preview')} has ${sessions} preview sessions`)
     assert.ok(preview.querySelector('.wvt-wp') !== null, 'preview uses the canonical Workspace view')
@@ -52,7 +58,7 @@ test('settings section renders native controls, edits palette, and saves one fen
   assert.equal(host.querySelectorAll('.wvt-preview-panel').length, 0)
   assert.equal(host.querySelector('[data-wvt-preview="pins"]')?.getAttribute('aria-label'), 'settings.previewAria')
   const disclosures = [...host.querySelectorAll<HTMLElement>('.wvt-settings-disclosure')]
-  assert.equal(disclosures.length, 6)
+  assert.equal(disclosures.length, 7)
   const commentsToggle = disclosures.find(button => button.getAttribute('aria-controls') === 'wvt-sub-comments')
   assert.ok(commentsToggle !== undefined)
   commentsToggle.click()
@@ -80,6 +86,10 @@ test('settings section renders native controls, edits palette, and saves one fen
   assert.match(displaySelect.textContent ?? '', /settings.commentDisplayPopover/)
   assert.ok(commentPanel.querySelector('[data-wvt-preview="comment-display"] .wvt-comment-card.is-popover') !== null)
   for (const preview of host.querySelectorAll('[data-wvt-preview]')) {
+    if ((preview.getAttribute('data-wvt-preview') ?? '').startsWith('status-')) {
+      assert.ok(preview.querySelector('.wvt-tree-row.session') !== null)
+      continue
+    }
     const sessions = preview.querySelectorAll('[data-wvt-session]').length
     assert.ok(sessions >= 1 && sessions <= 3, `${preview.getAttribute('data-wvt-preview')} has ${sessions} preview sessions`)
   }
@@ -471,6 +481,13 @@ test('comments display dropdown drives the interactive preview popover flow', as
     .find(button => button.textContent === 'note.delete')
   assert.ok(remove !== undefined)
   remove.click()
+  await wait()
+  assert.ok(document.querySelector('.wvt-popover-comment') !== null, 'Delete asks for confirmation first')
+  assert.ok(document.querySelector('.wvt-confirm-delete')?.textContent?.includes('note.deleteConfirm'))
+  const confirm = [...document.querySelectorAll<HTMLButtonElement>('.wvt-confirm-delete button')]
+    .find(button => button.textContent === 'note.delete')
+  assert.ok(confirm !== undefined)
+  confirm.click()
   await wait()
   assert.equal(document.querySelector('.wvt-popover-comment'), null)
   assert.equal(preview.querySelector('[data-wvt-workspace="ws-design"] [data-wvt-slot="comment"]'), null)

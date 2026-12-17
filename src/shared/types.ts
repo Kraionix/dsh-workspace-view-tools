@@ -25,6 +25,12 @@ export interface TagEntry {
 /** Where a saved comment opens when its row control or menu item is used. */
 export type CommentDisplayMode = 'dialog' | 'popover'
 
+/** Where Status details opens from the row status control or menu item. */
+export type StatusDisplayMode = 'dialog' | 'popover'
+
+/** Which groups Status details collapses when it opens. */
+export type StatusCollapseMode = 'all' | 'top-folders' | 'subagents'
+
 /** The normalized plugin settings; every field is a top-level Config field. */
 export interface PluginSettings {
   featurePins: boolean
@@ -41,6 +47,12 @@ export interface PluginSettings {
   commentMarkdown: boolean
   /** Present a saved comment in the modal dialog or the compact popover. */
   commentDisplay: CommentDisplayMode
+  /** Maximum number of characters accepted when editing a comment. */
+  commentMaxChars: number
+  /** Present Status details in the modal dialog or the compact popover. */
+  statusDisplay: StatusDisplayMode
+  /** Initial collapsed groups in Status details. */
+  statusCollapse: StatusCollapseMode
   palette: readonly PaletteEntry[]
   tagPalette: readonly TagEntry[]
 }

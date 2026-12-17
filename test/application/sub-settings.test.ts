@@ -6,12 +6,13 @@ import { SUB_SETTINGS, subSettingEnabled, subSettingsOf } from '../../src/client
 test('sub-settings map to their features', () => {
   assert.deepEqual(subSettingsOf('indicators').map(entry => entry.id), ['root-indicator', 'subagent-activity'])
   assert.deepEqual(subSettingsOf('folder-colors').map(entry => entry.id), ['color-glyph', 'color-title'])
-  assert.deepEqual(subSettingsOf('comments').map(entry => entry.id), ['comment-display', 'comment-markdown'])
+  assert.deepEqual(subSettingsOf('comments').map(entry => entry.id), ['comment-display', 'comment-limit', 'comment-markdown'])
   assert.deepEqual(subSettingsOf('pins'), [])
   const comments = subSettingsOf('comments')
   assert.equal(comments[0]?.kind, 'select')
-  assert.equal(comments[1]?.kind, 'toggle')
-  assert.equal(SUB_SETTINGS.length, 6)
+  assert.equal(comments[1]?.kind, 'number')
+  assert.equal(comments[2]?.kind, 'toggle')
+  assert.equal(SUB_SETTINGS.length, 7)
 })
 
 test('a sub-setting requiring its parent is disabled while the parent is off', () => {
