@@ -192,8 +192,6 @@ var en = {
   "settings.commentMaxCharsHint": "Maximum number of characters accepted when writing a comment",
   "settings.commentMaxCharsRange": "Allowed range: {min}\u2013{max} characters.",
   "settings.commentMaxCharsInvalid": "Enter a whole number from {min} to {max}.",
-  "settings.statusDetails": "Status details",
-  "settings.statusDetailsHint": "Display and collapse defaults for the status-details window",
   "settings.statusDisplay": "Status details display",
   "settings.statusDisplayHint": "Choose where Status details opens from a Workspace",
   "settings.statusDisplayDialog": "Dialog",
@@ -203,7 +201,6 @@ var en = {
   "settings.statusCollapseAll": "Everything",
   "settings.statusCollapseTopFolders": "Top-level folders",
   "settings.statusCollapseSubagents": "Subagent sessions",
-  "settings.statusDetailsDisabled": "Turn on Folder indicators to edit Status details.",
   "settings.requires": "Requires {feature}",
   "settings.options": "Show options for {label}",
   "settings.optionsCollapse": "Hide options for {label}",
@@ -309,6 +306,11 @@ var en = {
   "common.close": "Close",
   "common.resize": "Resize",
   "preview.heading": "Workspaces",
+  "preview.headingSessions": "Sessions",
+  "preview.view": "Sidebar view",
+  "preview.viewTree": "Tree",
+  "preview.viewList": "List",
+  "preview.viewFlat": "Flat",
   "preview.actions": "Workspace actions",
   "preview.collapse": "Collapse {title}",
   "preview.expand": "Expand {title}",
@@ -331,6 +333,10 @@ var en = {
   "preview.session.apiGuide": "Write API guide",
   "preview.session.benchmark": "Benchmark workspace load",
   "preview.session.spike": "Spike native slots",
+  "preview.subagent.one": "Review subagent one",
+  "preview.subagent.two": "Review subagent two",
+  "preview.subagent.nested": "Nested review check",
+  "preview.subagent.three": "Review summary",
   "preview.archived": "Archived",
   "preview.note.title": "Next review",
   "preview.note.body": "Thursday at 14:00",
@@ -3096,6 +3102,7 @@ var BASE_CSS = `
 /* ---- Interactive preview toolbar and footer --------------------------- */
 .wvt-interactive-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .wvt-preview-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wvt-preview-views { display: inline-flex; align-items: center; gap: 4px; }
 .wvt-preview-hint { flex: 1; min-width: 220px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .wvt-preview-disabled-hint { padding: 7px 10px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .wvt-preview-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -3175,6 +3182,25 @@ var BASE_CSS = `
 .wvt-resize-grip:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: -1px; }
 .wvt-modal.is-resizable .wvt-modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .wvt-modal.is-resizable .wvt-textarea { max-height: none; }
+.wvt-comment-dialog .wvt-modal-header,
+.wvt-comment-dialog .wvt-modal-footer { flex: none; }
+.wvt-comment-dialog.is-editing .wvt-modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.wvt-comment-dialog.is-editing .wvt-textarea {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 120px;
+  max-height: none;
+  resize: none;
+}
+.wvt-comment-dialog.is-editing .wvt-comment-hint,
+.wvt-comment-dialog.is-editing .wvt-comment-meta,
+.wvt-comment-dialog.is-editing .wvt-comment-error { flex: none; }
 .wvt-status-dialog .wvt-modal-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; gap: 8px; }
 .wvt-status-dialog .wvt-tree { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .wvt-status-dialog .wvt-popover-title,
@@ -3410,6 +3436,26 @@ var SUB_SETTINGS = Object.freeze([
     labelKey: "settings.subagentActivity",
     descriptionKey: "settings.subagentActivityHint",
     requiresParent: true
+  },
+  {
+    id: "status-display",
+    kind: "select",
+    parent: "indicators",
+    select: "statusDisplay",
+    labelKey: "settings.statusDisplay",
+    descriptionKey: "settings.statusDisplayHint",
+    requiresParent: true,
+    options: STATUS_DISPLAY_OPTIONS
+  },
+  {
+    id: "status-collapse",
+    kind: "select",
+    parent: "indicators",
+    select: "statusCollapse",
+    labelKey: "settings.statusCollapse",
+    descriptionKey: "settings.statusCollapseHint",
+    requiresParent: true,
+    options: STATUS_COLLAPSE_OPTIONS
   },
   {
     id: "color-glyph",
@@ -3733,7 +3779,10 @@ var import_react24 = __toESM(require("react"), 1);
 // src/client/application/preview-model.ts
 var PREVIEW_STATUS_CYCLE = ["ongoing", "warning", "done", "error", "idle"];
 function session(id, titleKey, state, time, options = {}) {
-  return { id, titleKey, state, time, subagents: options.subagents ?? 0, archived: options.archived ?? false };
+  return { id, titleKey, state, time, subagents: options.subagents ?? [], archived: options.archived ?? false };
+}
+function subagent(id, title, state, children = []) {
+  return { id, title, state, archived: false, children };
 }
 function createPreviewFixture(t) {
   const noteText = t("preview.note.raw");
@@ -3759,7 +3808,15 @@ function createPreviewFixture(t) {
       workspace("ws-projects", "preview.row.projects", "/workspace/projects", []),
       workspace("ws-design", "preview.row.design", "/workspace/projects/design", [
         session("s-polish", "preview.session.polish", "ongoing", "now"),
-        session("s-review", "preview.session.review", "idle", "5min", { subagents: 2 })
+        session("s-review", "preview.session.review", "idle", "5min", {
+          subagents: [
+            subagent("s-review:sub:1", t("preview.subagent.one"), "ongoing"),
+            subagent("s-review:sub:2", t("preview.subagent.two"), "ongoing", [
+              subagent("s-review:sub:2:1", t("preview.subagent.nested"), "error")
+            ]),
+            subagent("s-review:sub:3", t("preview.subagent.three"), "done")
+          ]
+        })
       ], { colorId: "indigo", tagId: "focus", note: true }),
       workspace("ws-research", "preview.row.research", "/workspace/projects/research", [
         session("s-plan", "preview.session.plan", "warning", "1h"),
@@ -3799,7 +3856,12 @@ function previewStatusRecord(state) {
       return void 0;
   }
 }
-function buildPreviewTree(fixture, archivedFilter = "default") {
+function previewGroupBy(viewMode) {
+  if (viewMode === "flat") return "flat";
+  if (viewMode === "list") return "workspace";
+  return "workspace-tree";
+}
+function buildPreviewTree(fixture, archivedFilter = "default", viewMode = "tree") {
   const workspaces = [];
   const sessions = /* @__PURE__ */ new Map();
   const statuses = /* @__PURE__ */ new Map();
@@ -3812,19 +3874,28 @@ function buildPreviewTree(fixture, archivedFilter = "default") {
       path: workspace.path,
       sessionIds: workspace.sessions.map((entry) => entry.id)
     });
+    const addSubagents = (parentId, children) => {
+      if (children.length === 0) return;
+      projections.set(parentId, { subagentIds: children.map((child) => child.id) });
+      for (const child of children) {
+        sessions.set(child.id, {
+          id: child.id,
+          title: child.title,
+          origin: "subagent",
+          running: child.state === "ongoing"
+        });
+        const status = previewStatusRecord(child.state);
+        if (status !== void 0) statuses.set(child.id, status);
+        if (child.archived) archivedSessionIds.add(child.id);
+        addSubagents(child.id, child.children);
+      }
+    };
     for (const entry of workspace.sessions) {
       sessions.set(entry.id, { id: entry.id, title: entry.title, running: entry.state === "ongoing" });
       const status = previewStatusRecord(entry.state);
       if (status !== void 0) statuses.set(entry.id, status);
       if (entry.archived) archivedSessionIds.add(entry.id);
-      if (entry.subagents > 0) {
-        const agentIds = Array.from({ length: entry.subagents }, (_, index) => `${entry.id}:sub:${index + 1}`);
-        for (const agentId of agentIds) {
-          sessions.set(agentId, { id: agentId, title: `${entry.title} subagent ${agentIds.indexOf(agentId) + 1}`, origin: "subagent", running: true });
-          statuses.set(agentId, { running: true });
-        }
-        projections.set(entry.id, { subagentIds: agentIds });
-      }
+      addSubagents(entry.id, entry.subagents);
     }
   }
   return {
@@ -3833,7 +3904,7 @@ function buildPreviewTree(fixture, archivedFilter = "default") {
     statuses,
     projectionsBySession: projections,
     archivedSessionIds,
-    view: { groupBy: "workspace-tree", archivedFilter }
+    view: { groupBy: previewGroupBy(viewMode), archivedFilter }
   };
 }
 function previewPreferences(fixture) {
@@ -3849,15 +3920,15 @@ function previewPreferences(fixture) {
   }
   return { pins, colors, tags, notes };
 }
-function buildPreviewModel(fixture, settings, archivedFilter = "default") {
-  const tree = buildPreviewTree(fixture, archivedFilter);
+function buildPreviewModel(fixture, settings, archivedFilter = "default", viewMode = "tree") {
+  const tree = buildPreviewTree(fixture, archivedFilter, viewMode);
   const preferences = previewPreferences(fixture);
   const projection = projectRows({ tree, preferences, settings, active: true });
   const sessionTimes = /* @__PURE__ */ new Map();
   for (const workspace of fixture.workspaces) {
     for (const entry of workspace.sessions) sessionTimes.set(entry.id, entry.time);
   }
-  return { fixture, tree, preferences, projection, sessionTimes };
+  return { fixture, viewMode, tree, preferences, projection, sessionTimes };
 }
 function filterPreviewFixture(fixture, workspaceIds, sessionIds) {
   const wantedSessions = new Set(sessionIds);
@@ -3894,11 +3965,36 @@ function updatePreviewWorkspace(fixture, workspaceId, patch) {
     workspaces: fixture.workspaces.map((workspace) => workspace.id === workspaceId ? { ...workspace, ...patch } : workspace)
   };
 }
+function findSubagent(nodes, id) {
+  for (const node of nodes) {
+    if (node.id === id) return node;
+    const nested = findSubagent(node.children, id);
+    if (nested !== void 0) return nested;
+  }
+  return void 0;
+}
+function findPreviewSession(fixture, sessionId) {
+  for (const workspace of fixture.workspaces) {
+    const top = workspace.sessions.find((entry) => entry.id === sessionId);
+    if (top !== void 0) return { workspaceId: workspace.id, node: top, subagent: false };
+    for (const session2 of workspace.sessions) {
+      const nested = findSubagent(session2.subagents, sessionId);
+      if (nested !== void 0) return { workspaceId: workspace.id, node: nested, subagent: true };
+    }
+  }
+  return void 0;
+}
+function updateSubagentTree(nodes, sessionId, patch) {
+  return nodes.map((node) => node.id === sessionId ? { ...node, ...patch } : { ...node, children: updateSubagentTree(node.children, sessionId, patch) });
+}
 function updatePreviewSession(fixture, workspaceId, sessionId, patch) {
   return {
     workspaces: fixture.workspaces.map((workspace) => workspace.id !== workspaceId ? workspace : {
       ...workspace,
-      sessions: workspace.sessions.map((entry) => entry.id === sessionId ? { ...entry, ...patch } : entry)
+      sessions: workspace.sessions.map((entry) => {
+        const subagents = updateSubagentTree(entry.subagents, sessionId, patch);
+        return entry.id === sessionId ? { ...entry, ...patch, subagents } : { ...entry, subagents };
+      })
     })
   };
 }
@@ -3908,18 +4004,21 @@ function togglePreviewPin(fixture, workspaceId) {
   return updatePreviewWorkspace(fixture, workspaceId, { pinned: !workspace.pinned });
 }
 function togglePreviewSessionArchive(fixture, workspaceId, sessionId) {
-  const workspace = fixture.workspaces.find((entry) => entry.id === workspaceId);
-  const target = workspace?.sessions.find((entry) => entry.id === sessionId);
-  if (target === void 0) return fixture;
-  return updatePreviewSession(fixture, workspaceId, sessionId, { archived: !target.archived });
+  const target = findPreviewSession(fixture, sessionId);
+  if (target === void 0 || target.workspaceId !== workspaceId) return fixture;
+  return updatePreviewSession(fixture, workspaceId, sessionId, { archived: !target.node.archived });
 }
 function cyclePreviewSessionState(fixture, workspaceId, sessionId) {
-  const workspace = fixture.workspaces.find((entry) => entry.id === workspaceId);
-  const target = workspace?.sessions.find((entry) => entry.id === sessionId);
-  if (target === void 0) return fixture;
-  const index = PREVIEW_STATUS_CYCLE.indexOf(target.state);
+  const target = findPreviewSession(fixture, sessionId);
+  if (target === void 0 || target.workspaceId !== workspaceId) return fixture;
+  const index = PREVIEW_STATUS_CYCLE.indexOf(target.node.state);
   const next = PREVIEW_STATUS_CYCLE[(index + 1) % PREVIEW_STATUS_CYCLE.length] ?? "idle";
   return updatePreviewSession(fixture, workspaceId, sessionId, { state: next });
+}
+function markPreviewSessionRead(fixture, sessionId) {
+  const target = findPreviewSession(fixture, sessionId);
+  if (target === void 0 || target.node.state !== "done" && target.node.state !== "error") return fixture;
+  return updatePreviewSession(fixture, target.workspaceId, sessionId, { state: "idle" });
 }
 
 // src/client/application/preview-scenarios.ts
@@ -20299,6 +20398,7 @@ function WorkspacePreview(props) {
   const graph = (0, import_react22.useMemo)(() => buildGraph(model.tree.workspaces), [model.tree.workspaces]);
   const fixtureById = (0, import_react22.useMemo)(() => new Map(model.fixture.workspaces.map((workspace) => [workspace.id, workspace])), [model.fixture.workspaces]);
   const archivedFilter = model.tree.view.archivedFilter;
+  const policy = viewPolicy(model.tree.view.groupBy);
   function renderSession(workspace, row, session2) {
     const visible = archivedFilter === "show" || archivedFilter === "only" ? true : !session2.archived;
     if (!visible) return null;
@@ -20412,11 +20512,35 @@ function WorkspacePreview(props) {
           preview: true
         }
       )
-    ) : null, props.calloutSubagents === true && subagentCount > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-callout", style, "data-wvt-preview-callout": "subagents" }, /* @__PURE__ */ import_react22.default.createElement(StateDot, { state: "ongoing", size: 10 }), /* @__PURE__ */ import_react22.default.createElement("span", null, subagentLine(t, subagentCount).label)) : null, orderedChildren.length > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2))));
+    ) : null, props.calloutSubagents === true && subagentCount > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-callout", style, "data-wvt-preview-callout": "subagents" }, /* @__PURE__ */ import_react22.default.createElement(StateDot, { state: "ongoing", size: 10 }), /* @__PURE__ */ import_react22.default.createElement("span", null, subagentLine(t, subagentCount).label)) : null, policy.nest && orderedChildren.length > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2))));
   }
   const rootOrder = model.projection.order.get(ROOT_ORDER_KEY) ?? graph.roots.map((workspace) => workspace.workspaceId);
   const roots = rootOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
-  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp" + (props.className === void 0 ? "" : " " + props.className), style: METRICS_STYLE, "data-wvt-preview-host": true }, showHeader ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-header", "data-wvt-preview-header": true }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-heading" }, t("preview.heading")), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-actions", "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SearchIcon, { size: 14 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SlidersIcon, { size: 16 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(ProjectAddIcon, { size: 16 })))) : null, /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-body", role: "tree" }, roots.map((workspace) => renderWorkspace(workspace))));
+  const listOrder = model.projection.order.get(LIST_ORDER_KEY) ?? graph.items.map((workspace) => workspace.workspaceId);
+  const listWorkspaces = listOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
+  const flat = model.tree.view.groupBy === "flat";
+  const flatSessions = model.fixture.workspaces.flatMap((workspace) => workspace.sessions.map((session2) => ({ workspace, session: session2 }))).filter(({ session: session2 }) => archivedFilter === "show" ? true : archivedFilter === "only" ? session2.archived : !session2.archived);
+  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp" + (props.className === void 0 ? "" : " " + props.className), style: METRICS_STYLE, "data-wvt-preview-host": true, "data-wvt-preview-view": model.viewMode }, showHeader ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-header", "data-wvt-preview-header": true }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-heading" }, t(flat ? "preview.headingSessions" : "preview.heading")), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-actions", "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SearchIcon, { size: 14 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SlidersIcon, { size: 16 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(ProjectAddIcon, { size: 16 })))) : null, /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-body", role: flat ? "list" : "tree" }, flat ? flatSessions.map(({ session: session2 }) => {
+    const selected = selectedId === `session:${session2.id}`;
+    const state = sessionState(model, session2);
+    return /* @__PURE__ */ import_react22.default.createElement(
+      "div",
+      {
+        key: session2.id,
+        className: "wvt-wp-row wvt-wp-session-row wvt-wp-flat-session-row" + (selected ? " is-selected" : "") + (session2.archived ? " is-archived" : ""),
+        "data-row-key": `session:${session2.id}`,
+        "data-wvt-session": session2.id,
+        "data-state": state,
+        role: "listitem",
+        "aria-selected": selected,
+        tabIndex: 0,
+        onClick: () => onSelectRow?.(`session:${session2.id}`)
+      },
+      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-slot", "aria-hidden": "true" }, state === "idle" ? null : /* @__PURE__ */ import_react22.default.createElement(StateDot, { state })),
+      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-title" }, session2.title),
+      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-rest" }, model.sessionTimes.get(session2.id) ?? session2.time)
+    );
+  }) : (policy.nest ? roots : listWorkspaces).map((workspace) => renderWorkspace(workspace))));
 }
 
 // src/client/ui/popovers/StatusTree.tsx
@@ -20482,7 +20606,7 @@ function initialWorkspaceExpanded(depth, collapse) {
   if (depth === 0) return true;
   if (collapse === "all") return false;
   if (collapse === "top-folders") return depth !== 1;
-  return depth <= 1;
+  return true;
 }
 function initialSubagentGroupExpanded(collapse) {
   return collapse === "top-folders";
@@ -20492,7 +20616,7 @@ function flattenStatusTree(tree, overrides = /* @__PURE__ */ new Map(), rootDept
   const visitSubagent = (node, depth) => {
     const key = "subagent:" + node.id;
     const hasChildren = node.children.length > 0;
-    const expanded = overrides.get(node.id) ?? initialSubagentGroupExpanded(collapse);
+    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse);
     output.push({
       key,
       kind: "subagent",
@@ -20509,7 +20633,7 @@ function flattenStatusTree(tree, overrides = /* @__PURE__ */ new Map(), rootDept
   const visitSession = (session2, depth) => {
     const key = "session:" + session2.id;
     const hasChildren = session2.subagents.length > 0;
-    const expanded = overrides.get(session2.id) ?? initialSubagentGroupExpanded(collapse);
+    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse);
     output.push({
       key,
       kind: "session",
@@ -20521,12 +20645,12 @@ function flattenStatusTree(tree, overrides = /* @__PURE__ */ new Map(), rootDept
       hasChildren,
       expanded: hasChildren && expanded
     });
-    if (hasChildren && expanded) for (const subagent of session2.subagents) visitSubagent(subagent, depth + 1);
+    if (hasChildren && expanded) for (const subagent2 of session2.subagents) visitSubagent(subagent2, depth + 1);
   };
   const visitWorkspace = (node, depth) => {
     const key = "workspace:" + node.workspaceId;
     const hasChildren = node.children.length > 0 || node.sessions.length > 0;
-    const expanded = depth === 0 ? overrides.get(node.workspaceId) ?? true : overrides.get(node.workspaceId) ?? initialWorkspaceExpanded(depth, collapse);
+    const expanded = depth === 0 ? overrides.get(key) ?? true : overrides.get(key) ?? initialWorkspaceExpanded(depth, collapse);
     output.push({
       key,
       kind: "workspace",
@@ -20590,6 +20714,9 @@ function StatusTree(props) {
     [root.id, rows, tree, includeSubagents]
   );
   const [overrides, setOverrides] = (0, import_react23.useState)(() => /* @__PURE__ */ new Map());
+  (0, import_react23.useEffect)(() => {
+    setOverrides(/* @__PURE__ */ new Map());
+  }, [collapse, root.id]);
   const visible = (0, import_react23.useMemo)(
     () => (detailTree === void 0 ? [] : flattenStatusTree(detailTree, overrides, 0, collapse)).slice(0, LIMITS.statusRows),
     [detailTree, overrides, collapse]
@@ -20616,7 +20743,7 @@ function StatusTree(props) {
   };
   const toggle = (row, open2) => {
     if (!row.hasChildren) return;
-    setOverrides((current) => new Map(current).set(row.id, open2));
+    setOverrides((current) => new Map(current).set(row.key, open2));
   };
   const activate = (row) => {
     if (row.kind === "workspace") props.focusWorkspace(row.id);
@@ -21328,7 +21455,7 @@ function CommentsDialog(props) {
       title: t("note.title"),
       closeLabel: t("common.close"),
       onClose,
-      className: "wvt-comment-dialog",
+      className: "wvt-comment-dialog" + (mode === "edit" ? " is-editing" : ""),
       footer,
       returnFocusSelector: props.returnFocusSelector ?? '[data-wvt-anchor="comment"]',
       resizable: true,
@@ -21336,7 +21463,7 @@ function CommentsDialog(props) {
       ...props.layout === void 0 ? {} : { layout: props.layout },
       defaultSize: { width: 720, height: 520 },
       minWidth: 360,
-      minHeight: 260,
+      minHeight: 320,
       resizeLabel: t("common.resize")
     },
     /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-modal-body" }, mode === "read" ? /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement(CommentContent, { text: row.note?.text ?? "", markdown }), /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-comment-meta" }, row.note !== void 0 && row.note.updatedAt > 0 ? t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") }) : "")) : /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement(
@@ -21695,6 +21822,7 @@ function InteractivePreview(props) {
   const [fixture, setFixture] = (0, import_react36.useState)(() => createPreviewFixture(t));
   const [disabledAll, setDisabledAll] = (0, import_react36.useState)(false);
   const [showArchived, setShowArchived] = (0, import_react36.useState)(true);
+  const [viewMode, setViewMode] = (0, import_react36.useState)("tree");
   const [selectedId, setSelectedId] = (0, import_react36.useState)();
   const [collapsedIds, setCollapsedIds] = (0, import_react36.useState)(() => /* @__PURE__ */ new Set());
   const [overlay, setOverlay] = (0, import_react36.useState)();
@@ -21702,8 +21830,8 @@ function InteractivePreview(props) {
   const [layoutSizes, setLayoutSizes] = (0, import_react36.useState)({});
   const settings = disabledAll ? allPreviewFeaturesOff(draft) : draft;
   const model = (0, import_react36.useMemo)(
-    () => buildPreviewModel(fixture, settings, showArchived ? "show" : "default"),
-    [fixture, settings, showArchived]
+    () => buildPreviewModel(fixture, settings, showArchived ? "show" : "default", viewMode),
+    [fixture, settings, showArchived, viewMode]
   );
   const patchWorkspace = (workspaceId, patch) => {
     setFixture((current) => updatePreviewWorkspace(current, workspaceId, patch));
@@ -21734,13 +21862,7 @@ function InteractivePreview(props) {
       setSelectedId(`session:${sessionId}`);
     },
     markRead: async (sessionId) => {
-      setFixture((current) => {
-        for (const workspace of current.workspaces) {
-          const entry = workspace.sessions.find((session2) => session2.id === sessionId);
-          if (entry !== void 0) return updatePreviewSession(current, workspace.id, sessionId, { state: "idle" });
-        }
-        return current;
-      });
+      setFixture((current) => markPreviewSessionRead(current, sessionId));
     }
   };
   const featureActions = {
@@ -21762,23 +21884,30 @@ function InteractivePreview(props) {
     focusWorkspace: overlayActions.focusWorkspace,
     openSession: overlayActions.openSession
   };
-  const selectedSession = selectedId !== void 0 && selectedId.startsWith("session:") ? (() => {
-    const sessionId = selectedId.slice("session:".length);
-    for (const workspace of fixture.workspaces) {
-      const entry = workspace.sessions.find((session2) => session2.id === sessionId);
-      if (entry !== void 0) return { workspaceId: workspace.id, session: entry };
-    }
-    return void 0;
-  })() : void 0;
+  const selectedSession = selectedId !== void 0 && selectedId.startsWith("session:") ? findPreviewSession(fixture, selectedId.slice("session:".length)) : void 0;
   const menuRow = menu === void 0 ? void 0 : model.projection.rows.get(menu.workspaceId);
   const resetDemo = () => {
     setFixture(createPreviewFixture(t));
     setDisabledAll(false);
     setShowArchived(true);
+    setViewMode("tree");
     setSelectedId(void 0);
     setCollapsedIds(/* @__PURE__ */ new Set());
     setOverlay(void 0);
     setMenu(void 0);
+    setLayoutSizes({});
+  };
+  const changeView = (next) => {
+    setMenu(void 0);
+    setOverlay(void 0);
+    setViewMode(next);
+    setSelectedId((current) => {
+      if (current === void 0) return current;
+      if (current.startsWith("session:")) {
+        return findPreviewSession(fixture, current.slice("session:".length)) === void 0 ? void 0 : current;
+      }
+      return next === "flat" ? void 0 : current;
+    });
   };
   const selectOverlay = (kind) => {
     if (menu === void 0) return;
@@ -21786,7 +21915,18 @@ function InteractivePreview(props) {
     setMenu(void 0);
     setOverlay({ kind, workspaceId, anchor });
   };
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-views", role: "group", "aria-label": t("preview.view") }, ["tree", "list", "flat"].map((mode) => /* @__PURE__ */ import_react36.default.createElement(
+    "button",
+    {
+      key: mode,
+      type: "button",
+      className: "wvt-preview-chip",
+      "aria-pressed": viewMode === mode,
+      "data-wvt-preview-view-option": mode,
+      onClick: () => changeView(mode)
+    },
+    t("preview.view" + mode.charAt(0).toUpperCase() + mode.slice(1))
+  ))), /* @__PURE__ */ import_react36.default.createElement(
     Button,
     {
       size: "sm",
@@ -21844,22 +21984,22 @@ function InteractivePreview(props) {
       className: "wvt-preview-chip",
       "data-wvt-preview-cycle-status": true,
       onClick: () => {
-        setFixture((current) => cyclePreviewSessionState(current, selectedSession.workspaceId, selectedSession.session.id));
+        setFixture((current) => cyclePreviewSessionState(current, selectedSession.workspaceId, selectedSession.node.id));
       }
     },
-    t("settings.sandboxCycleStatus", { title: selectedSession.session.title })
+    t("settings.sandboxCycleStatus", { title: selectedSession.node.title })
   ), /* @__PURE__ */ import_react36.default.createElement(
     "button",
     {
       type: "button",
       className: "wvt-preview-chip",
       "data-wvt-preview-toggle-archive": true,
-      "aria-pressed": selectedSession.session.archived,
+      "aria-pressed": selectedSession.node.archived,
       onClick: () => {
-        setFixture((current) => togglePreviewSessionArchive(current, selectedSession.workspaceId, selectedSession.session.id));
+        setFixture((current) => togglePreviewSessionArchive(current, selectedSession.workspaceId, selectedSession.node.id));
       }
     },
-    selectedSession.session.archived ? t("settings.sandboxRestore") : t("settings.sandboxArchive")
+    selectedSession.node.archived ? t("settings.sandboxRestore") : t("settings.sandboxArchive")
   )) : null, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-preview-tip" }, t("settings.sandboxTip"))), menu !== void 0 && menuRow !== void 0 ? /* @__PURE__ */ import_react36.default.createElement(
     PreviewWorkspaceMenu,
     {
@@ -21919,7 +22059,6 @@ function SettingsSection(props) {
   const [openGroups, setOpenGroups] = (0, import_react37.useState)(() => /* @__PURE__ */ new Set());
   const [tab, setTab] = (0, import_react37.useState)("settings");
   const [openFeatures, setOpenFeatures] = (0, import_react37.useState)(true);
-  const [openStatus, setOpenStatus] = (0, import_react37.useState)(true);
   const [openEditors, setOpenEditors] = (0, import_react37.useState)({ palette: true, tags: true });
   const dirtyRef = (0, import_react37.useRef)(false);
   dirtyRef.current = dirty;
@@ -21972,7 +22111,6 @@ function SettingsSection(props) {
   const invalid = invalidPalette || invalidTags || invalidCommentLimit;
   const paletteEnabled = draft.featureFolderColors;
   const tagsEnabled = draft.featureTags;
-  const statusEnabled = draft.featureIndicators;
   const available = snapshot.status === "ready" && snapshot.writable;
   const canSave = available && dirty && !saving && !invalid;
   const onChangeBoolean = (field, value) => {
@@ -22130,36 +22268,7 @@ function SettingsSection(props) {
         }
       ), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react37.default.createElement(SettingsPreview, { id: sub2.id, draft, t, label: t(sub2.labelKey), muted: !enabled })));
     })) : null);
-  })) : null), /* @__PURE__ */ import_react37.default.createElement("section", { className: "wvt-card wvt-status-card" + (statusEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-status-title" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react37.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "wvt-settings-disclosure",
-      "aria-expanded": openStatus,
-      "aria-controls": "wvt-status-body",
-      "aria-label": openStatus ? t("settings.optionsCollapse", { label: t("settings.statusDetails") }) : t("settings.options", { label: t("settings.statusDetails") }),
-      onClick: () => setOpenStatus((current) => !current)
-    },
-    /* @__PURE__ */ import_react37.default.createElement(ChevronIcon, { open: openStatus })
-  ), /* @__PURE__ */ import_react37.default.createElement("h2", { className: "wvt-card-title", id: "wvt-status-title" }, t("settings.statusDetails"))), openStatus ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-body", id: "wvt-status-body", "aria-disabled": !statusEnabled }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.statusDetailsHint")), statusEnabled ? null : /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.statusDetailsDisabled")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subrow" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-label" }, t("settings.statusDisplay")), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.statusDisplayHint"))), /* @__PURE__ */ import_react37.default.createElement(
-    SelectButton,
-    {
-      value: draft.statusDisplay,
-      options: STATUS_DISPLAY_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })),
-      label: t("settings.statusDisplay"),
-      disabled: !statusEnabled,
-      onChange: (value) => update("statusDisplay", value)
-    }
-  ), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react37.default.createElement(SettingsPreview, { id: "status-display", draft, t, label: t("settings.statusDisplay"), muted: !statusEnabled }))), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subrow" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-label" }, t("settings.statusCollapse")), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.statusCollapseHint"))), /* @__PURE__ */ import_react37.default.createElement(
-    SelectButton,
-    {
-      value: draft.statusCollapse,
-      options: STATUS_COLLAPSE_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })),
-      label: t("settings.statusCollapse"),
-      disabled: !statusEnabled,
-      onChange: (value) => update("statusCollapse", value)
-    }
-  ), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react37.default.createElement(SettingsPreview, { id: "status-collapse", draft, t, label: t("settings.statusCollapse"), muted: !statusEnabled })))) : null), /* @__PURE__ */ import_react37.default.createElement("section", { className: "wvt-card wvt-editor-card" + (paletteEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-palette-title" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react37.default.createElement(
+  })) : null), /* @__PURE__ */ import_react37.default.createElement("section", { className: "wvt-card wvt-editor-card" + (paletteEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-palette-title" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react37.default.createElement(
     "button",
     {
       type: "button",

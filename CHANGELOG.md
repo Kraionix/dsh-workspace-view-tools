@@ -2,6 +2,18 @@
 
 All notable changes to `@local/dsh-workspace-view-tools` are documented here.
 
+## 0.1.4 — 2026-12-17
+
+### Changed
+- **Status details** controls moved from a separate Settings card into the **Folder indicators** nested settings inside **Features** (`Status details display` and `Collapse by default`), with the same live previews and parent-off disabling.
+- **Collapse by default** semantics corrected: **Subagent sessions** keeps every Workspace folder open and collapses only subagent groups; **Top-level folders** collapses depth-1 folders while leaving deeper folders and subagent groups open; **Everything** collapses all non-root folders and subagent groups. The root Workspace always starts open. Manual overrides now use stable row keys and reset when the mode or root changes.
+- **Interactive preview** now has a local **Tree / List / Flat** view switch mapped to the shipped `groupBy` values; Flat renders a native-like Session list without Workspace rows or plugin decorations. The synthetic fixture includes explicit nested subagent Sessions with varied states, and preview actions select, cycle, archive, and mark read recursively, including **Mark all as read** for subagents.
+- Comment edit dialog textarea now fills the remaining dialog height and automatically grows or shrinks when the dialog is resized; auxiliary hint/counter/error rows stay fixed.
+
+### Fixed
+- Comment editor resizing no longer leaves dead space below a fixed-height textarea or clips the editor at the minimum dialog size.
+- Preview status details and footer controls now work for subagent Session ids, not only top-level Sessions.
+
 ## 0.1.3 — 2026-12-17
 
 ### Added

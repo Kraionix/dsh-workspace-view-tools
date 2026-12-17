@@ -4,18 +4,25 @@
 import type { Translate } from '../../shared/i18n.ts'
 import type {
   Note, Preferences, PluginSettings, RowProjection, SessionProjection, SessionRecord,
-  StatusRecord, StatusState, TreeSnapshot, ViewState, WorkspaceRecord,
+  StatusRecord, StatusState, TreeSnapshot, ViewMode, ViewState, WorkspaceRecord,
 } from '../../shared/types.ts'
 import { projectRows } from '../domain/row-model.ts'
 
 export type PreviewSessionState = StatusState | 'idle'
 
-export interface PreviewSession {
+export interface PreviewNode {
   readonly id: string
   readonly title: string
   readonly state: PreviewSessionState
-  readonly subagents: number
   readonly archived: boolean
+}
+
+export interface PreviewSubagent extends PreviewNode {
+  readonly children: readonly PreviewSubagent[]
+}
+
+export interface PreviewSession extends PreviewNode {
+  readonly subagents: readonly PreviewSubagent[]
   readonly time: string
 }
 
@@ -36,6 +43,7 @@ export interface PreviewFixture {
 
 export interface PreviewModel {
   readonly fixture: PreviewFixture
+  readonly viewMode: ViewMode
   readonly tree: TreeSnapshot
   readonly preferences: Preferences
   readonly projection: RowProjection
@@ -46,9 +54,13 @@ export const PREVIEW_STATUS_CYCLE: readonly PreviewSessionState[] = ['ongoing', 
 
 function session(
   id: string, titleKey: string, state: PreviewSessionState, time: string,
-  options: { subagents?: number; archived?: boolean } = {},
-): { id: string; titleKey: string; state: PreviewSessionState; time: string; subagents: number; archived: boolean } {
-  return { id, titleKey, state, time, subagents: options.subagents ?? 0, archived: options.archived ?? false }
+  options: { subagents?: readonly PreviewSubagent[]; archived?: boolean } = {},
+): { id: string; titleKey: string; state: PreviewSessionState; time: string; subagents: readonly PreviewSubagent[]; archived: boolean } {
+  return { id, titleKey, state, time, subagents: options.subagents ?? [], archived: options.archived ?? false }
+}
+
+function subagent(id: string, title: string, state: PreviewSessionState, children: readonly PreviewSubagent[] = []): PreviewSubagent {
+  return { id, title, state, archived: false, children }
 }
 
 /** The one synthetic Workspace world used by cards, Interactive preview, and tests. */
@@ -79,7 +91,15 @@ export function createPreviewFixture(t: Translate): PreviewFixture {
       workspace('ws-projects', 'preview.row.projects', '/workspace/projects', []),
       workspace('ws-design', 'preview.row.design', '/workspace/projects/design', [
         session('s-polish', 'preview.session.polish', 'ongoing', 'now'),
-        session('s-review', 'preview.session.review', 'idle', '5min', { subagents: 2 }),
+        session('s-review', 'preview.session.review', 'idle', '5min', {
+          subagents: [
+            subagent('s-review:sub:1', t('preview.subagent.one'), 'ongoing'),
+            subagent('s-review:sub:2', t('preview.subagent.two'), 'ongoing', [
+              subagent('s-review:sub:2:1', t('preview.subagent.nested'), 'error'),
+            ]),
+            subagent('s-review:sub:3', t('preview.subagent.three'), 'done'),
+          ],
+        }),
       ], { colorId: 'indigo', tagId: 'focus', note: true }),
       workspace('ws-research', 'preview.row.research', '/workspace/projects/research', [
         session('s-plan', 'preview.session.plan', 'warning', '1h'),
@@ -116,7 +136,17 @@ export function previewStatusRecord(state: PreviewSessionState): StatusRecord | 
   }
 }
 
-export function buildPreviewTree(fixture: PreviewFixture, archivedFilter: ViewState['archivedFilter'] = 'default'): TreeSnapshot {
+export function previewGroupBy(viewMode: ViewMode): ViewState['groupBy'] {
+  if (viewMode === 'flat') return 'flat'
+  if (viewMode === 'list') return 'workspace'
+  return 'workspace-tree'
+}
+
+export function buildPreviewTree(
+  fixture: PreviewFixture,
+  archivedFilter: ViewState['archivedFilter'] = 'default',
+  viewMode: ViewMode = 'tree',
+): TreeSnapshot {
   const workspaces: WorkspaceRecord[] = []
   const sessions = new Map<string, SessionRecord>()
   const statuses = new Map<string, StatusRecord>()
@@ -129,19 +159,28 @@ export function buildPreviewTree(fixture: PreviewFixture, archivedFilter: ViewSt
       path: workspace.path,
       sessionIds: workspace.sessions.map(entry => entry.id),
     })
+    const addSubagents = (parentId: string, children: readonly PreviewSubagent[]): void => {
+      if (children.length === 0) return
+      projections.set(parentId, { subagentIds: children.map(child => child.id) })
+      for (const child of children) {
+        sessions.set(child.id, {
+          id: child.id,
+          title: child.title,
+          origin: 'subagent',
+          running: child.state === 'ongoing',
+        })
+        const status = previewStatusRecord(child.state)
+        if (status !== undefined) statuses.set(child.id, status)
+        if (child.archived) archivedSessionIds.add(child.id)
+        addSubagents(child.id, child.children)
+      }
+    }
     for (const entry of workspace.sessions) {
       sessions.set(entry.id, { id: entry.id, title: entry.title, running: entry.state === 'ongoing' })
       const status = previewStatusRecord(entry.state)
       if (status !== undefined) statuses.set(entry.id, status)
       if (entry.archived) archivedSessionIds.add(entry.id)
-      if (entry.subagents > 0) {
-        const agentIds = Array.from({ length: entry.subagents }, (_, index) => `${entry.id}:sub:${index + 1}`)
-        for (const agentId of agentIds) {
-          sessions.set(agentId, { id: agentId, title: `${entry.title} subagent ${agentIds.indexOf(agentId) + 1}`, origin: 'subagent', running: true })
-          statuses.set(agentId, { running: true })
-        }
-        projections.set(entry.id, { subagentIds: agentIds })
-      }
+      addSubagents(entry.id, entry.subagents)
     }
   }
   return {
@@ -150,7 +189,7 @@ export function buildPreviewTree(fixture: PreviewFixture, archivedFilter: ViewSt
     statuses,
     projectionsBySession: projections,
     archivedSessionIds,
-    view: { groupBy: 'workspace-tree', archivedFilter },
+    view: { groupBy: previewGroupBy(viewMode), archivedFilter },
   }
 }
 
@@ -172,15 +211,16 @@ export function buildPreviewModel(
   fixture: PreviewFixture,
   settings: PluginSettings,
   archivedFilter: ViewState['archivedFilter'] = 'default',
+  viewMode: ViewMode = 'tree',
 ): PreviewModel {
-  const tree = buildPreviewTree(fixture, archivedFilter)
+  const tree = buildPreviewTree(fixture, archivedFilter, viewMode)
   const preferences = previewPreferences(fixture)
   const projection = projectRows({ tree, preferences, settings, active: true })
   const sessionTimes = new Map<string, string>()
   for (const workspace of fixture.workspaces) {
     for (const entry of workspace.sessions) sessionTimes.set(entry.id, entry.time)
   }
-  return { fixture, tree, preferences, projection, sessionTimes }
+  return { fixture, viewMode, tree, preferences, projection, sessionTimes }
 }
 
 export function filterPreviewFixture(
@@ -230,18 +270,58 @@ export function updatePreviewWorkspace(
   }
 }
 
+export type PreviewNodePatch = Partial<Pick<PreviewNode, 'state' | 'archived'>>
+
+export interface PreviewSessionLocation {
+  readonly workspaceId: string
+  readonly node: PreviewNode
+  readonly subagent: boolean
+}
+
+function findSubagent(nodes: readonly PreviewSubagent[], id: string): PreviewSubagent | undefined {
+  for (const node of nodes) {
+    if (node.id === id) return node
+    const nested = findSubagent(node.children, id)
+    if (nested !== undefined) return nested
+  }
+  return undefined
+}
+
+export function findPreviewSession(fixture: PreviewFixture, sessionId: string): PreviewSessionLocation | undefined {
+  for (const workspace of fixture.workspaces) {
+    const top = workspace.sessions.find(entry => entry.id === sessionId)
+    if (top !== undefined) return { workspaceId: workspace.id, node: top, subagent: false }
+    for (const session of workspace.sessions) {
+      const nested = findSubagent(session.subagents, sessionId)
+      if (nested !== undefined) return { workspaceId: workspace.id, node: nested, subagent: true }
+    }
+  }
+  return undefined
+}
+
+function updateSubagentTree(nodes: readonly PreviewSubagent[], sessionId: string, patch: PreviewNodePatch): readonly PreviewSubagent[] {
+  return nodes.map(node => node.id === sessionId
+    ? { ...node, ...patch }
+    : { ...node, children: updateSubagentTree(node.children, sessionId, patch) })
+}
+
 export function updatePreviewSession(
   fixture: PreviewFixture,
   workspaceId: string,
   sessionId: string,
-  patch: Partial<Pick<PreviewSession, 'state' | 'archived' | 'subagents'>>,
+  patch: PreviewNodePatch,
 ): PreviewFixture {
   return {
     workspaces: fixture.workspaces.map(workspace => workspace.id !== workspaceId
       ? workspace
       : {
           ...workspace,
-          sessions: workspace.sessions.map(entry => entry.id === sessionId ? { ...entry, ...patch } : entry),
+          sessions: workspace.sessions.map((entry) => {
+            const subagents = updateSubagentTree(entry.subagents, sessionId, patch)
+            return entry.id === sessionId
+              ? { ...entry, ...patch, subagents }
+              : { ...entry, subagents }
+          }),
         }),
   }
 }
@@ -253,17 +333,22 @@ export function togglePreviewPin(fixture: PreviewFixture, workspaceId: string): 
 }
 
 export function togglePreviewSessionArchive(fixture: PreviewFixture, workspaceId: string, sessionId: string): PreviewFixture {
-  const workspace = fixture.workspaces.find(entry => entry.id === workspaceId)
-  const target = workspace?.sessions.find(entry => entry.id === sessionId)
-  if (target === undefined) return fixture
-  return updatePreviewSession(fixture, workspaceId, sessionId, { archived: !target.archived })
+  const target = findPreviewSession(fixture, sessionId)
+  if (target === undefined || target.workspaceId !== workspaceId) return fixture
+  return updatePreviewSession(fixture, workspaceId, sessionId, { archived: !target.node.archived })
 }
 
 export function cyclePreviewSessionState(fixture: PreviewFixture, workspaceId: string, sessionId: string): PreviewFixture {
-  const workspace = fixture.workspaces.find(entry => entry.id === workspaceId)
-  const target = workspace?.sessions.find(entry => entry.id === sessionId)
-  if (target === undefined) return fixture
-  const index = PREVIEW_STATUS_CYCLE.indexOf(target.state)
+  const target = findPreviewSession(fixture, sessionId)
+  if (target === undefined || target.workspaceId !== workspaceId) return fixture
+  const index = PREVIEW_STATUS_CYCLE.indexOf(target.node.state)
   const next = PREVIEW_STATUS_CYCLE[(index + 1) % PREVIEW_STATUS_CYCLE.length] ?? 'idle'
   return updatePreviewSession(fixture, workspaceId, sessionId, { state: next })
+}
+
+/** Clear only completed-unread preview states, preserving running and pending interactions. */
+export function markPreviewSessionRead(fixture: PreviewFixture, sessionId: string): PreviewFixture {
+  const target = findPreviewSession(fixture, sessionId)
+  if (target === undefined || (target.node.state !== 'done' && target.node.state !== 'error')) return fixture
+  return updatePreviewSession(fixture, target.workspaceId, sessionId, { state: 'idle' })
 }

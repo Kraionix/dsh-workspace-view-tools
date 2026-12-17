@@ -142,7 +142,8 @@ function initialWorkspaceExpanded(depth: number, collapse: StatusCollapseMode): 
   if (depth === 0) return true
   if (collapse === 'all') return false
   if (collapse === 'top-folders') return depth !== 1
-  return depth <= 1
+  // Only subagent groups are collapsed in the default mode; Workspace folders stay open.
+  return true
 }
 
 function initialSubagentGroupExpanded(collapse: StatusCollapseMode): boolean {
@@ -165,7 +166,7 @@ export function flattenStatusTree(
   const visitSubagent = (node: StatusSubagentNode, depth: number): void => {
     const key = 'subagent:' + node.id
     const hasChildren = node.children.length > 0
-    const expanded = overrides.get(node.id) ?? initialSubagentGroupExpanded(collapse)
+    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse)
     output.push({
       key,
       kind: 'subagent',
@@ -183,7 +184,7 @@ export function flattenStatusTree(
   const visitSession = (session: StatusTreeSession, depth: number): void => {
     const key = 'session:' + session.id
     const hasChildren = session.subagents.length > 0
-    const expanded = overrides.get(session.id) ?? initialSubagentGroupExpanded(collapse)
+    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse)
     output.push({
       key,
       kind: 'session',
@@ -202,8 +203,8 @@ export function flattenStatusTree(
     const key = 'workspace:' + node.workspaceId
     const hasChildren = node.children.length > 0 || node.sessions.length > 0
     const expanded = depth === 0
-      ? (overrides.get(node.workspaceId) ?? true)
-      : (overrides.get(node.workspaceId) ?? initialWorkspaceExpanded(depth, collapse))
+      ? (overrides.get(key) ?? true)
+      : (overrides.get(key) ?? initialWorkspaceExpanded(depth, collapse))
     output.push({
       key,
       kind: 'workspace',

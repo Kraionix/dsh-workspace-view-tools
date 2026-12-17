@@ -2,9 +2,9 @@
 
 import React, { useMemo, useState } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
-import type { PluginSettings } from '../../../shared/types.ts'
+import type { PluginSettings, ViewMode } from '../../../shared/types.ts'
 import { totalCounts } from '../../domain/status-rollup.ts'
-import { allPreviewFeaturesOff, buildPreviewModel, createPreviewFixture, cyclePreviewSessionState, togglePreviewPin, togglePreviewSessionArchive, updatePreviewSession, updatePreviewWorkspace, type PreviewFixture } from '../../application/preview-model.ts'
+import { allPreviewFeaturesOff, buildPreviewModel, createPreviewFixture, cyclePreviewSessionState, findPreviewSession, markPreviewSessionRead, togglePreviewPin, togglePreviewSessionArchive, updatePreviewWorkspace, type PreviewFixture } from '../../application/preview-model.ts'
 import type { FeatureActions } from '../../application/actions.ts'
 import type { SurfaceId, SurfaceSize } from '../../ports/layout-port.ts'
 import type { Overlay, OverlayActions } from '../popovers/Overlays.tsx'
@@ -65,6 +65,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
   const [fixture, setFixture] = useState<PreviewFixture>(() => createPreviewFixture(t))
   const [disabledAll, setDisabledAll] = useState(false)
   const [showArchived, setShowArchived] = useState(true)
+  const [viewMode, setViewMode] = useState<ViewMode>('tree')
   const [selectedId, setSelectedId] = useState<string | undefined>()
   const [collapsedIds, setCollapsedIds] = useState<ReadonlySet<string>>(() => new Set())
   const [overlay, setOverlay] = useState<Overlay | undefined>()
@@ -73,8 +74,8 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
 
   const settings = disabledAll ? allPreviewFeaturesOff(draft) : draft
   const model = useMemo(
-    () => buildPreviewModel(fixture, settings, showArchived ? 'show' : 'default'),
-    [fixture, settings, showArchived],
+    () => buildPreviewModel(fixture, settings, showArchived ? 'show' : 'default', viewMode),
+    [fixture, settings, showArchived, viewMode],
   )
 
   const patchWorkspace = (workspaceId: string, patch: Parameters<typeof updatePreviewWorkspace>[2]): void => {
@@ -92,13 +93,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
     focusWorkspace: (workspaceId) => { setOverlay(undefined); setSelectedId(workspaceId) },
     openSession: (sessionId) => { setOverlay(undefined); setSelectedId(`session:${sessionId}`) },
     markRead: async (sessionId) => {
-      setFixture(current => {
-        for (const workspace of current.workspaces) {
-          const entry = workspace.sessions.find(session => session.id === sessionId)
-          if (entry !== undefined) return updatePreviewSession(current, workspace.id, sessionId, { state: 'idle' })
-        }
-        return current
-      })
+      setFixture(current => markPreviewSessionRead(current, sessionId))
     },
   }
   const featureActions: FeatureActions = {
@@ -122,24 +117,32 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
   }
 
   const selectedSession = selectedId !== undefined && selectedId.startsWith('session:')
-    ? (() => {
-        const sessionId = selectedId.slice('session:'.length)
-        for (const workspace of fixture.workspaces) {
-          const entry = workspace.sessions.find(session => session.id === sessionId)
-          if (entry !== undefined) return { workspaceId: workspace.id, session: entry }
-        }
-        return undefined
-      })()
+    ? findPreviewSession(fixture, selectedId.slice('session:'.length))
     : undefined
   const menuRow = menu === undefined ? undefined : model.projection.rows.get(menu.workspaceId)
   const resetDemo = (): void => {
     setFixture(createPreviewFixture(t))
     setDisabledAll(false)
     setShowArchived(true)
+    setViewMode('tree')
     setSelectedId(undefined)
     setCollapsedIds(new Set())
     setOverlay(undefined)
     setMenu(undefined)
+    setLayoutSizes({})
+  }
+
+  const changeView = (next: ViewMode): void => {
+    setMenu(undefined)
+    setOverlay(undefined)
+    setViewMode(next)
+    setSelectedId(current => {
+      if (current === undefined) return current
+      if (current.startsWith('session:')) {
+        return findPreviewSession(fixture, current.slice('session:'.length)) === undefined ? undefined : current
+      }
+      return next === 'flat' ? undefined : current
+    })
   }
 
   const selectOverlay = (kind: 'color' | 'tag' | 'note' | 'status'): void => {
@@ -154,6 +157,20 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
       <div className="wvt-preview-toolbar">
         <span className="wvt-preview-hint">{t('settings.sandboxHint')}</span>
         <span className="wvt-spacer" />
+        <div className="wvt-preview-views" role="group" aria-label={t('preview.view')}>
+          {(['tree', 'list', 'flat'] as const).map(mode => (
+            <button
+              key={mode}
+              type="button"
+              className="wvt-preview-chip"
+              aria-pressed={viewMode === mode}
+              data-wvt-preview-view-option={mode}
+              onClick={() => changeView(mode)}
+            >
+              {t('preview.view' + mode.charAt(0).toUpperCase() + mode.slice(1))}
+            </button>
+          ))}
+        </div>
         <Button
           size="sm"
           variant={disabledAll ? 'primary' : 'outline'}
@@ -207,21 +224,21 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
                   className="wvt-preview-chip"
                   data-wvt-preview-cycle-status
                   onClick={() => {
-                    setFixture(current => cyclePreviewSessionState(current, selectedSession.workspaceId, selectedSession.session.id))
+                    setFixture(current => cyclePreviewSessionState(current, selectedSession.workspaceId, selectedSession.node.id))
                   }}
                 >
-                  {t('settings.sandboxCycleStatus', { title: selectedSession.session.title })}
+                  {t('settings.sandboxCycleStatus', { title: selectedSession.node.title })}
                 </button>
                 <button
                   type="button"
                   className="wvt-preview-chip"
                   data-wvt-preview-toggle-archive
-                  aria-pressed={selectedSession.session.archived}
+                  aria-pressed={selectedSession.node.archived}
                   onClick={() => {
-                    setFixture(current => togglePreviewSessionArchive(current, selectedSession.workspaceId, selectedSession.session.id))
+                    setFixture(current => togglePreviewSessionArchive(current, selectedSession.workspaceId, selectedSession.node.id))
                   }}
                 >
-                  {selectedSession.session.archived ? t('settings.sandboxRestore') : t('settings.sandboxArchive')}
+                  {selectedSession.node.archived ? t('settings.sandboxRestore') : t('settings.sandboxArchive')}
                 </button>
               </>
             )

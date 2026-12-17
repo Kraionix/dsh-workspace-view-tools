@@ -855,6 +855,7 @@ export const BASE_CSS = `
 /* ---- Interactive preview toolbar and footer --------------------------- */
 .wvt-interactive-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .wvt-preview-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wvt-preview-views { display: inline-flex; align-items: center; gap: 4px; }
 .wvt-preview-hint { flex: 1; min-width: 220px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .wvt-preview-disabled-hint { padding: 7px 10px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .wvt-preview-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -934,6 +935,25 @@ export const BASE_CSS = `
 .wvt-resize-grip:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: -1px; }
 .wvt-modal.is-resizable .wvt-modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .wvt-modal.is-resizable .wvt-textarea { max-height: none; }
+.wvt-comment-dialog .wvt-modal-header,
+.wvt-comment-dialog .wvt-modal-footer { flex: none; }
+.wvt-comment-dialog.is-editing .wvt-modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.wvt-comment-dialog.is-editing .wvt-textarea {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 120px;
+  max-height: none;
+  resize: none;
+}
+.wvt-comment-dialog.is-editing .wvt-comment-hint,
+.wvt-comment-dialog.is-editing .wvt-comment-meta,
+.wvt-comment-dialog.is-editing .wvt-comment-error { flex: none; }
 .wvt-status-dialog .wvt-modal-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; gap: 8px; }
 .wvt-status-dialog .wvt-tree { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .wvt-status-dialog .wvt-popover-title,

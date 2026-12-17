@@ -9,9 +9,7 @@ import { isValidCommentMaxChars, normalizeSettings, validatePaletteDraft, valida
 import type { PageSnapshot, PageStore } from '../../application/page-store.ts'
 import type { SettingsService } from '../../application/settings-service.ts'
 import { FEATURES } from '../../application/feature-registry.ts'
-import {
-  STATUS_COLLAPSE_OPTIONS, STATUS_DISPLAY_OPTIONS, subSettingsOf, subSettingEnabled,
-} from '../../application/sub-settings.ts'
+import { subSettingsOf, subSettingEnabled } from '../../application/sub-settings.ts'
 import { Button } from '../stock/Button.tsx'
 import { Switch } from '../stock/Switch.tsx'
 import { ChevronIcon } from '../icons.tsx'
@@ -53,7 +51,6 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set())
   const [tab, setTab] = useState<'settings' | 'preview'>('settings')
   const [openFeatures, setOpenFeatures] = useState(true)
-  const [openStatus, setOpenStatus] = useState(true)
   const [openEditors, setOpenEditors] = useState({ palette: true, tags: true })
   const dirtyRef = useRef(false)
   dirtyRef.current = dirty
@@ -111,7 +108,6 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
   const invalid = invalidPalette || invalidTags || invalidCommentLimit
   const paletteEnabled = draft.featureFolderColors
   const tagsEnabled = draft.featureTags
-  const statusEnabled = draft.featureIndicators
   const available = snapshot.status === 'ready' && snapshot.writable
   const canSave = available && dirty && !saving && !invalid
 
@@ -308,7 +304,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
                                 label={t(sub.labelKey)}
                                 describedBy={enabled ? undefined : hintId}
                                 disabled={!enabled}
-                                onChange={value => update(sub.select, value)}
+                                onChange={value => update(sub.select, value as PluginSettings[typeof sub.select])}
                               />
                             )
                           : sub.kind === 'number'
@@ -346,62 +342,6 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
           )
         })}
         </div> : null}
-      </section>
-
-      <section className={'wvt-card wvt-status-card' + (statusEnabled ? '' : ' is-disabled')} aria-labelledby="wvt-status-title">
-        <div className="wvt-card-head">
-          <button
-            type="button"
-            className="wvt-settings-disclosure"
-            aria-expanded={openStatus}
-            aria-controls="wvt-status-body"
-            aria-label={openStatus
-              ? t('settings.optionsCollapse', { label: t('settings.statusDetails') })
-              : t('settings.options', { label: t('settings.statusDetails') })}
-            onClick={() => setOpenStatus(current => !current)}
-          >
-            <ChevronIcon open={openStatus} />
-          </button>
-          <h2 className="wvt-card-title" id="wvt-status-title">{t('settings.statusDetails')}</h2>
-        </div>
-        {openStatus ? (
-          <div className="wvt-card-body" id="wvt-status-body" aria-disabled={!statusEnabled}>
-            <div className="wvt-settings-hint">{t('settings.statusDetailsHint')}</div>
-            {statusEnabled ? null : <div className="wvt-settings-hint">{t('settings.statusDetailsDisabled')}</div>}
-            <div className="wvt-subrow">
-              <div className="wvt-settings-main">
-                <span className="wvt-settings-label">{t('settings.statusDisplay')}</span>
-                <span className="wvt-settings-desc">{t('settings.statusDisplayHint')}</span>
-              </div>
-              <SelectButton
-                value={draft.statusDisplay}
-                options={STATUS_DISPLAY_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }))}
-                label={t('settings.statusDisplay')}
-                disabled={!statusEnabled}
-                onChange={value => update('statusDisplay', value)}
-              />
-              <div className="wvt-subrow-preview">
-                <SettingsPreview id="status-display" draft={draft} t={t} label={t('settings.statusDisplay')} muted={!statusEnabled} />
-              </div>
-            </div>
-            <div className="wvt-subrow">
-              <div className="wvt-settings-main">
-                <span className="wvt-settings-label">{t('settings.statusCollapse')}</span>
-                <span className="wvt-settings-desc">{t('settings.statusCollapseHint')}</span>
-              </div>
-              <SelectButton
-                value={draft.statusCollapse}
-                options={STATUS_COLLAPSE_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }))}
-                label={t('settings.statusCollapse')}
-                disabled={!statusEnabled}
-                onChange={value => update('statusCollapse', value)}
-              />
-              <div className="wvt-subrow-preview">
-                <SettingsPreview id="status-collapse" draft={draft} t={t} label={t('settings.statusCollapse')} muted={!statusEnabled} />
-              </div>
-            </div>
-          </div>
-        ) : null}
       </section>
 
       <section className={'wvt-card wvt-editor-card' + (paletteEnabled ? '' : ' is-disabled')} aria-labelledby="wvt-palette-title">

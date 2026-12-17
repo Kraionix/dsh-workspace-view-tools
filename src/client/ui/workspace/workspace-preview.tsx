@@ -6,8 +6,9 @@
 import React, { useMemo, type CSSProperties } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
 import type { PluginSettings, RowModel, StatusState, WorkspaceRecord } from '../../../shared/types.ts'
-import { ROOT_ORDER_KEY } from '../../domain/pin-order.ts'
+import { LIST_ORDER_KEY, ROOT_ORDER_KEY } from '../../domain/pin-order.ts'
 import { buildGraph } from '../../domain/graph.ts'
+import { viewPolicy } from '../../domain/view-policy.ts'
 import { runningSubagentCount, sessionActivity } from '../../domain/activity.ts'
 import { subagentLine } from '../../application/status-summary.ts'
 import type { FeatureActions } from '../../application/actions.ts'
@@ -71,6 +72,8 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
   const graph = useMemo(() => buildGraph(model.tree.workspaces), [model.tree.workspaces])
   const fixtureById = useMemo(() => new Map(model.fixture.workspaces.map(workspace => [workspace.id, workspace])), [model.fixture.workspaces])
   const archivedFilter = model.tree.view.archivedFilter
+
+  const policy = viewPolicy(model.tree.view.groupBy)
 
   function renderSession(workspace: WorkspaceRecord, row: RowModel, session: PreviewSession): React.ReactNode {
     const visible = archivedFilter === 'show' || archivedFilter === 'only' ? true : !session.archived
@@ -220,7 +223,7 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                       </div>
                     )
                   : null}
-                {orderedChildren.length > 0
+                {policy.nest && orderedChildren.length > 0
                   ? <div role="group">{orderedChildren.map(child => renderWorkspace(child))}</div>
                   : null}
                 {source.sessions.map(session => renderSession(workspace, row, session))}
@@ -235,12 +238,25 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
     .map(id => graph.byId.get(id))
     .filter((workspace): workspace is WorkspaceRecord => workspace !== undefined)
 
+  const listOrder = model.projection.order.get(LIST_ORDER_KEY) ?? graph.items.map(workspace => workspace.workspaceId)
+  const listWorkspaces = listOrder
+    .map(id => graph.byId.get(id))
+    .filter((workspace): workspace is WorkspaceRecord => workspace !== undefined)
+
+  const flat = model.tree.view.groupBy === 'flat'
+  const flatSessions = model.fixture.workspaces.flatMap(workspace => workspace.sessions.map(session => ({ workspace, session })))
+    .filter(({ session }) => archivedFilter === 'show'
+      ? true
+      : archivedFilter === 'only'
+        ? session.archived
+        : !session.archived)
+
   return (
-    <div className={'wvt-wp' + (props.className === undefined ? '' : ' ' + props.className)} style={METRICS_STYLE} data-wvt-preview-host>
+    <div className={'wvt-wp' + (props.className === undefined ? '' : ' ' + props.className)} style={METRICS_STYLE} data-wvt-preview-host data-wvt-preview-view={model.viewMode}>
       {showHeader
         ? (
             <div className="wvt-wp-header" data-wvt-preview-header>
-              <span className="wvt-wp-heading">{t('preview.heading')}</span>
+              <span className="wvt-wp-heading">{t(flat ? 'preview.headingSessions' : 'preview.heading')}</span>
               <span className="wvt-wp-head-actions" aria-hidden="true">
                 <span className="wvt-wp-head-button"><SearchIcon size={14} /></span>
                 <span className="wvt-wp-head-button"><SlidersIcon size={16} /></span>
@@ -249,8 +265,32 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
             </div>
           )
         : null}
-      <div className="wvt-wp-body" role="tree">
-        {roots.map(workspace => renderWorkspace(workspace))}
+      <div className="wvt-wp-body" role={flat ? 'list' : 'tree'}>
+        {flat
+          ? flatSessions.map(({ session }) => {
+              const selected = selectedId === `session:${session.id}`
+              const state = sessionState(model, session)
+              return (
+                <div
+                  key={session.id}
+                  className={'wvt-wp-row wvt-wp-session-row wvt-wp-flat-session-row' + (selected ? ' is-selected' : '') + (session.archived ? ' is-archived' : '')}
+                  data-row-key={`session:${session.id}`}
+                  data-wvt-session={session.id}
+                  data-state={state}
+                  role="listitem"
+                  aria-selected={selected}
+                  tabIndex={0}
+                  onClick={() => onSelectRow?.(`session:${session.id}`)}
+                >
+                  <span className="wvt-wp-session-slot" aria-hidden="true">
+                    {state === 'idle' ? null : <StateDot state={state} />}
+                  </span>
+                  <span className="wvt-wp-session-title">{session.title}</span>
+                  <span className="wvt-wp-session-rest">{model.sessionTimes.get(session.id) ?? session.time}</span>
+                </div>
+              )
+            })
+          : (policy.nest ? roots : listWorkspaces).map(workspace => renderWorkspace(workspace))}
       </div>
     </div>
   )
