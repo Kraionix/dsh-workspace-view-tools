@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Workspace view tools",
-    "description": "Archive-aware Workspace rows with local pins and ordering, session-status rollup and collapsible status details for folders and subagents, folder colours, configurable emoji tags, and one local note per Workspace with dialog or popover display, resize, confirmed delete, and a configurable length limit. Open Settings → Workspace view tools for live preview cards and an interactive synthetic tree rendered from one canonical Workspace preview. Never changes archive state or Workspace titles; the only Session change is clearing unread markers when you press Mark all as read. Uses contracted DOM injection and works on stock DSH 0.3.0-rc.2 without a fork.",
+    "description": "Archive-aware Workspace rows with local pins and ordering, session-status rollup and collapsible status details for folders and subagents, folder colours, configurable emoji tags, and one local note per Workspace with dialog or popover display, resize, confirmed delete, and a configurable length limit. Open Settings → Workspace view tools for live preview cards and an interactive synthetic world rendered from one canonical Workspace preview, including a preview-only Tree / List / Flat view switch and subagent status details. Never changes archive state or Workspace titles; the only Session change is clearing unread markers when you press Mark all as read. Uses contracted DOM injection and works on stock DSH 0.3.0-rc.2 without a fork.",
     "detail": "docs/DETAIL.md"
   }
 }

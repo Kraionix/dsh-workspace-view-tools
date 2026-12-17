@@ -52,6 +52,10 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
     [root.id, rows, tree, includeSubagents],
   )
   const [overrides, setOverrides] = useState<ReadonlyMap<string, boolean>>(() => new Map())
+  useEffect(() => {
+    // A new collapse mode (or root) restarts from its defaults; manual toggles are per-instance.
+    setOverrides(new Map())
+  }, [collapse, root.id])
   const visible = useMemo(
     () => (detailTree === undefined ? [] : flattenStatusTree(detailTree, overrides, 0, collapse)).slice(0, LIMITS.statusRows),
     [detailTree, overrides, collapse],
@@ -87,7 +91,7 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
 
   const toggle = (row: StatusTreeRow, open: boolean): void => {
     if (!row.hasChildren) return
-    setOverrides(current => new Map(current).set(row.id, open))
+    setOverrides(current => new Map(current).set(row.key, open))
   }
 
   const activate = (row: StatusTreeRow): void => {

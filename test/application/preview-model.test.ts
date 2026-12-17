@@ -4,7 +4,8 @@ import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
 import type { Translate } from '../../src/shared/i18n.ts'
 import {
   allPreviewFeaturesOff, buildPreviewModel, createPreviewFixture, cyclePreviewSessionState,
-  filterPreviewFixture, togglePreviewPin, togglePreviewSessionArchive, updatePreviewWorkspace,
+  filterPreviewFixture, findPreviewSession, markPreviewSessionRead, togglePreviewPin,
+  togglePreviewSessionArchive, updatePreviewWorkspace,
 } from '../../src/client/application/preview-model.ts'
 import { buildScenarioModel, PREVIEW_SCENARIOS, type FeaturePreviewId } from '../../src/client/application/preview-scenarios.ts'
 
@@ -34,6 +35,43 @@ test('preview projection uses production settings, pins, backgrounds, and archiv
   assert.equal(disabled.projection.rows.get('ws-design')?.status, undefined)
   assert.equal(disabled.projection.rows.get('ws-research')?.pinned, false)
   assert.equal(disabled.projection.rows.get('ws-old')?.dim, false)
+})
+
+test('preview fixture carries explicit nested subagents with varied states', () => {
+  const fixture = createPreviewFixture(t)
+  const model = buildPreviewModel(fixture, DEFAULT_SETTINGS, 'show')
+  const review = fixture.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions.find(session => session.id === 's-review')
+  assert.equal(review?.subagents.length, 3)
+  assert.equal(review?.subagents[0]?.state, 'ongoing')
+  assert.equal(review?.subagents[1]?.children[0]?.state, 'error')
+  assert.equal(review?.subagents[2]?.state, 'done')
+  assert.equal(model.tree.statuses.get('s-review:sub:3')?.completionUnread, true)
+  assert.equal(model.tree.sessions.get('s-review:sub:2:1')?.origin, 'subagent')
+  assert.equal(model.projection.rows.get('ws-design')?.status?.subagentCount, 2)
+  const unread = markPreviewSessionRead(fixture, 's-review:sub:3')
+  assert.equal(unread.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions[1]?.subagents[2]?.state, 'idle')
+  assert.equal(fixture.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions[1]?.subagents[2]?.state, 'done')
+  const ongoing = markPreviewSessionRead(fixture, 's-review:sub:1')
+  assert.equal(ongoing, fixture, 'marking a running subagent read is a no-op')
+})
+
+test('preview model maps tree/list/flat view modes and recursive node actions work', () => {
+  const fixture = createPreviewFixture(t)
+  const list = buildPreviewModel(fixture, DEFAULT_SETTINGS, 'show', 'list')
+  assert.equal(list.viewMode, 'list')
+  assert.equal(list.tree.view.groupBy, 'workspace')
+  assert.equal(list.projection.rows.get('ws-design')?.depth, 0)
+  const flat = buildPreviewModel(fixture, DEFAULT_SETTINGS, 'show', 'flat')
+  assert.equal(flat.tree.view.groupBy, 'flat')
+  assert.equal(flat.projection.rows.get('ws-design')?.status, undefined)
+  assert.equal(flat.projection.rows.get('ws-design')?.colorId, undefined)
+  const located = findPreviewSession(fixture, 's-review:sub:2:1')
+  assert.equal(located?.subagent, true)
+  assert.equal(located?.workspaceId, 'ws-design')
+  const cycled = cyclePreviewSessionState(fixture, located!.workspaceId, 's-review:sub:2:1')
+  assert.equal(findPreviewSession(cycled, 's-review:sub:2:1')?.node.state, 'idle')
+  const archived = togglePreviewSessionArchive(fixture, located!.workspaceId, 's-review:sub:2:1')
+  assert.equal(findPreviewSession(archived, 's-review:sub:2:1')?.node.archived, true)
 })
 
 test('preview controller helpers mutate only the local fixture', () => {

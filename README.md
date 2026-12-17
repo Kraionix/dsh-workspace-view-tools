@@ -10,10 +10,10 @@ Workspace view tools adds pins, folder colours, emoji tags, local notes, status 
 
 ## Highlights
 
-- **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary. Status details opens as a resizable dialog or compact popover, collapses folders and subagent sessions by default, shows subagent states, and offers **Mark all as read** for unread Sessions in the opened Workspace subtree.
+- **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary. Status details opens as a resizable dialog or compact popover, supports configurable folder and subagent collapse defaults, shows subagent states, and offers **Mark all as read** for unread Sessions in the opened Workspace subtree.
 - **Pins** — local Workspace pins, a static resting indicator, a hover action, and pinned-first ordering (per sibling group in tree view, global in list view).
 - **Folder colours** — seven editable light/dark colour pairs for the folder glyph and/or Workspace title.
-- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit, confirmed Delete, and a configurable length limit. Comment and status surfaces can be resized from the bottom-right grip, and the sizes persist locally.
+- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit, confirmed Delete, and a configurable length limit. Comment and status surfaces can be resized from the bottom-right grip, and the sizes persist locally; the comment editor textarea grows and shrinks with its dialog.
 - **Archive-aware folders** — hide and dim Workspaces whose own Sessions are archived, while keeping pinned rows visible.
 - **DOM-injected row widgets** — status, tag/comment controls, pins, and hover actions render through React portals into contracted containers injected into shipped Workspace rows; the hover card gains status lines and rows get folder/title colour, archive hide/dim, and pinned-first CSS order.
 - **One canonical Workspace preview** — every feature row, nested setting, status-details control, palette editor, and tag editor includes a compact live preview over one synthetic fixture. Workspace cards render the same canonical preview as the Interactive preview tab with shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry; status previews render the production status tree; the larger tab adds row menus, overlays, and demo-only toolbar controls.
@@ -70,14 +70,13 @@ The plugin adds **Settings → Workspace view tools**, with two top tabs:
 
 ### Settings tab
 
-The Settings tab keeps the feature switches, nested sub-settings, status-details controls, palette editor, tag editor, and Save/Discard bar. Every feature row, nested setting, status-details control, palette editor, and tag editor includes a compact live preview card over the synthetic fixture with one to three Session rows. Cards are inert viewports of the same preview components used by the Interactive preview tab; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
+The Settings tab keeps the feature switches, nested sub-settings, palette editor, tag editor, and Save/Discard bar. Every feature row, nested setting, palette editor, and tag editor includes a compact live preview card over the synthetic fixture with one to three Session rows. Cards are inert viewports of the same preview components used by the Interactive preview tab; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
 
 ![Settings tab with live preview cards](docs/assets/settings-cards.png)
 
 *The Settings tab shows the canonical Workspace preview in the Pins card; the screenshot uses only synthetic data.*
 
-- **Folder indicators** — `Root workspace indicator` and `Subagent activity`.
-- **Status details** — `Status details display` (Popover or Dialog, default Popover) and `Collapse by default` (Subagent sessions, Top-level folders, or Everything). The root Workspace always starts open; manual chevron toggles are local to the open window. This card is disabled while Folder indicators is off.
+- **Folder indicators** — `Root workspace indicator`, `Subagent activity`, `Status details display` (Popover or Dialog, default Popover), and `Collapse by default` (Subagent sessions, Top-level folders, or Everything). The root Workspace always starts open; `Subagent sessions` keeps every Workspace folder open and collapses only subagent groups, `Top-level folders` collapses depth-1 folders while leaving deeper folders and subagents open, and `Everything` collapses every folder below the root and every subagent group. Manual chevron toggles are local to the open window. These controls are disabled while Folder indicators is off.
 - **Folder colours** — `Colour folder glyph` and `Colour Workspace title`.
 - **Comments** — `Comment display` (Dialog or Popover dropdown, default Dialog), `Comment length limit` (default 8192 characters, range 256–32768), and `Render Markdown`. The popover is view-only; `Edit` still opens the modal editor directly in edit mode. Stored comments longer than a lowered limit remain readable and require shortening before saving an edit.
 - **Archive-aware folders** — top-level switch.
@@ -85,11 +84,12 @@ The Settings tab keeps the feature switches, nested sub-settings, status-details
 
 ### Interactive preview tab
 
-The **Interactive preview** tab renders the same canonical preview as a larger, scrollable synthetic Workspace tree with eight Workspaces and eleven Sessions. It uses the production projection logic and shared row widgets over local component state, so you can use the row menu and icons to exercise pins, status details, Session status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft. The shared overlays (tag menu, colour menu, comment dialog and popover, status tree, Markdown renderer) stay one implementation.
+The **Interactive preview** tab renders the same canonical preview as a larger, scrollable synthetic Workspace world with eight Workspaces, eleven Sessions, and nested subagent Sessions with varied states. It uses the production projection logic and shared row widgets over local component state, so you can use the row menu and icons to exercise pins, status details (including subagent trees and Mark all as read), Session/subagent status cycling, folder colours, tags, comments, subagent activity, and archive state while editing the palette or tags in the draft. A preview-only **Tree / List / Flat** switch demonstrates the three shipped sidebar views: Flat shows a native-like Session list with no Workspace rows or plugin decorations, consistent with the plugin non-goal. The shared overlays (tag menu, colour menu, comment dialog and popover, status tree, Markdown renderer) stay one implementation.
 
 - **Disable all features** turns every plugin feature off for the preview snippet only; it does not change your settings or saved preferences.
 - **Hide archived / Show archived** toggles archive-aware hiding and dimming.
 - **Reset demo** restores the synthetic fixture.
+- **Tree / List / Flat** switches the preview view locally without changing settings or storage.
 - Selecting a Session exposes **cycle status** and **archive/restore** demo buttons in the footer outside the simulated rows.
 - Clicking a folder glyph or its hover chevron collapses or expands that Workspace subtree.
 

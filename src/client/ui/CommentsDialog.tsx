@@ -67,7 +67,7 @@ export function CommentsDialog(props: CommentsDialogProps): React.ReactNode {
       title={t('note.title')}
       closeLabel={t('common.close')}
       onClose={onClose}
-      className="wvt-comment-dialog"
+      className={'wvt-comment-dialog' + (mode === 'edit' ? ' is-editing' : '')}
       footer={footer}
       returnFocusSelector={props.returnFocusSelector ?? '[data-wvt-anchor="comment"]'}
       resizable
@@ -75,7 +75,7 @@ export function CommentsDialog(props: CommentsDialogProps): React.ReactNode {
       {...(props.layout === undefined ? {} : { layout: props.layout })}
       defaultSize={{ width: 720, height: 520 }}
       minWidth={360}
-      minHeight={260}
+      minHeight={320}
       resizeLabel={t('common.resize')}
     >
       <div className="wvt-modal-body">

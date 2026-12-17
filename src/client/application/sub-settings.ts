@@ -11,13 +11,15 @@ export type SubSettingToggle =
   | 'folderColorTitle'
   | 'commentMarkdown'
 
-export type SubSettingSelect = 'commentDisplay'
+export type SubSettingSelect = 'commentDisplay' | 'statusDisplay' | 'statusCollapse'
 
 export type SubSettingNumber = 'commentMaxChars'
 
 export type SubSettingId =
   | 'root-indicator'
   | 'subagent-activity'
+  | 'status-display'
+  | 'status-collapse'
   | 'color-glyph'
   | 'color-title'
   | 'comment-display'
@@ -26,6 +28,7 @@ export type SubSettingId =
 
 export interface StatusDisplayOption { readonly value: StatusDisplayMode; readonly labelKey: string }
 export interface StatusCollapseOption { readonly value: StatusCollapseMode; readonly labelKey: string }
+export interface CommentDisplayOption { readonly value: CommentDisplayMode; readonly labelKey: string }
 
 export const STATUS_DISPLAY_OPTIONS: readonly StatusDisplayOption[] = Object.freeze([
   { value: 'popover', labelKey: 'settings.statusDisplayPopover' },
@@ -37,11 +40,6 @@ export const STATUS_COLLAPSE_OPTIONS: readonly StatusCollapseOption[] = Object.f
   { value: 'top-folders', labelKey: 'settings.statusCollapseTopFolders' },
   { value: 'all', labelKey: 'settings.statusCollapseAll' },
 ])
-
-export interface SubSettingOption {
-  readonly value: CommentDisplayMode
-  readonly labelKey: string
-}
 
 interface SubSettingBase {
   readonly id: SubSettingId
@@ -57,11 +55,16 @@ export interface ToggleSubSettingDefinition extends SubSettingBase {
   readonly toggle: SubSettingToggle
 }
 
-export interface SelectSubSettingDefinition extends SubSettingBase {
+interface SelectSubSettingBase<K extends SubSettingSelect, V> extends SubSettingBase {
   readonly kind: 'select'
-  readonly select: SubSettingSelect
-  readonly options: readonly SubSettingOption[]
+  readonly select: K
+  readonly options: readonly { readonly value: V; readonly labelKey: string }[]
 }
+
+export type SelectSubSettingDefinition =
+  | SelectSubSettingBase<'commentDisplay', CommentDisplayMode>
+  | SelectSubSettingBase<'statusDisplay', StatusDisplayMode>
+  | SelectSubSettingBase<'statusCollapse', StatusCollapseMode>
 
 export interface NumberSubSettingDefinition extends SubSettingBase {
   readonly kind: 'number'
@@ -81,6 +84,16 @@ export const SUB_SETTINGS: readonly SubSettingDefinition[] = Object.freeze([
   {
     id: 'subagent-activity', kind: 'toggle', parent: 'indicators', toggle: 'featureSubagentActivity',
     labelKey: 'settings.subagentActivity', descriptionKey: 'settings.subagentActivityHint', requiresParent: true,
+  },
+  {
+    id: 'status-display', kind: 'select', parent: 'indicators', select: 'statusDisplay',
+    labelKey: 'settings.statusDisplay', descriptionKey: 'settings.statusDisplayHint', requiresParent: true,
+    options: STATUS_DISPLAY_OPTIONS,
+  },
+  {
+    id: 'status-collapse', kind: 'select', parent: 'indicators', select: 'statusCollapse',
+    labelKey: 'settings.statusCollapse', descriptionKey: 'settings.statusCollapseHint', requiresParent: true,
+    options: STATUS_COLLAPSE_OPTIONS,
   },
   {
     id: 'color-glyph', kind: 'toggle', parent: 'folder-colors', toggle: 'folderColorGlyph',

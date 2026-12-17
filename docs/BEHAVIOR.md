@@ -1,6 +1,6 @@
 # Workspace view tools
 
-Enhancements for the shipped Workspace list, version 0.1.3 on DSH
+Enhancements for the shipped Workspace list, version 0.1.4 on DSH
 0.3.0-rc.2. The plugin never changes Workspace archive state or titles and
 writes no Session content; the single native mutation is clearing unread
 markers through `uiSession.sessionStatus.mark` when the user presses **Mark all
@@ -30,11 +30,12 @@ in the browser's existing local-storage keys.
   running-child count. Folders, Sessions with subagents, and nested subagent
   groups have chevrons and ARIA tree keyboard navigation. The root Workspace
   always starts open. **Collapse by default** selects the initial state:
-  `subagents` (default) collapses subagent groups while folders use the depth
-  default (root and depth 1 open), `top-folders` collapses depth-1 Workspace
-  folders and opens deeper folders plus subagent groups, and `all` collapses
-  every folder below the root and every subagent group. Manual toggles are local
-  to the open window. The **Mark all as read** button clears unread markers for
+  `subagents` (default) keeps every Workspace folder open and collapses only
+  subagent groups; `top-folders` collapses depth-1 Workspace folders and opens
+  deeper folders plus subagent groups; and `all` collapses every folder below
+  the root and every subagent group. Manual toggles are keyed by row key, are
+  local to the open window, and restart from the mode defaults when the mode or
+  root changes. The **Mark all as read** button clears unread markers for
   every unread Session in the opened Workspace subtree, including visible and
   collapsed subagents and excluding archived Sessions, through `Promise.allSettled`
   and the public `uiSession.sessionStatus.mark(sessionId, false)` service; it
@@ -79,7 +80,8 @@ in the browser's existing local-storage keys.
   **Delete** actions. Delete uses an inline confirmation step; Escape cancels it
   without closing the surrounding surface. Edit always opens the modal editor
   directly in edit mode. The comment popover and comment read/edit dialog are
-  resizable with persisted sizes.
+  resizable with persisted sizes; in edit mode the textarea fills the remaining
+  dialog height and follows dialog resizing while auxiliary rows stay fixed.
   Both read views render safe Markdown: raw HTML is literal, images are not
   fetched, only http/https/mailto links become anchors, and GFM tables plus
   KaTeX math render. The row menu item is **Comment…** without a note and
@@ -144,20 +146,25 @@ Interactive preview tab; they follow the draft settings and theme and contain no
 screenshots or real Workspace data.
 The settings page has two top tabs: **Settings** and **Interactive preview**.
 The preview tab renders the same canonical preview as a larger scrollable
-synthetic Workspace tree with eight folders and eleven Sessions. The row menu
-and row icons test pins, status details, folder colours, tags, comments, and
-subagent activity; selecting a Session exposes status cycling and archive or
-restore demo buttons in the footer, clicking a folder glyph or hover chevron
+synthetic Workspace world with eight folders, eleven Sessions, and explicit
+nested subagent Sessions with varied states. It includes a preview-only
+**Tree / List / Flat** switch mapped to the shipped `groupBy` values; Tree nests
+Workspaces, List shows top-level Workspace sections, and Flat shows a
+native-like Session list with no Workspace rows or plugin decorations. The row
+menu and row icons test pins, status details, folder colours, tags, comments,
+and subagent activity; selecting a Session or subagent exposes status cycling
+and archive or restore demo buttons in the footer, clicking a folder glyph or hover chevron
 collapses or expands that Workspace subtree, and the palette and tag editors update the
 preview from the draft settings. Demo-only controls (Disable all features, Reset
 demo, Show/Hide archived, cycle status, archive/restore) stay outside the
 simulated rows. **Disable all features** turns every plugin feature off for that
 snippet only; **Show archived** toggles archive-aware hiding and dimming.
-Under Folder indicators: `Root workspace indicator` and `Subagent activity`.
-The **Status details** card contains `Status details display` (Popover or Dialog,
+Under Folder indicators: `Root workspace indicator`, `Subagent activity`,
+`Status details display` (Popover or Dialog,
 default Popover) and `Collapse by default` (Subagent sessions, Top-level folders,
-or Everything), each with a status-tree preview card; it is disabled with a hint
-while Folder indicators is off.
+or Everything), each with its live preview card; these controls are disabled
+with a hint while Folder indicators is off. Status details no longer has a
+separate settings card.
 Under Folder colours: `Colour folder glyph` and `Colour Workspace title`.
 Under Comments: `Comment display` (a stock-shaped dropdown with `Dialog` and
 `Popover`, defaulting to `dialog`, with a live preview card for both modes),
