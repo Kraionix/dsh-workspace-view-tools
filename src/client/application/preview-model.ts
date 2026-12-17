@@ -137,7 +137,7 @@ export function buildPreviewTree(fixture: PreviewFixture, archivedFilter: ViewSt
       if (entry.subagents > 0) {
         const agentIds = Array.from({ length: entry.subagents }, (_, index) => `${entry.id}:sub:${index + 1}`)
         for (const agentId of agentIds) {
-          sessions.set(agentId, { id: agentId, origin: 'subagent', running: true })
+          sessions.set(agentId, { id: agentId, title: `${entry.title} subagent ${agentIds.indexOf(agentId) + 1}`, origin: 'subagent', running: true })
           statuses.set(agentId, { running: true })
         }
         projections.set(entry.id, { subagentIds: agentIds })

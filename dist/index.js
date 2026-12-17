@@ -36,6 +36,9 @@ var DEFAULT_SETTINGS = Object.freeze({
   featureComments: true,
   commentMarkdown: true,
   commentDisplay: "dialog",
+  commentMaxChars: 8192,
+  statusDisplay: "popover",
+  statusCollapse: "subagents",
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS
 });
@@ -46,16 +49,42 @@ var STORAGE_KEYS = Object.freeze({
   tags: "dsh.workspace.tags.v1",
   notes: "dsh.workspace.notes.v1",
   viewPrefix: "dsh.workspace.view.",
-  commentDisplay: "dsh.workspace.commentDisplay.v1"
+  commentDisplay: "dsh.workspace.commentDisplay.v1",
+  settingsCompat: "dsh.workspace.settings-compat.v1",
+  layout: "dsh.workspace.layout.v1"
 });
 var LIMITS = Object.freeze({
   paletteEntries: 24,
   tagEntries: 32,
   labelChars: 40,
-  noteChars: 2e3,
   statusRows: 50
 });
-var MAX_NOTE_LENGTH = LIMITS.noteChars;
+var NOTE_LIMITS = Object.freeze({ min: 256, max: 32768, default: DEFAULT_SETTINGS.commentMaxChars });
+var COMPAT_SETTINGS = Object.freeze([
+  "commentDisplay",
+  "statusDisplay",
+  "statusCollapse",
+  "commentMaxChars"
+]);
+var SETTINGS_FIELDS = Object.freeze([
+  "featurePins",
+  "featureArchiveHiding",
+  "featureIndicators",
+  "featureRootIndicator",
+  "featureSubagentActivity",
+  "featureFolderColors",
+  "folderColorGlyph",
+  "folderColorTitle",
+  "featureTags",
+  "featureComments",
+  "commentMarkdown",
+  "commentDisplay",
+  "commentMaxChars",
+  "statusDisplay",
+  "statusCollapse",
+  "palette",
+  "tagPalette"
+]);
 
 // src/host/config.ts
 var Config = Schema.object({
@@ -71,6 +100,9 @@ var Config = Schema.object({
   featureComments: Schema.boolean().default(true).volatile(),
   commentMarkdown: Schema.boolean().default(true).volatile(),
   commentDisplay: Schema.union([Schema.const("dialog"), Schema.const("popover")]).default("dialog").volatile(),
+  commentMaxChars: Schema.number().default(DEFAULT_SETTINGS.commentMaxChars).volatile(),
+  statusDisplay: Schema.union([Schema.const("dialog"), Schema.const("popover")]).default("popover").volatile(),
+  statusCollapse: Schema.union([Schema.const("all"), Schema.const("top-folders"), Schema.const("subagents")]).default("subagents").volatile(),
   palette: Schema.array(Schema.object({
     id: Schema.string(),
     label: Schema.string(),

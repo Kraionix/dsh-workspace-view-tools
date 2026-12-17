@@ -1,8 +1,8 @@
 /** Host-side Config schema: flat, every field volatile so the Client sees it. */
 
 import Schema from '@deepseek-ai/schemastery'
-import { DEFAULT_PALETTE, DEFAULT_TAGS } from '../shared/defaults.ts'
-import type { CommentDisplayMode, PaletteEntry, TagEntry } from '../shared/types.ts'
+import { DEFAULT_PALETTE, DEFAULT_SETTINGS, DEFAULT_TAGS } from '../shared/defaults.ts'
+import type { CommentDisplayMode, PaletteEntry, StatusCollapseMode, StatusDisplayMode, TagEntry } from '../shared/types.ts'
 
 /** The live plugin settings as the Host stores them. */
 export interface Config {
@@ -18,6 +18,9 @@ export interface Config {
   featureComments: boolean
   commentMarkdown: boolean
   commentDisplay: CommentDisplayMode
+  commentMaxChars: number
+  statusDisplay: StatusDisplayMode
+  statusCollapse: StatusCollapseMode
   palette: PaletteEntry[]
   tagPalette: TagEntry[]
 }
@@ -40,6 +43,9 @@ export const Config = Schema.object({
   featureComments: Schema.boolean().default(true).volatile(),
   commentMarkdown: Schema.boolean().default(true).volatile(),
   commentDisplay: Schema.union([Schema.const('dialog'), Schema.const('popover')]).default('dialog').volatile(),
+  commentMaxChars: Schema.number().default(DEFAULT_SETTINGS.commentMaxChars).volatile(),
+  statusDisplay: Schema.union([Schema.const('dialog'), Schema.const('popover')]).default('popover').volatile(),
+  statusCollapse: Schema.union([Schema.const('all'), Schema.const('top-folders'), Schema.const('subagents')]).default('subagents').volatile(),
   palette: Schema.array(Schema.object({
     id: Schema.string(),
     label: Schema.string(),

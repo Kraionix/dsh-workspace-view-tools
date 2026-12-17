@@ -2,6 +2,7 @@ import './setup.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { StoreTreePort } from '../../src/client/adapters/tree-store.ts'
+import { ViewStateWatcher } from '../../src/client/adapters/view-state.ts'
 import type { TreeSnapshot } from '../../src/shared/types.ts'
 
 test('normalizes native subagent projections and session running fallback', () => {
@@ -28,4 +29,20 @@ test('normalizes native subagent projections and session running fallback', () =
   assert.equal(snapshot.sessions.get('child')?.running, true)
   assert.equal(snapshot.workspaces[0]?.workspaceId, 'root')
   port.dispose()
+})
+
+test('view watcher emits only when the same-tab view key actually changes', () => {
+  localStorage.clear()
+  localStorage.setItem('dsh.workspace.view.v5', JSON.stringify({ groupBy: 'workspace-tree', archivedFilter: 'default' }))
+  let emits = 0
+  const watcher = new ViewStateWatcher(() => { emits += 1 })
+  watcher.start()
+  watcher.tick()
+  assert.equal(emits, 0)
+  localStorage.setItem('dsh.workspace.view.v5', JSON.stringify({ groupBy: 'flat', archivedFilter: 'default' }))
+  watcher.tick()
+  assert.equal(emits, 1)
+  watcher.tick()
+  assert.equal(emits, 1)
+  watcher.dispose()
 })

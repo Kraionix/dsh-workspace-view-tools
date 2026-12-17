@@ -56,7 +56,7 @@ test('preview controller helpers mutate only the local fixture', () => {
 test('every settings preview scenario renders one to three sessions with its feature enabled', () => {
   const draft = { ...DEFAULT_SETTINGS, palette: DEFAULT_SETTINGS.palette.map(entry => ({ ...entry })), tagPalette: DEFAULT_SETTINGS.tagPalette.map(entry => ({ ...entry })) }
   const ids = Object.keys(PREVIEW_SCENARIOS) as FeaturePreviewId[]
-  assert.equal(ids.length, 14)
+  assert.equal(ids.length, 17)
   for (const id of ids) {
     const { model, scenario, settings } = buildScenarioModel(id, draft, t)
     const sessions = model.fixture.workspaces.reduce((total, workspace) => total + workspace.sessions.length, 0)

@@ -107,6 +107,13 @@ export interface RawStatus {
   running?: boolean
 }
 
+/** Durable parent/child browsing address, as exposed by the Session Controller. */
+export interface RawSubagentAddress {
+  parentSessionId: string
+  childSessionId: string
+  mode: 'one-shot' | 'continuable' | 'unknown'
+}
+
 export interface ContextMenuItem {
   id: string
   label: string
@@ -143,10 +150,17 @@ export interface ClientContext {
   configForms: ConfigFormsService
   contextMenus?: ContextMenusService
   workspaces: { list: Observable<RawWorkspaces> }
-  sessions: { list: Observable<RawSessions> }
-  uiSession: { sessionStatus: Observable<Map<string, RawStatus>> }
+  sessions: {
+    list: Observable<RawSessions>
+    subagentAddress?(sessionId: string): RawSubagentAddress | undefined
+  }
+  uiSession: {
+    sessionStatus: Observable<Map<string, RawStatus>> & {
+      mark(sessionId: string, unread: boolean): Promise<void>
+    }
+  }
   uiWorkspace?: {
-    openSession(sessionId: string): void
+    openSession(target: string | RawSubagentAddress): void
     openWorkspace?(workspaceId: string): Promise<void>
   }
   modules: ModuleSystemService

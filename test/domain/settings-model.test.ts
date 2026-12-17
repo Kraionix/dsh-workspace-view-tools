@@ -2,12 +2,17 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_PALETTE, DEFAULT_TAGS } from '../../src/shared/defaults.ts'
 import { normalizeSettings } from '../../src/client/domain/settings-model.ts'
+import { isValidCommentMaxChars } from '../../src/client/domain/settings-model.ts'
+import { NOTE_LIMITS } from '../../src/shared/defaults.ts'
 
 test('empty input yields defaults', () => {
   const settings = normalizeSettings(undefined)
   assert.equal(settings.featurePins, true)
   assert.equal(settings.commentMarkdown, true)
   assert.equal(settings.commentDisplay, 'dialog')
+  assert.equal(settings.commentMaxChars, 8192)
+  assert.equal(settings.statusDisplay, 'popover')
+  assert.equal(settings.statusCollapse, 'subagents')
   assert.deepEqual(settings.palette, DEFAULT_PALETTE)
   assert.deepEqual(settings.tagPalette, DEFAULT_TAGS)
 })
@@ -62,4 +67,22 @@ test('the subagent and colour booleans default true and normalize independently'
   assert.equal(off.featureSubagentActivity, false)
   assert.equal(off.folderColorGlyph, false)
   assert.equal(off.folderColorTitle, true)
+})
+
+test('status and comment-limit settings normalize independently', () => {
+  const settings = normalizeSettings({
+    statusDisplay: 'dialog', statusCollapse: 'top-folders', commentMaxChars: 4096,
+  })
+  assert.equal(settings.statusDisplay, 'dialog')
+  assert.equal(settings.statusCollapse, 'top-folders')
+  assert.equal(settings.commentMaxChars, 4096)
+  const invalid = normalizeSettings({ statusDisplay: 'inline', statusCollapse: 'none', commentMaxChars: 10 })
+  assert.equal(invalid.statusDisplay, 'popover')
+  assert.equal(invalid.statusCollapse, 'subagents')
+  assert.equal(invalid.commentMaxChars, 8192)
+  assert.equal(isValidCommentMaxChars(NOTE_LIMITS.min), true)
+  assert.equal(isValidCommentMaxChars(NOTE_LIMITS.max), true)
+  assert.equal(isValidCommentMaxChars(NOTE_LIMITS.min - 1), false)
+  assert.equal(isValidCommentMaxChars(NOTE_LIMITS.max + 1), false)
+  assert.equal(isValidCommentMaxChars(1000.5), false)
 })

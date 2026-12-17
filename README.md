@@ -1,10 +1,10 @@
 # Workspace view tools
 
-Read-only Workspace sidebar enhancements for **DeepSeek Harness (DSH) 0.3.0-rc.2**.
+Workspace sidebar enhancements for **DeepSeek Harness (DSH) 0.3.0-rc.2** with one explicit native action: **Mark all as read** in Status details.
 
 > This branch keeps the native Workspace-row slot variant. It requires a DSH build that exposes the three Workspace-row child slots (fork branch `feat/workspace-row-slots`). The `main` branch uses contracted DOM injection and works on stock DSH 0.3.0-rc.2 without a fork.
 
-Workspace view tools adds pins, folder colours, emoji tags, local notes, status rollups, archive-aware visibility, and live settings previews to the DSH Workspace list. The live preview cards and the Interactive preview tab render one canonical Workspace preview that shares the production row widgets and matches the stock sidebar geometry. It never changes Workspace or Session data, archive state, or titles.
+Workspace view tools adds pins, folder colours, emoji tags, local notes, status rollups, archive-aware visibility, and live settings previews to the DSH Workspace list. The live preview cards and the Interactive preview tab render one canonical Workspace preview that shares the production row widgets and matches the stock sidebar geometry. It never changes Workspace archive state, titles, or Session content; the only Session-data change is clearing native unread markers when you press **Mark all as read**.
 
 ![Workspace view tools — Interactive preview tab](docs/assets/interactive-preview.png)
 
@@ -12,13 +12,13 @@ Workspace view tools adds pins, folder colours, emoji tags, local notes, status 
 
 ## Highlights
 
-- **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary.
+- **Status at rest** — the native Workspace status rollup, including running subagents, with a details tree and hover summary. Status details opens as a resizable dialog or compact popover, collapses folders and subagent sessions by default, shows subagent states, and offers **Mark all as read** for unread Sessions in the opened Workspace subtree.
 - **Pins** — local Workspace pins, a static resting indicator, a hover action, and pinned-first ordering (per sibling group in tree view, global in list view).
 - **Folder colours** — seven editable light/dark colour pairs for the folder glyph and/or Workspace title.
-- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit and Delete actions.
+- **Tags and comments** — one configurable emoji tag and one local note per Workspace; comments render safe Markdown, GFM tables, and KaTeX. The **Comment display** setting opens a saved comment in the modal dialog or a compact, scrollable popover with Edit, confirmed Delete, and a configurable length limit. Comment and status surfaces can be resized from the bottom-right grip, and the sizes persist locally.
 - **Archive-aware folders** — hide and dim Workspaces whose own Sessions are archived, while keeping pinned rows visible.
 - **Native-slot integration** — status, tag/comment controls, pins, hover actions, and hover status lines use the three native Workspace-row child slots; a narrow DOM enhancer applies only folder/title colour, archive hide/dim, and pinned-first CSS order.
-- **One canonical Workspace preview** — every feature row, nested switch, palette editor, and tag editor includes a compact live preview of the same Workspace preview used by the Interactive preview tab. Both render the shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry over one synthetic fixture; the larger tab adds row menus, overlays, and demo-only toolbar controls.
+- **One canonical Workspace preview** — every feature row, nested setting, status-details control, palette editor, and tag editor includes a compact live preview over one synthetic fixture. Workspace cards render the same canonical preview as the Interactive preview tab with shared row widgets, production DOM hooks, and the stock 32px row / 14px title / 36px header geometry; status previews render the production status tree; the larger tab adds row menus, overlays, and demo-only toolbar controls.
 
 ## Requirements
 
@@ -74,15 +74,16 @@ The plugin adds **Settings → Workspace view tools**, with two top tabs:
 
 ### Settings tab
 
-The Settings tab keeps the feature switches, nested sub-settings, palette editor, tag editor, and Save/Discard bar. Every feature row, nested switch, palette editor, and tag editor includes a compact live preview card of the canonical synthetic Workspace tree with one to three Session rows. Cards are inert viewports of the same preview component and row widgets used by the Interactive preview tab; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
+The Settings tab keeps the feature switches, nested sub-settings, status-details controls, palette editor, tag editor, and Save/Discard bar. Every feature row, nested setting, status-details control, palette editor, and tag editor includes a compact live preview card over the synthetic fixture with one to three Session rows. Cards are inert viewports of the same preview components used by the Interactive preview tab; they follow the draft settings and theme, mute when their feature is off, and never read real Workspace data.
 
 ![Settings tab with live preview cards](docs/assets/settings-cards.png)
 
 *The Settings tab shows the canonical Workspace preview in the Pins card; the screenshot uses only synthetic data.*
 
 - **Folder indicators** — `Root workspace indicator` and `Subagent activity`.
+- **Status details** — `Status details display` (Popover or Dialog, default Popover) and `Collapse by default` (Subagent sessions, Top-level folders, or Everything). The root Workspace always starts open; manual chevron toggles are local to the open window. This card is disabled while Folder indicators is off.
 - **Folder colours** — `Colour folder glyph` and `Colour Workspace title`.
-- **Comments** — `Comment display` (Dialog or Popover dropdown) and `Render Markdown`. The popover is view-only; `Edit` still opens the modal editor directly in edit mode.
+- **Comments** — `Comment display` (Dialog or Popover dropdown, default Dialog), `Comment length limit` (default 8192 characters, range 256–32768), and `Render Markdown`. The popover is view-only; `Edit` still opens the modal editor directly in edit mode. Stored comments longer than a lowered limit remain readable and require shortening before saving an edit.
 - **Archive-aware folders** — top-level switch.
 - **Folder colours** and **Tags** stay separate collapsible editor cards and grey out when their feature is off.
 
@@ -102,17 +103,20 @@ The **Interactive preview** tab renders the same canonical preview as a larger, 
 
 - **Native slots** — `NativeSlotSource` registers status, tag/comment/pin widgets, hover actions, and hover details through `sidebar.workspaces.workspace.row.trailing`, `...row.action`, `...row.hover`, and `shell.overlay` (stylesheet and popovers). Row components subscribe to the runtime with `useSyncExternalStore`.
 - **Narrow DOM enhancer** — `DomRowSurface` is the only module touching shipped row markup. It selects only `[data-row-key^="workspace:"][role="treeitem"]` and `[class*="groupSection"]` and applies contracted presentation hooks (`data-wvt-*`, `wvt-hidden`, `wvt-dim`, CSS `order`); it clears all hooks on suspension or disposal.
-- **One visual kit** — `src/client/ui/workspace/row-widgets.tsx` holds the shared presentational status, tag, comment, pin indicator, and pin action widgets. Feature modules only register behavior and menus; `DomRowSurface` (and the slot branch) render the same widgets as the preview. `WorkspacePreview` is the single Workspace row/tree shell; it speaks the production DOM contract (`data-wvt-row`, colour attributes, `.wvt-resting`, `.wvt-actions`, widget classes), uses the standard DSH sidebar fill with the standard translucent material backdrop blur, and reads `WORKSPACE_VIEW_METRICS` (32px rows, 14px/20px titles, 16×20px leading slot, 36px header, 28px header buttons). `PreviewFrame` owns the compact/full viewport; `preview-model.ts` owns the one synthetic fixture and local-only preview transitions, and `preview-scenarios.ts` declares each card's fixture slice and feature variation.
+- **One visual kit** — `src/client/ui/workspace/row-widgets.tsx` holds the shared presentational status, tag, comment, pin indicator, and pin action widgets. Feature modules only register behavior and menus; native slot components render the same widgets as the preview. `WorkspacePreview` is the single Workspace row/tree shell; it speaks the production DOM contract (`data-wvt-row`, colour attributes, `.wvt-resting`, `.wvt-actions`, widget classes), uses the standard DSH sidebar fill with the standard translucent material backdrop blur, and reads `WORKSPACE_VIEW_METRICS` (32px rows, 14px/20px titles, 16×20px leading slot, 36px header, 28px header buttons). `PreviewFrame` owns the compact/full viewport; `preview-model.ts` owns the one synthetic fixture and local-only preview transitions, and `preview-scenarios.ts` declares each card's fixture slice and feature variation.
 - **Public slots** — the stock `settings.section` and `settings.section.icon` slots register the settings page; `shell.overlay` owns the plugin stylesheet and popovers; the three native Workspace-row child slots own in-row widgets.
 - **Fail-closed contract gate** — features activate only when settings, a tree snapshot, all three native row slots, and an active decoration mode are present. There is no compatibility allow-list or forced mode.
 - **No shadow sidebar or monkey patch** — the plugin does not shadow the sidebar, fork DSH, or patch shipped modules.
+- **View-mode and tree reactivity** — the plugin watches the shipped `dsh.workspace.view.<version>` key for same-tab changes and refreshes native slot widgets and row decorations, so switching between tree, list, and flat views updates the sidebar without a reload.
 
 ## Privacy and local data
 
-Workspace view tools is read-only toward DSH data:
+Workspace view tools is read-only toward DSH data except for one explicit user action:
 
 - No Host-side persistence of Workspace, Session, archive, or title data.
-- Pins, colours, tags, and notes live only in browser `localStorage` under `dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and `dsh.workspace.notes.v1`. While a running Host schema predates `commentDisplay`, that display mode uses the local `dsh.workspace.commentDisplay.v1` compatibility cache.
+- **Mark all as read** calls the public `uiSession.sessionStatus.mark(sessionId, false)` service for unread Sessions in the opened Workspace subtree, including subagents and excluding archived Sessions, only when you press it. It writes no Session storage directly.
+- Pins, colours, tags, and notes live only in browser `localStorage` under `dsh.workspace.pins.v1`, `dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and `dsh.workspace.notes.v1`. Overlay sizes live under `dsh.workspace.layout.v1`.
+- While a running Host schema predates a setting, that value uses the local `dsh.workspace.settings-compat.v1` cache (and the existing `dsh.workspace.commentDisplay.v1` key for the legacy comment-display value); the unsupported fields are omitted from Host writes until the schema exposes them.
 - The newest `dsh.workspace.view.<version>` key is read for the current view mode and never written.
 - Settings previews and the Interactive preview tab use synthetic fixtures only; screenshots in this README contain no real Workspace data.
 - Comment Markdown never injects raw HTML, never fetches remote images, and allows only `http`, `https`, and `mailto` links.
@@ -124,7 +128,7 @@ All commands run from the repository root:
 ```sh
 npm install
 npm run typecheck
-npm test              # 51 domain/application tests + 23 jsdom adapter tests
+npm test              # domain/application tests + jsdom adapter tests
 npm run build         # dist/index.js and dist/client.js
 node scripts/smoke-dist.mjs
 npm run check         # typecheck + tests + build

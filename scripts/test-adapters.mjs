@@ -27,5 +27,9 @@ for (const name of entries) {
   })
 }
 
-const run = spawnSync(process.execPath, ['--test', ...entries.map(name => join(outdir, `${name}.test.mjs`))], { cwd: root, stdio: 'inherit' })
+const run = spawnSync(process.execPath, [
+  '--max-old-space-size=512',
+  '--import', join(root, 'scripts/test-jsdom-setup.mjs'),
+  '--test', ...entries.map(name => join(outdir, `${name}.test.mjs`)),
+], { cwd: root, stdio: 'inherit' })
 process.exit(run.status ?? 1)

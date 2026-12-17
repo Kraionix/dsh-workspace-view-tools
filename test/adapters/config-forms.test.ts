@@ -64,3 +64,26 @@ test('writes commentDisplay through the Host once the schema exposes it', async 
   assert.equal(localStorage.getItem(STORAGE_KEYS.commentDisplay), null)
   port.dispose()
 })
+
+test('keeps new status and comment-limit settings locally until the Host schema exposes them', async () => {
+  localStorage.clear()
+  const { ctx, calls } = fakeContext(
+    { uid: 1, refs: { 1: { type: 'object', dict: { featurePins: 2 } } } },
+    { featurePins: true },
+  )
+  const port = new ConfigFormSettingsPort(ctx)
+  const accepted = await port.write([
+    { op: 'set', path: ['statusDisplay'], value: 'dialog' },
+    { op: 'set', path: ['statusCollapse'], value: 'all' },
+    { op: 'set', path: ['commentMaxChars'], value: 4096 },
+    { op: 'set', path: ['commentMaxChars'], value: 12 },
+  ], 4)
+  assert.equal(accepted, true)
+  assert.equal(calls.length, 0)
+  const value = port.getSnapshot().value as Record<string, unknown>
+  assert.equal(value.statusDisplay, 'dialog')
+  assert.equal(value.statusCollapse, 'all')
+  assert.equal(value.commentMaxChars, 4096)
+  assert.equal(localStorage.getItem(STORAGE_KEYS.settingsCompat), JSON.stringify({ version: 1, values: { statusDisplay: 'dialog', statusCollapse: 'all', commentMaxChars: 4096 } }))
+  port.dispose()
+})

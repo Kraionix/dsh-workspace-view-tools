@@ -7,6 +7,7 @@ import type { FeatureActions } from '../../application/actions.ts'
 import { buildScenarioModel, type FeaturePreviewId } from '../../application/preview-scenarios.ts'
 import { PreviewFrame } from '../workspace/preview-frame.tsx'
 import { WorkspacePreview } from '../workspace/workspace-preview.tsx'
+import { StatusTree } from '../popovers/StatusTree.tsx'
 
 export type SettingsPreviewId = FeaturePreviewId
 
@@ -32,6 +33,40 @@ const STATIC_ACTIONS: FeatureActions = {
 export function SettingsPreview(props: SettingsPreviewProps): React.ReactNode {
   const { model, scenario, settings } = buildScenarioModel(props.id, props.draft, props.t)
   const ariaLabel = props.t('settings.previewAria', { label: props.label })
+  if (props.id === 'status-display' || props.id === 'status-collapse') {
+    const root = model.projection.rows.get('ws-projects') ?? model.projection.rows.get('ws-design')
+    if (root !== undefined) {
+      return (
+        <PreviewFrame
+          variant="compact"
+          className={'is-status-preview is-' + props.draft.statusDisplay}
+          previewId={props.id}
+          role="img"
+          ariaLabel={ariaLabel}
+          muted={props.muted === true}
+          inert
+        >
+          <div
+            className={'wvt-status-preview is-' + props.draft.statusDisplay}
+            data-status-display={props.draft.statusDisplay}
+            data-status-collapse={props.draft.statusCollapse}
+          >
+            <StatusTree
+              root={root}
+              rows={model.projection.rows}
+              tree={model.tree}
+              collapse={props.draft.statusCollapse}
+              includeSubagents={props.draft.featureSubagentActivity}
+              preview
+              t={props.t}
+              focusWorkspace={() => {}}
+              openSession={() => {}}
+            />
+          </div>
+        </PreviewFrame>
+      )
+    }
+  }
   return (
     <PreviewFrame
       variant="compact"

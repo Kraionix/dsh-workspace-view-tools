@@ -1,14 +1,20 @@
-/** The overlay router: status details (anchored), comment dialog/popover, tag menu. */
+/** The overlay router: status details (anchored or dialog), comment dialog/popover, tag menu. */
 
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
-import type { CommentDisplayMode, PaletteEntry, RowModel, TagEntry } from '../../../shared/types.ts'
+import type {
+  CommentDisplayMode, PaletteEntry, PluginSettings, RowModel, StatusCollapseMode, StatusDisplayMode, TagEntry, TreeSnapshot,
+} from '../../../shared/types.ts'
+import { buildStatusTree, collectUnreadSessionIds } from '../../domain/status-tree.ts'
+import type { LayoutPort } from '../../ports/layout-port.ts'
 import { CommentPopover } from '../CommentPopover.tsx'
 import { CommentsDialog } from '../CommentsDialog.tsx'
 import { TagMenu } from '../TagMenu.tsx'
+import { Button } from '../stock/Button.tsx'
 import { ColorMenu } from './ColorMenu.tsx'
 import { MenuCard } from './MenuCard.tsx'
 import { StatusTree } from './StatusTree.tsx'
+import { DialogShell } from '../DialogShell.tsx'
 
 export type Overlay =
   | { kind: 'status'; workspaceId: string; anchor?: HTMLElement }
@@ -25,33 +31,130 @@ export interface OverlayActions {
   setColor(workspaceId: string, colorId: string | undefined): void
   focusWorkspace(id: string): void
   openSession(id: string): void
+  markRead(sessionId: string): Promise<void>
 }
 
-function StatusOverlay(props: {
-  overlay: Extract<Overlay, { kind: 'status' }>
-  rows: ReadonlyMap<string, RowModel>
-  t: Translate
-  actions: OverlayActions
+interface StatusDetailsProps {
+  readonly overlay: Extract<Overlay, { kind: 'status' }>
+  readonly rows: ReadonlyMap<string, RowModel>
+  readonly tree?: TreeSnapshot
+  readonly display: StatusDisplayMode
+  readonly collapse: StatusCollapseMode
+  readonly includeSubagents: boolean
+  readonly t: Translate
+  readonly actions: OverlayActions
+  readonly layout?: Pick<LayoutPort, 'read' | 'write'>
+}
+
+function StatusDetailsBody(props: {
+  readonly root: RowModel
+  readonly rows: ReadonlyMap<string, RowModel>
+  readonly tree?: TreeSnapshot
+  readonly collapse: StatusCollapseMode
+  readonly includeSubagents: boolean
+  readonly t: Translate
+  readonly actions: OverlayActions
 }): React.ReactNode {
-  const { overlay, rows, t, actions } = props
-  const row = rows.get(overlay.workspaceId)
-  if (row === undefined) return null
+  const { root, rows, tree, collapse, includeSubagents, t, actions } = props
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const details = useMemo(
+    () => buildStatusTree(root.id, rows, tree === undefined ? undefined : { tree, includeSubagents }),
+    [root.id, rows, tree, includeSubagents],
+  )
+  const unread = useMemo(
+    () => (details === undefined || tree === undefined
+      ? []
+      : collectUnreadSessionIds(details, tree.statuses, tree.archivedSessionIds)),
+    [details, tree],
+  )
+  const markAll = async (): Promise<void> => {
+    if (busy || unread.length === 0) return
+    setBusy(true)
+    setFailed(false)
+    const results = await Promise.allSettled(unread.map(id => actions.markRead(id)))
+    if (results.some(result => result.status === 'rejected')) setFailed(true)
+    setBusy(false)
+  }
   return (
-    <MenuCard
-      anchor={overlay.anchor}
-      width={340}
-      role="dialog"
-      ariaLabel={t('status.details')}
-      className="wvt-popover-status"
-      onClose={actions.close}
-    >
+    <>
       <StatusTree
-        root={row}
+        root={root}
         rows={rows}
+        {...(tree === undefined ? {} : { tree })}
+        collapse={collapse}
+        includeSubagents={includeSubagents}
         t={t}
         focusWorkspace={id => { actions.close(); actions.focusWorkspace(id) }}
         openSession={id => { actions.close(); actions.openSession(id) }}
       />
+      <div className="wvt-status-actions">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={busy || unread.length === 0}
+          onClick={() => { void markAll() }}
+        >
+          {busy
+            ? t('status.markingRead')
+            : t('status.markAllReadWithCount', { count: unread.length })}
+        </Button>
+        {failed ? <span className="wvt-status-error" role="status">{t('status.markReadFailed')}</span> : null}
+      </div>
+    </>
+  )
+}
+
+function StatusOverlay(props: StatusDetailsProps): React.ReactNode {
+  const { overlay, rows, tree, display, collapse, includeSubagents, t, actions, layout } = props
+  const row = rows.get(overlay.workspaceId)
+  if (row === undefined) return null
+  const body = (
+    <StatusDetailsBody
+      root={row}
+      rows={rows}
+      {...(tree === undefined ? {} : { tree })}
+      collapse={collapse}
+      includeSubagents={includeSubagents}
+      t={t}
+      actions={actions}
+    />
+  )
+  if (display === 'dialog') {
+    return (
+      <DialogShell
+        title={t('status.details')}
+        closeLabel={t('common.close')}
+        onClose={actions.close}
+        className="wvt-status-dialog"
+        resizable
+        surfaceId="status-dialog"
+        {...(layout === undefined ? {} : { layout })}
+        defaultSize={{ width: 480, height: 520 }}
+        minWidth={320}
+        minHeight={260}
+        resizeLabel={t('common.resize')}
+      >
+        {body}
+      </DialogShell>
+    )
+  }
+  return (
+    <MenuCard
+      anchor={overlay.anchor}
+      role="dialog"
+      ariaLabel={t('status.details')}
+      className="wvt-popover-status"
+      resizable
+      surfaceId="status-popover"
+      {...(layout === undefined ? {} : { layout })}
+      defaultSize={{ width: 360, height: 420 }}
+      minWidth={260}
+      minHeight={220}
+      resizeLabel={t('common.resize')}
+      onClose={actions.close}
+    >
+      {body}
     </MenuCard>
   )
 }
@@ -63,6 +166,12 @@ export function OverlayLayer(props: {
   palette: readonly PaletteEntry[]
   markdown: boolean
   commentDisplay: CommentDisplayMode
+  commentMaxChars: number
+  statusDisplay: StatusDisplayMode
+  statusCollapse: StatusCollapseMode
+  includeSubagents: boolean
+  tree?: TreeSnapshot
+  layout?: Pick<LayoutPort, 'read' | 'write'>
   t: Translate
   actions: OverlayActions
 }): React.ReactNode {
@@ -78,6 +187,7 @@ export function OverlayLayer(props: {
           t={t}
           markdown={props.markdown}
           {...(overlay.anchor === undefined ? {} : { anchor: overlay.anchor })}
+          {...(props.layout === undefined ? {} : { layout: props.layout })}
           onClose={actions.close}
           onEdit={() => { actions.editNote(row.id) }}
           onDelete={() => { actions.deleteNote(row.id); actions.close() }}
@@ -89,7 +199,9 @@ export function OverlayLayer(props: {
         row={row}
         t={t}
         markdown={props.markdown}
+        maxChars={props.commentMaxChars}
         initialMode={editing ? 'edit' : 'read'}
+        {...(props.layout === undefined ? {} : { layout: props.layout })}
         onClose={actions.close}
         onSave={text => actions.saveNote(row.id, text)}
         onDelete={() => actions.deleteNote(row.id)}
@@ -136,5 +248,17 @@ export function OverlayLayer(props: {
       </MenuCard>
     )
   }
-  return <StatusOverlay overlay={overlay} rows={rows} t={t} actions={actions} />
+  return (
+    <StatusOverlay
+      overlay={overlay}
+      rows={rows}
+      {...(props.tree === undefined ? {} : { tree: props.tree })}
+      display={props.statusDisplay}
+      collapse={props.statusCollapse}
+      includeSubagents={props.includeSubagents}
+      t={t}
+      actions={actions}
+      {...(props.layout === undefined ? {} : { layout: props.layout })}
+    />
+  )
 }

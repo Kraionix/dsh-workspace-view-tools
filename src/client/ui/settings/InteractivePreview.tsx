@@ -1,12 +1,12 @@
 /** The Interactive preview tab: one canonical Workspace preview driven by local model state. */
 
 import React, { useMemo, useState } from 'react'
-import { LIMITS } from '../../../shared/defaults.ts'
 import type { Translate } from '../../../shared/i18n.ts'
 import type { PluginSettings } from '../../../shared/types.ts'
 import { totalCounts } from '../../domain/status-rollup.ts'
-import { allPreviewFeaturesOff, buildPreviewModel, createPreviewFixture, cyclePreviewSessionState, togglePreviewPin, togglePreviewSessionArchive, updatePreviewWorkspace, type PreviewFixture } from '../../application/preview-model.ts'
+import { allPreviewFeaturesOff, buildPreviewModel, createPreviewFixture, cyclePreviewSessionState, togglePreviewPin, togglePreviewSessionArchive, updatePreviewSession, updatePreviewWorkspace, type PreviewFixture } from '../../application/preview-model.ts'
 import type { FeatureActions } from '../../application/actions.ts'
+import type { SurfaceId, SurfaceSize } from '../../ports/layout-port.ts'
 import type { Overlay, OverlayActions } from '../popovers/Overlays.tsx'
 import { OverlayLayer } from '../popovers/Overlays.tsx'
 import { MenuCard } from '../popovers/MenuCard.tsx'
@@ -69,6 +69,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
   const [collapsedIds, setCollapsedIds] = useState<ReadonlySet<string>>(() => new Set())
   const [overlay, setOverlay] = useState<Overlay | undefined>()
   const [menu, setMenu] = useState<PreviewMenuState | undefined>()
+  const [layoutSizes, setLayoutSizes] = useState<Partial<Record<SurfaceId, SurfaceSize>>>({})
 
   const settings = disabledAll ? allPreviewFeaturesOff(draft) : draft
   const model = useMemo(
@@ -82,7 +83,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
   const overlayActions: OverlayActions = {
     close: () => setOverlay(undefined),
     saveNote: (workspaceId, text) => {
-      patchWorkspace(workspaceId, { note: { text: text.slice(0, LIMITS.noteChars), updatedAt: Date.now() } })
+      patchWorkspace(workspaceId, { note: { text: text.slice(0, draft.commentMaxChars), updatedAt: Date.now() } })
     },
     deleteNote: (workspaceId) => { patchWorkspace(workspaceId, { note: undefined }) },
     editNote: (workspaceId) => { setOverlay({ kind: 'note', workspaceId, mode: 'edit' }) },
@@ -90,6 +91,15 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
     setColor: (workspaceId, colorId) => { patchWorkspace(workspaceId, { colorId }) },
     focusWorkspace: (workspaceId) => { setOverlay(undefined); setSelectedId(workspaceId) },
     openSession: (sessionId) => { setOverlay(undefined); setSelectedId(`session:${sessionId}`) },
+    markRead: async (sessionId) => {
+      setFixture(current => {
+        for (const workspace of current.workspaces) {
+          const entry = workspace.sessions.find(session => session.id === sessionId)
+          if (entry !== undefined) return updatePreviewSession(current, workspace.id, sessionId, { state: 'idle' })
+        }
+        return current
+      })
+    },
   }
   const featureActions: FeatureActions = {
     togglePin: (workspaceId) => setFixture(current => togglePreviewPin(current, workspaceId)),
@@ -241,6 +251,15 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               palette={settings.palette}
               markdown={settings.commentMarkdown}
               commentDisplay={settings.commentDisplay}
+              commentMaxChars={settings.commentMaxChars}
+              statusDisplay={settings.statusDisplay}
+              statusCollapse={settings.statusCollapse}
+              includeSubagents={settings.featureSubagentActivity}
+              tree={model.tree}
+              layout={{
+                read: id => layoutSizes[id],
+                write: (id, size) => { setLayoutSizes(current => ({ ...current, [id]: size })) },
+              }}
               t={t}
               actions={overlayActions}
             />

@@ -2,6 +2,8 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import type { LayoutPort, SurfaceId, SurfaceSize } from '../../ports/layout-port.ts'
+import { ResizeGrip, useResizable } from '../ResizableSurface.tsx'
 
 export interface MenuCardProps {
   anchor?: HTMLElement
@@ -14,6 +16,16 @@ export interface MenuCardProps {
   role?: 'dialog' | 'menu'
   ariaLabel: string
   className?: string
+  /** Enable the bottom-right resize grip and persist the size when a layout port is supplied. */
+  resizable?: boolean
+  surfaceId?: SurfaceId
+  layout?: Pick<LayoutPort, 'read' | 'write'>
+  defaultSize?: SurfaceSize
+  minWidth?: number
+  minHeight?: number
+  maxWidth?: number
+  maxHeight?: number
+  resizeLabel?: string
   onClose(): void
   children: React.ReactNode
 }
@@ -22,6 +34,20 @@ const MARGIN = 8
 
 export function MenuCard(props: MenuCardProps): React.ReactNode {
   const { anchor, width, gap = 6, placement = 'side', role = 'dialog', ariaLabel, onClose } = props
+  const resizable = props.resizable === true
+  const initial = resizable && props.surfaceId !== undefined ? props.layout?.read(props.surfaceId) : undefined
+  const resize = useResizable({
+    defaultSize: props.defaultSize ?? { width: width ?? 340, height: 280 },
+    minWidth: props.minWidth ?? 220,
+    minHeight: props.minHeight ?? 160,
+    ...(props.maxWidth === undefined ? {} : { maxWidth: props.maxWidth }),
+    ...(props.maxHeight === undefined ? {} : { maxHeight: props.maxHeight }),
+    ...(initial === undefined ? {} : { initial }),
+    ...(props.resizeLabel === undefined ? {} : { label: props.resizeLabel }),
+    onCommit: size => {
+      if (resizable && props.surfaceId !== undefined) props.layout?.write(props.surfaceId, size)
+    },
+  })
   const ref = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
@@ -98,12 +124,17 @@ export function MenuCard(props: MenuCardProps): React.ReactNode {
   return createPortal(
     <div
       ref={ref}
-      className={'wvt-popover ' + (props.className ?? '')}
+      className={'wvt-popover ' + (props.className ?? '') + (resizable ? ' is-resizable' : '')}
       role={role}
       aria-label={ariaLabel}
-      style={{ left: position.left, top: position.top, ...(width === undefined ? {} : { width }) }}
+      style={{
+        left: position.left,
+        top: position.top,
+        ...(resizable ? resize.style : width === undefined ? {} : { width }),
+      }}
     >
       {props.children}
+      {resizable ? <ResizeGrip gripProps={resize.gripProps} /> : null}
     </div>,
     document.body,
   )

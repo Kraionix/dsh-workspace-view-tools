@@ -3,6 +3,7 @@
 import React from 'react'
 import type { Translate } from '../../shared/i18n.ts'
 import type { RowModel } from '../../shared/types.ts'
+import type { LayoutPort } from '../ports/layout-port.ts'
 import { CommentCard } from './CommentCard.tsx'
 import { MenuCard } from './popovers/MenuCard.tsx'
 
@@ -11,13 +12,14 @@ export interface CommentPopoverProps {
   readonly t: Translate
   readonly markdown: boolean
   readonly anchor?: HTMLElement
+  readonly layout?: Pick<LayoutPort, 'read' | 'write'>
   onClose(): void
   onEdit(): void
   onDelete(): void
 }
 
 export function CommentPopover(props: CommentPopoverProps): React.ReactNode {
-  const { row, t, markdown, anchor, onClose, onEdit, onDelete } = props
+  const { row, t, markdown, anchor, layout, onClose, onEdit, onDelete } = props
   return (
     <MenuCard
       anchor={anchor}
@@ -25,6 +27,13 @@ export function CommentPopover(props: CommentPopoverProps): React.ReactNode {
       role="dialog"
       ariaLabel={t('note.title')}
       className="wvt-popover-comment"
+      resizable
+      surfaceId="comment-popover"
+      {...(layout === undefined ? {} : { layout })}
+      defaultSize={{ width: 340, height: 280 }}
+      minWidth={240}
+      minHeight={180}
+      resizeLabel={t('common.resize')}
       onClose={onClose}
     >
       <CommentCard

@@ -1,14 +1,11 @@
 /** SettingsPort over the Client config-form service, with namespace discovery. */
 
-import { STORAGE_KEYS } from '../../shared/defaults.ts'
+import { COMPAT_SETTINGS, STORAGE_KEYS, normalizeCompatValue, type CompatSetting } from '../../shared/defaults.ts'
 import { PACKAGE_NAME, ROW_ID } from '../../shared/identity.ts'
-import type { CommentDisplayMode } from '../../shared/types.ts'
 import type { ClientContext, ConfigFormLike } from '../context.ts'
 import type { SettingsPort, SettingsSnapshot } from '../ports/settings-port.ts'
 
 const SENTINEL_FIELD = 'featurePins'
-const COMMENT_DISPLAY_FIELD = 'commentDisplay'
-
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
 /** The row config namespace, or the profile row id when discovery fails. */
@@ -35,21 +32,52 @@ function schemaHasField(schema: unknown, field: string): boolean {
   return dict !== undefined && Object.hasOwn(dict, field)
 }
 
-function readLocalCommentDisplay(storage: StorageLike): CommentDisplayMode | undefined {
+function readJson(storage: StorageLike, key: string): unknown {
   try {
-    const raw = storage.getItem(STORAGE_KEYS.commentDisplay)
+    const raw = storage.getItem(key)
     if (raw === null) return undefined
-    const parsed: unknown = JSON.parse(raw)
-    const value = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as { value?: unknown }).value
-      : parsed
-    return value === 'dialog' || value === 'popover' ? value : undefined
+    return JSON.parse(raw) as unknown
   } catch {
     return undefined
   }
 }
 
-function writeLocalCommentDisplay(storage: StorageLike, value: CommentDisplayMode): void {
+function readLegacyCommentDisplay(storage: StorageLike): unknown {
+  const parsed = readJson(storage, STORAGE_KEYS.commentDisplay)
+  if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    return (parsed as { value?: unknown }).value
+  }
+  return parsed
+}
+
+function readCompatValues(storage: StorageLike): Record<string, unknown> {
+  const parsed = readJson(storage, STORAGE_KEYS.settingsCompat)
+  const values = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+    ? (parsed as { values?: unknown }).values
+    : undefined
+  const result: Record<string, unknown> = {}
+  if (values !== null && typeof values === 'object' && !Array.isArray(values)) {
+    for (const field of COMPAT_SETTINGS) {
+      const value = normalizeCompatValue(field, (values as Record<string, unknown>)[field])
+      if (value !== undefined) result[field] = value
+    }
+  }
+  if (result.commentDisplay === undefined) {
+    const legacy = normalizeCompatValue('commentDisplay', readLegacyCommentDisplay(storage))
+    if (legacy !== undefined) result.commentDisplay = legacy
+  }
+  return result
+}
+
+function writeCompatValues(storage: StorageLike, values: Record<string, unknown>): void {
+  try {
+    storage.setItem(STORAGE_KEYS.settingsCompat, JSON.stringify({ version: 1, values }))
+  } catch {
+    // Storage may be full or disabled; the in-memory snapshot stays authoritative.
+  }
+}
+
+function writeLegacyCommentDisplay(storage: StorageLike, value: unknown): void {
   try {
     storage.setItem(STORAGE_KEYS.commentDisplay, JSON.stringify({ version: 1, value }))
   } catch {
@@ -69,7 +97,7 @@ export class ConfigFormSettingsPort implements SettingsPort {
   private offForm: () => void
   private readonly offDescribe: () => void
   private readonly onStorage = (event: StorageEvent): void => {
-    if (event.key === STORAGE_KEYS.commentDisplay || event.key === null) this.emit()
+    if (event.key === STORAGE_KEYS.commentDisplay || event.key === STORAGE_KEYS.settingsCompat || event.key === null) this.emit()
   }
 
   constructor(private readonly ctx: ClientContext, storage: StorageLike = localStorage) {
@@ -90,16 +118,20 @@ export class ConfigFormSettingsPort implements SettingsPort {
   getSnapshot(): SettingsSnapshot {
     const snapshot = this.form.getSnapshot()
     const value = snapshot.value
-    const local = !this.hostSupportsCommentDisplay() && snapshot.status === 'ready'
-      && value !== null && typeof value === 'object' && !Array.isArray(value)
-      ? readLocalCommentDisplay(this.storage)
-      : undefined
+    const fallback = snapshot.status === 'ready' && value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? readCompatValues(this.storage)
+      : {}
+    const merged: Record<string, unknown> = {}
+    for (const field of COMPAT_SETTINGS) {
+      if (this.hostSupportsField(field) || fallback[field] === undefined) continue
+      merged[field] = fallback[field]
+    }
     return {
       status: snapshot.status,
       ...(value === undefined ? {} : {
-        value: local === undefined
+        value: Object.keys(merged).length === 0 || value === null || typeof value !== 'object' || Array.isArray(value)
           ? value
-          : { ...(value as Record<string, unknown>), [COMMENT_DISPLAY_FIELD]: local },
+          : { ...(value as Record<string, unknown>), ...merged },
       }),
       ...(snapshot.revision === undefined ? {} : { revision: snapshot.revision }),
       writable: snapshot.writable,
@@ -112,19 +144,29 @@ export class ConfigFormSettingsPort implements SettingsPort {
   }
 
   async write(ops: readonly { op: 'set'; path: (string | number)[]; value: unknown }[], revision?: number): Promise<boolean> {
-    if (this.hostSupportsCommentDisplay()) return this.form.mutate(ops, revision)
-    const localOps = ops.filter(op => op.path.length === 1 && op.path[0] === COMMENT_DISPLAY_FIELD)
-    const hostOps = ops.filter(op => !(op.path.length === 1 && op.path[0] === COMMENT_DISPLAY_FIELD))
+    const localOps = ops.filter(op => op.path.length === 1 && this.isUnsupportedCompatField(op.path[0]))
+    const hostOps = ops.filter(op => !localOps.includes(op))
     if (hostOps.length > 0) {
       const accepted = await this.form.mutate(hostOps, revision)
       if (!accepted) return false
     }
-    const last = localOps[localOps.length - 1]?.value
-    if (last === 'dialog' || last === 'popover') {
-      writeLocalCommentDisplay(this.storage, last)
+    let changed = false
+    if (localOps.length > 0) {
+      const values = readCompatValues(this.storage)
+      for (const op of localOps) {
+        const field = op.path[0] as CompatSetting
+        const value = normalizeCompatValue(field, op.value)
+        if (value === undefined) continue
+        values[field] = value
+        if (field === 'commentDisplay') writeLegacyCommentDisplay(this.storage, value)
+        changed = true
+      }
+      if (changed) writeCompatValues(this.storage, values)
+    }
+    if (changed) {
       this.emit()
     }
-    return true
+    return hostOps.length > 0 || changed || localOps.length === 0
   }
 
   dispose(): void {
@@ -134,11 +176,17 @@ export class ConfigFormSettingsPort implements SettingsPort {
     this.listeners.clear()
   }
 
-  private hostSupportsCommentDisplay(): boolean {
+  private isUnsupportedCompatField(field: string | number | undefined): field is CompatSetting {
+    return typeof field === 'string'
+      && (COMPAT_SETTINGS as readonly string[]).includes(field)
+      && !this.hostSupportsField(field as CompatSetting)
+  }
+
+  private hostSupportsField(field: CompatSetting): boolean {
     try {
       const namespaces = this.ctx.configForms.describe().getSnapshot().view?.namespaces ?? []
       const current = namespaces.find(entry => entry.ns === this.namespace)
-      return current !== undefined && schemaHasField(current.schema, COMMENT_DISPLAY_FIELD)
+      return current !== undefined && schemaHasField(current.schema, field)
     } catch {
       return false
     }

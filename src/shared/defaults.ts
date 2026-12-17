@@ -1,6 +1,6 @@
 /** Default settings, limits, and storage keys. Both halves import this file. */
 
-import type { PaletteEntry, PluginSettings, TagEntry, ViewState } from './types.ts'
+import type { CommentDisplayMode, PaletteEntry, PluginSettings, StatusCollapseMode, StatusDisplayMode, TagEntry, ViewState } from './types.ts'
 
 /** The seven folder colours shipped by 2.2.0, unchanged. */
 export const DEFAULT_PALETTE: readonly PaletteEntry[] = Object.freeze([
@@ -40,6 +40,9 @@ export const DEFAULT_SETTINGS: PluginSettings = Object.freeze({
   featureComments: true,
   commentMarkdown: true,
   commentDisplay: 'dialog',
+  commentMaxChars: 8192,
+  statusDisplay: 'popover',
+  statusCollapse: 'subagents',
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS,
 })
@@ -54,14 +57,47 @@ export const STORAGE_KEYS = Object.freeze({
   notes: 'dsh.workspace.notes.v1',
   viewPrefix: 'dsh.workspace.view.',
   commentDisplay: 'dsh.workspace.commentDisplay.v1',
+  settingsCompat: 'dsh.workspace.settings-compat.v1',
+  layout: 'dsh.workspace.layout.v1',
 })
 
 export const LIMITS = Object.freeze({
   paletteEntries: 24,
   tagEntries: 32,
   labelChars: 40,
-  noteChars: 2000,
   statusRows: 50,
 })
 
-export const MAX_NOTE_LENGTH = LIMITS.noteChars
+/** Comment-length bounds; the editing limit itself is a setting. */
+export const NOTE_LIMITS = Object.freeze({ min: 256, max: 32768, default: DEFAULT_SETTINGS.commentMaxChars })
+
+/** Settings whose values may be held in the local compatibility cache when a running Host schema predates them. */
+export const COMPAT_SETTINGS = Object.freeze([
+  'commentDisplay', 'statusDisplay', 'statusCollapse', 'commentMaxChars',
+] as const)
+
+export type CompatSetting = typeof COMPAT_SETTINGS[number]
+
+/** Host-schema-independent validation for values written to the compatibility cache. */
+export function normalizeCompatValue(field: CompatSetting, value: unknown): unknown {
+  switch (field) {
+    case 'commentDisplay':
+      return value === 'dialog' || value === 'popover' ? (value as CommentDisplayMode) : undefined
+    case 'statusDisplay':
+      return value === 'dialog' || value === 'popover' ? (value as StatusDisplayMode) : undefined
+    case 'statusCollapse':
+      return value === 'all' || value === 'top-folders' || value === 'subagents' ? (value as StatusCollapseMode) : undefined
+    case 'commentMaxChars':
+      return typeof value === 'number' && Number.isInteger(value) && value >= NOTE_LIMITS.min && value <= NOTE_LIMITS.max
+        ? value
+        : undefined
+  }
+}
+
+/** The ordered PluginSettings field list used to build one write batch. */
+export const SETTINGS_FIELDS = Object.freeze([
+  'featurePins', 'featureArchiveHiding', 'featureIndicators', 'featureRootIndicator',
+  'featureSubagentActivity', 'featureFolderColors', 'folderColorGlyph', 'folderColorTitle',
+  'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay', 'commentMaxChars',
+  'statusDisplay', 'statusCollapse', 'palette', 'tagPalette',
+] as const)
