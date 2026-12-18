@@ -17,9 +17,17 @@ export const commentsModule: FeatureModule = {
         resolve: (target) => {
           const row = context.getRow(target.workspaceId)
           if (row === undefined) return []
+          if (row.note === undefined) {
+            return [{
+              id: 'edit',
+              label: t('menu.comment'),
+              icon: { key: 'workspace-view.comment' },
+              run: () => actions.editNote(target.workspaceId),
+            }]
+          }
           return [{
-            id: 'edit',
-            label: row.note === undefined ? t('menu.comment') : t('menu.commentOpen'),
+            id: 'open',
+            label: t('menu.commentOpen'),
             icon: { key: 'workspace-view.comment' },
             run: () => actions.openNote(target.workspaceId),
           }]

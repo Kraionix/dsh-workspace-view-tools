@@ -91,27 +91,40 @@ test('preview controller helpers mutate only the local fixture', () => {
   assert.deepEqual(filtered.workspaces[0]?.sessions.map(session => session.id), ['s-polish'])
 })
 
-test('every settings preview scenario renders one to three sessions with its feature enabled', () => {
-  const draft = { ...DEFAULT_SETTINGS, palette: DEFAULT_SETTINGS.palette.map(entry => ({ ...entry })), tagPalette: DEFAULT_SETTINGS.tagPalette.map(entry => ({ ...entry })) }
+test('every settings preview scenario renders one to three sessions from the current draft', () => {
+  const draft = {
+    ...DEFAULT_SETTINGS,
+    palette: DEFAULT_SETTINGS.palette.map(entry => ({ ...entry })),
+    tagPalette: DEFAULT_SETTINGS.tagPalette.map(entry => ({ ...entry })),
+    iconPalette: DEFAULT_SETTINGS.iconPalette.map(entry => ({ ...entry })),
+  }
   const ids = Object.keys(PREVIEW_SCENARIOS) as FeaturePreviewId[]
-  assert.equal(ids.length, 17)
+  assert.equal(ids.length, 21)
   for (const id of ids) {
-    const { model, scenario, settings } = buildScenarioModel(id, draft, t)
+    const { model, settings } = buildScenarioModel(id, draft, t)
+    assert.equal(settings, draft)
     const sessions = model.fixture.workspaces.reduce((total, workspace) => total + workspace.sessions.length, 0)
     assert.ok(sessions >= 1 && sessions <= 3, `${id} has ${sessions} sessions`)
     assert.ok(model.fixture.workspaces.length >= 1, `${id} has workspaces`)
-    for (const [key, value] of Object.entries(scenario.enable)) {
-      assert.equal(settings[key as keyof typeof settings], value, `${id} applies ${key}`)
-    }
   }
   const pins = buildScenarioModel('pins', draft, t)
   assert.equal(pins.model.projection.rows.get('ws-research')?.pinned, true)
   assert.equal(pins.model.projection.order.get('__workspace_roots__')?.[0], 'ws-research')
+  const pinsOff = buildScenarioModel('pins', { ...draft, featurePins: false }, t)
+  assert.equal(pinsOff.model.projection.rows.get('ws-research')?.pinned, false)
   const subagents = buildScenarioModel('subagent-activity', draft, t)
-  assert.equal(subagents.scenario.subagentCallout, true)
+  assert.deepEqual(subagents.scenario.sessionIds, ['s-polish', 's-review'])
   assert.equal(subagents.model.projection.rows.get('ws-design')?.status?.subagentCount, 2)
+  assert.equal(subagents.model.projection.rows.get('ws-design')?.status?.counts.ongoing, 2)
+  const subagentsOff = buildScenarioModel('subagent-activity', { ...draft, featureSubagentActivity: false }, t)
+  assert.equal(subagentsOff.model.projection.rows.get('ws-design')?.status?.subagentCount, 0)
+  assert.equal(subagentsOff.model.projection.rows.get('ws-design')?.status?.counts.ongoing, 1)
   const archive = buildScenarioModel('archive-hiding', draft, t)
   assert.equal(archive.model.projection.rows.get('ws-old')?.dim, true)
+  assert.equal(archive.model.tree.archivedSessionIds.has('s-review'), true)
+  assert.equal(archive.model.fixture.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions.find(session => session.id === 's-review')?.archived, true)
+  const archiveOff = buildScenarioModel('archive-hiding', { ...draft, featureArchiveHiding: false }, t)
+  assert.equal(archiveOff.model.projection.rows.get('ws-old')?.dim, false)
   const palette = buildScenarioModel('palette-editor', draft, t)
   assert.deepEqual(
     palette.model.fixture.workspaces.map(workspace => workspace.colorId),
@@ -121,6 +134,36 @@ test('every settings preview scenario renders one to three sessions with its fea
   assert.deepEqual(
     tags.model.fixture.workspaces.map(workspace => workspace.tagId),
     draft.tagPalette.slice(0, 2).map(entry => entry.id),
+  )
+  const selectedPalette = buildScenarioModel('palette-editor', draft, t, 5)
+  assert.deepEqual(
+    selectedPalette.model.fixture.workspaces.map(workspace => workspace.colorId),
+    [draft.palette[6]!.id, draft.palette[5]!.id, draft.palette[7]!.id],
+  )
+  const selectedTags = buildScenarioModel('tags-editor', draft, t, 4)
+  assert.deepEqual(
+    selectedTags.model.fixture.workspaces.map(workspace => workspace.tagId),
+    [draft.tagPalette[5]!.id, draft.tagPalette[4]!.id],
+  )
+  const selectedIcons = buildScenarioModel('icons-editor', draft, t, 6)
+  assert.deepEqual(
+    selectedIcons.model.fixture.workspaces.map(workspace => workspace.iconId),
+    [draft.iconPalette[7]!.id, draft.iconPalette[6]!.id, draft.iconPalette[8]!.id],
+  )
+  const lastPalette = buildScenarioModel('palette-editor', draft, t, draft.palette.length - 1)
+  assert.deepEqual(
+    lastPalette.model.fixture.workspaces.map(workspace => workspace.colorId),
+    [draft.palette[0]!.id, draft.palette[draft.palette.length - 1]!.id, draft.palette[1]!.id],
+  )
+  const lastTag = buildScenarioModel('tags-editor', draft, t, draft.tagPalette.length - 1)
+  assert.deepEqual(
+    lastTag.model.fixture.workspaces.map(workspace => workspace.tagId),
+    [draft.tagPalette[0]!.id, draft.tagPalette[draft.tagPalette.length - 1]!.id],
+  )
+  const lastIcon = buildScenarioModel('icons-editor', draft, t, draft.iconPalette.length - 1)
+  assert.deepEqual(
+    lastIcon.model.fixture.workspaces.map(workspace => workspace.iconId),
+    [draft.iconPalette[0]!.id, draft.iconPalette[draft.iconPalette.length - 1]!.id, draft.iconPalette[1]!.id],
   )
   const commentDisplay = buildScenarioModel('comment-display', { ...draft, commentDisplay: 'popover' }, t)
   assert.equal(commentDisplay.settings.commentDisplay, 'popover')

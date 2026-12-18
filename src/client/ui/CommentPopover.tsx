@@ -11,11 +11,13 @@ export interface CommentPopoverProps {
   readonly row: RowModel
   readonly t: Translate
   readonly markdown: boolean
-  readonly anchor?: HTMLElement
+  readonly anchor?: import('./overlay/anchor.ts').AnchorInput
   readonly layout?: Pick<LayoutPort, 'read' | 'write'>
+  readonly contextEdit?: boolean
   onClose(): void
   onEdit(): void
-  onDelete(): void
+  onDelete(): boolean | void | Promise<boolean | void>
+  onDownload?(): void
 }
 
 export function CommentPopover(props: CommentPopoverProps): React.ReactNode {
@@ -41,8 +43,10 @@ export function CommentPopover(props: CommentPopoverProps): React.ReactNode {
         t={t}
         markdown={markdown}
         variant="popover"
+        contextEdit={props.contextEdit === true}
         onEdit={onEdit}
         onDelete={onDelete}
+        {...(props.onDownload === undefined ? {} : { onDownload: props.onDownload })}
         onClose={onClose}
       />
     </MenuCard>

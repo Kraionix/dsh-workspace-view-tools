@@ -16,8 +16,8 @@ test('features gate row decorations', () => {
   const row = all.rows.get('root')
   assert.equal(row?.pinned, true)
   assert.equal(row?.colorId, 'indigo')
-  assert.equal(row?.colorGlyph, true)
   assert.equal(row?.colorTitle, true)
+  assert.equal(row?.iconColor, true)
   assert.equal(row?.tagId, 'focus')
   assert.equal(row?.note?.text, 'note')
 })
@@ -34,6 +34,22 @@ test('disabled features and the inactive gate hide data', () => {
 
   const suspended = projectRows({ tree, preferences, settings: DEFAULT_SETTINGS, active: false })
   assert.equal(suspended.rows.get('root')?.pinned, false)
+})
+
+test('folder icon colour follows Folder colours independently of custom folder icons', () => {
+  const iconsOff = projectRows({
+    tree, preferences, settings: { ...DEFAULT_SETTINGS, featureFolderIcons: false }, active: true,
+  })
+  assert.equal(iconsOff.rows.get('root')?.iconId, undefined)
+  assert.equal(iconsOff.rows.get('root')?.iconColor, true)
+  const colorOff = projectRows({
+    tree, preferences, settings: { ...DEFAULT_SETTINGS, folderIconColor: false }, active: true,
+  })
+  assert.equal(colorOff.rows.get('root')?.iconColor, false)
+  const colorsOff = projectRows({
+    tree, preferences, settings: { ...DEFAULT_SETTINGS, featureFolderColors: false }, active: true,
+  })
+  assert.equal(colorsOff.rows.get('root')?.iconColor, undefined)
 })
 
 test('unknown stored ids degrade to no value', () => {

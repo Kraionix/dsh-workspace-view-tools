@@ -5,6 +5,7 @@ import type { Translate } from '../../shared/i18n.ts'
 import type { RowModel, TagEntry } from '../../shared/types.ts'
 import { TagIcon } from './icons.tsx'
 import { MenuCheckGlyph } from './popovers/MenuCheckGlyph.tsx'
+import { tagLabel } from '../application/default-labels.ts'
 
 export interface TagMenuProps {
   row: RowModel
@@ -68,7 +69,7 @@ export function TagMenu(props: TagMenuProps): React.ReactNode {
           onClick={() => choose(tag.id)}
         >
           <span className="wvt-tag-option-icon" aria-hidden="true">{tag.emoji}</span>
-          <span className="wvt-tag-option-label">{tag.label}</span>
+          <span className="wvt-tag-option-label">{tagLabel(tag, t)}</span>
           {row.tagId === tag.id ? <MenuCheckGlyph /> : null}
         </button>
       ))}

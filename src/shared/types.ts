@@ -1,5 +1,7 @@
 /** Public value types shared by the Host and the Client halves. */
 
+import type { IconKey } from './icons.ts'
+
 export type WorkspaceId = string
 export type SessionId = string
 
@@ -22,6 +24,13 @@ export interface TagEntry {
   emoji: string
 }
 
+/** One folder-icon palette entry; the glyph comes from the built-in catalog. */
+export interface IconEntry {
+  id: string
+  label: string
+  icon: IconKey
+}
+
 /** Where a saved comment opens when its row control or menu item is used. */
 export type CommentDisplayMode = 'dialog' | 'popover'
 
@@ -31,7 +40,7 @@ export type StatusDisplayMode = 'dialog' | 'popover'
 /** Which groups Status details collapses when it opens. */
 export type StatusCollapseMode = 'all' | 'top-folders' | 'subagents'
 
-/** The normalized plugin settings; every field is a top-level Config field. */
+/** The normalized plugin settings, stored in the Host state document. */
 export interface PluginSettings {
   featurePins: boolean
   featureArchiveHiding: boolean
@@ -39,37 +48,113 @@ export interface PluginSettings {
   featureRootIndicator: boolean
   featureSubagentActivity: boolean
   featureFolderColors: boolean
-  folderColorGlyph: boolean
   folderColorTitle: boolean
+  featureFolderIcons: boolean
+  /** Apply the folder colour accent to a selected built-in folder icon. */
+  folderIconColor: boolean
   featureTags: boolean
   featureComments: boolean
   /** Render the read view of a comment as Markdown. */
   commentMarkdown: boolean
   /** Present a saved comment in the modal dialog or the compact popover. */
   commentDisplay: CommentDisplayMode
-  /** Maximum number of characters accepted when editing a comment. */
+  /** Maximum number of grapheme clusters accepted when editing a comment. */
   commentMaxChars: number
+  /** Show the lightweight Markdown syntax-highlight layer while editing. */
+  commentSyntaxHighlight: boolean
+  /** Right-clicking the comment widget or popover opens the editor. */
+  commentRightClickEdit: boolean
   /** Present Status details in the modal dialog or the compact popover. */
   statusDisplay: StatusDisplayMode
   /** Initial collapsed groups in Status details. */
   statusCollapse: StatusCollapseMode
+  /** Show inline/group previews on the Settings tab. */
+  settingsPreviews: boolean
   palette: readonly PaletteEntry[]
   tagPalette: readonly TagEntry[]
+  iconPalette: readonly IconEntry[]
 }
 
-/** One local note. */
+/** One stored comment. */
 export interface Note {
   text: string
   updatedAt: number
 }
 
-/** Browser-local view preferences, one object per storage key. */
+/** Plugin-owned metadata for one Workspace; every field is optional. */
+export interface WorkspaceMetadata {
+  colorId?: string
+  tagId?: string
+  iconId?: string
+  note?: Note
+}
+
+/** Legacy browser preference shape, derived from Host state for row projection. */
 export interface Preferences {
   pins: readonly WorkspaceId[]
   colors: Readonly<Record<WorkspaceId, string>>
   tags: Readonly<Record<WorkspaceId, string>>
+  icons?: Readonly<Record<WorkspaceId, string>>
   notes: Readonly<Record<WorkspaceId, Note>>
 }
+
+export interface StateMeta {
+  /** Whether the one-time legacy localStorage metadata import has completed. */
+  legacyLocalStorageMigrated: boolean
+  createdAt?: number
+  updatedAt?: number
+}
+
+/** The authoritative plugin state for one DSH profile. */
+export interface PluginStateDocument {
+  schemaVersion: 2
+  revision: number
+  settings: PluginSettings
+  pins: readonly WorkspaceId[]
+  workspaces: Record<WorkspaceId, WorkspaceMetadata>
+  meta: StateMeta
+}
+
+export interface WorkspacePatch {
+  colorId?: string | null
+  tagId?: string | null
+  iconId?: string | null
+  note?: { text: string } | null
+}
+
+/** Settings compatibility values cached by 0.1.x while a running Host predated fields. */
+export type LegacyCompatSettings = Partial<Record<'commentDisplay' | 'statusDisplay' | 'statusCollapse' | 'commentMaxChars', unknown>>
+
+export interface LegacyImportPayload {
+  pins: readonly string[]
+  colors: Readonly<Record<string, string>>
+  tags: Readonly<Record<string, string>>
+  notes: Readonly<Record<string, Note>>
+  settingsCompat?: LegacyCompatSettings
+}
+
+/** Every serialized Host state mutation. */
+export type StateMutation =
+  | { readonly kind: 'settings.replace'; readonly settings: unknown }
+  | { readonly kind: 'workspace.patch'; readonly workspaceId: string; readonly patch: WorkspacePatch }
+  | { readonly kind: 'pins.replace'; readonly pins: readonly string[] }
+  | { readonly kind: 'legacy.import'; readonly legacy: LegacyImportPayload }
+  | { readonly kind: 'state.import'; readonly state: unknown }
+
+export interface ValidationIssue {
+  readonly path: string
+  readonly message: string
+}
+
+export interface PrunedReferences {
+  readonly colors: number
+  readonly tags: number
+  readonly icons: number
+}
+
+export type MutationApplyResult =
+  | { readonly ok: true; readonly state: PluginStateDocument; readonly changed: boolean; readonly pruned?: PrunedReferences }
+  | { readonly ok: false; readonly issues: readonly ValidationIssue[] }
 
 /** The sidebar view state read from the shipped archive key. */
 export interface ViewState {
@@ -155,9 +240,13 @@ export interface RowModel {
   isRoot: boolean
   pinned: boolean
   colorId?: string
-  colorGlyph?: boolean
   colorTitle?: boolean
   tagId?: string
+  iconId?: string
+  /** Built-in glyph key resolved from the selected icon palette entry. */
+  iconKey?: IconKey
+  /** Whether the folder colour accent applies to the selected folder icon. */
+  iconColor?: boolean
   note?: Note
   status?: StatusEntry
   hidden: boolean

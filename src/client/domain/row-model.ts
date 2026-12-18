@@ -22,6 +22,7 @@ export function projectRows(input: RowInput): RowProjection {
   const policy = viewPolicy(tree.view.groupBy)
   const paletteById = new Map(settings.palette.map(entry => [entry.id, entry]))
   const tagById = new Map(settings.tagPalette.map(entry => [entry.id, entry]))
+  const iconById = new Map(settings.iconPalette.map(entry => [entry.id, entry]))
   const rows = new Map<WorkspaceId, RowModel>()
 
   const archive = active && policy.decorate && settings.featureArchiveHiding
@@ -55,6 +56,8 @@ export function projectRows(input: RowInput): RowProjection {
     const pinned = active && policy.decorate && settings.featurePins && pinnedSet.has(id)
     const colorId = active && policy.decorate && settings.featureFolderColors ? preferences.colors[id] : undefined
     const tagId = active && settings.featureTags ? preferences.tags[id] : undefined
+    const iconId = active && policy.decorate && settings.featureFolderIcons ? preferences.icons?.[id] : undefined
+    const iconEntry = iconId === undefined ? undefined : iconById.get(iconId)
     const archiveHidden = archive.hidden.has(id)
     const protectedByPin = pinned || (policy.archiveAncestors && pinnedAncestorIds.has(id))
     const hidden = active && policy.decorate ? archiveHidden && !protectedByPin : false
@@ -72,10 +75,11 @@ export function projectRows(input: RowInput): RowProjection {
       pinned,
       ...(colorValid ? {
         colorId,
-        colorGlyph: settings.folderColorGlyph,
         colorTitle: settings.folderColorTitle,
+        iconColor: settings.folderIconColor === true,
       } : {}),
       ...(tagId !== undefined && tagById.has(tagId) ? { tagId } : {}),
+      ...(iconId !== undefined && iconEntry !== undefined ? { iconId, iconKey: iconEntry.icon } : {}),
       ...(active && settings.featureComments && preferences.notes[id] !== undefined ? { note: preferences.notes[id] } : {}),
       ...(entry === undefined ? {} : { status: entry }),
       hidden,

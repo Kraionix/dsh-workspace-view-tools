@@ -6,7 +6,7 @@ import { Button } from './stock/Button.tsx'
 
 export interface ConfirmDeleteButtonProps {
   readonly t: Translate
-  onConfirm(): void
+  onConfirm(): void | Promise<void | boolean>
   readonly tabIndex?: number
 }
 
@@ -63,7 +63,7 @@ export function ConfirmDeleteButton(props: ConfirmDeleteButtonProps): React.Reac
         variant="danger"
         size="sm"
         tabIndex={props.tabIndex}
-        onClick={() => { onConfirm() }}
+        onClick={() => { void onConfirm() }}
       >{t('note.delete')}</Button>
     </span>
   )

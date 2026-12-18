@@ -2,7 +2,7 @@
 
 import { build } from 'esbuild'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, rmSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,7 +11,10 @@ const outdir = join(root, 'test', '.build')
 rmSync(outdir, { recursive: true, force: true })
 mkdirSync(outdir, { recursive: true })
 
-const entries = ['runtime', 'row-surface', 'hover-status', 'row-widgets', 'status-tree', 'settings-section', 'tree-store', 'config-forms']
+const entries = readdirSync(join(root, 'test/adapters'))
+  .filter(name => name.endsWith('.test.ts'))
+  .map(name => name.slice(0, -'.test.ts'.length))
+  .sort()
 for (const name of entries) {
   await build({
     entryPoints: [join(root, `test/adapters/${name}.test.ts`)],

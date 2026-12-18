@@ -129,9 +129,11 @@ async function main() {
       if (scroller) scroller.scrollTop = 0;
       await wait(250);
       const pr = page.getBoundingClientRect();
+      const sidebarGroup = page.querySelector('[data-settings-group="sidebar-rows"]');
       const sr = scroller ? scroller.getBoundingClientRect() : null;
       const top = Math.max(pr.y, sr ? sr.y : 0);
-      const bottom = Math.min(window.innerHeight, sr ? sr.bottom : window.innerHeight);
+      const groupBottom = sidebarGroup ? sidebarGroup.getBoundingClientRect().bottom + 24 : window.innerHeight;
+      const bottom = Math.min(window.innerHeight, sr ? sr.bottom : window.innerHeight, groupBottom);
       return { x: pr.x, y: top, width: pr.width, height: bottom - top, scale: 2 };
     })()`)
     if (!settingsClip) throw new Error('missing settings page')
@@ -139,9 +141,62 @@ async function main() {
     if (!settingsShot.result?.data) throw new Error('screenshot failed for settings page')
     writeFileSync(join(root, 'docs/assets/settings-cards.png'), Buffer.from(settingsShot.result.data, 'base64'))
     console.log(JSON.stringify({ out: 'docs/assets/settings-cards.png', clip: settingsClip }))
+    const detailClip = await evaluate(`(() => {
+      const page = document.querySelector('.wvt-settings-page');
+      const stage = page.querySelector('.wvt-preview-dock');
+      if (!stage) return null;
+      const pr = page.getBoundingClientRect();
+      const r = stage.getBoundingClientRect();
+      return { x: pr.x, y: r.y - 6, width: pr.width, height: Math.ceil(r.height + 12), scale: 2 };
+    })()`)
+    if (!detailClip) throw new Error('missing settings preview dock')
+    const detailShot = await send('Page.captureScreenshot', { format: 'png', clip: detailClip, captureBeyondViewport: false })
+    if (!detailShot.result?.data) throw new Error('screenshot failed for plugin detail')
+    const detailSvg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="detail-title">',
+      '  <title id="detail-title">Workspace view tools settings and canonical preview</title>',
+      '  <defs><clipPath id="frame"><rect x="40" y="10" width="560" height="280" rx="12"/></clipPath></defs>',
+      '  <rect width="640" height="300" fill="#1b1c21"/>',
+      '  <image x="40" y="10" width="560" height="280" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,' + detailShot.result.data + '"/>',
+      '</svg>',
+      '',
+    ].join('\n')
+    writeFileSync(join(root, 'docs/assets/plugin-detail.svg'), detailSvg)
+    console.log(JSON.stringify({ out: 'docs/assets/plugin-detail.svg', clip: detailClip }))
     if (await evaluate(TAB_SCRIPT('Interactive preview')) !== 'ok') throw new Error('cannot open Interactive preview tab')
     await capture('docs/assets/interactive-preview.png', '.wvt-interactive-preview', { scale: 2 })
     await capture('docs/preview-dark.png', '.wvt-preview-frame.is-full .wvt-wp', { height: 185, scale: 2 })
+    const commentOpened = await evaluate(`(async () => {
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const slot = document.querySelector('[data-wvt-workspace="ws-design"] [data-wvt-slot="comment"]');
+      if (!slot) return 'no comment slot';
+      slot.click();
+      await wait(450);
+      if (!document.querySelector('.wvt-comment-dialog')) {
+        const editLabels = ['Edit', 'Редактировать', '编辑'];
+        const edit = [...document.querySelectorAll('.wvt-popover-comment button')]
+          .find(button => editLabels.includes((button.textContent || '').trim()));
+        if (!edit) return 'no edit button';
+        edit.click();
+        await wait(450);
+      }
+      if (!document.querySelector('.wvt-comment-dialog.is-editing')) {
+        const editLabels = ['Edit', 'Редактировать', '编辑'];
+        const edit = [...document.querySelectorAll('.wvt-comment-dialog button')]
+          .find(button => editLabels.includes((button.textContent || '').trim()));
+        if (edit) { edit.click(); await wait(450); }
+      }
+      return document.querySelector('.wvt-comment-dialog textarea') ? 'ok' : 'no editor';
+    })()`)
+    if (commentOpened !== 'ok') throw new Error('cannot open comment editor preview: ' + commentOpened)
+    await capture('docs/assets/comment-editor.png', '.wvt-comment-dialog', { scale: 2 })
+    await evaluate(`(() => {
+      const close = document.querySelector('.wvt-comment-dialog .wvt-modal-close');
+      if (close) { close.click(); return 'closed'; }
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return 'escape';
+    })()`)
+    await sleep(300)
 
     if (await evaluate(THEME_SCRIPT('light')) !== 'ok' || await evaluate(OPEN_PLUGIN_SCRIPT) !== 'ok') throw new Error('cannot set light theme')
     if (await evaluate(TAB_SCRIPT('Interactive preview')) !== 'ok') throw new Error('cannot open preview in light theme')

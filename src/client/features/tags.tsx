@@ -4,6 +4,7 @@ import React from 'react'
 import type { FeatureModule } from '../application/feature-types.ts'
 import { EmojiGlyph, TagIcon } from '../ui/icons.tsx'
 import { TagWidget } from '../ui/workspace/row-widgets.tsx'
+import { tagLabel } from '../application/default-labels.ts'
 
 export const tagsModule: FeatureModule = {
   id: 'tags',
@@ -28,7 +29,7 @@ export const tagsModule: FeatureModule = {
           },
           ...tags.map((tag, index) => ({
             id: tag.id,
-            label: current === tag.id ? `${tag.label} ✓` : tag.label,
+            label: current === tag.id ? `${tagLabel(tag, t)} ✓` : tagLabel(tag, t),
             icon: { key: `workspace-view.tag.${tag.id}` },
             ...(index === 0 ? { separatorBefore: true } : {}),
             run: () => actions.setTag(target.workspaceId, tag.id),

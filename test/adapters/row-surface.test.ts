@@ -15,13 +15,13 @@ function fixture(): void {
     <div role="tree" id="tree">
       <div class="groupSection_x" id="sec-root">
         <div data-row-key="workspace:root" role="treeitem" id="row-root">
-          <span class="folder_x"></span><span class="projectText_x"><span class="title_x"></span></span>
+          <span class="slot_x folder_x"></span><span class="projectText_x"><span class="title_x"></span></span>
           <span class="rowActions_x"><button type="button" class="native-menu">…</button></span>
         </div>
       </div>
       <div class="groupSection_x" id="sec-child">
         <div data-row-key="workspace:child" role="treeitem" id="row-child">
-          <span class="folder_x"></span><span class="projectText_x"><span class="title_x"></span></span>
+          <span class="slot_x folder_x"></span><span class="projectText_x"><span class="title_x"></span></span>
           <span class="rowActions_x"><button type="button" class="native-menu">…</button></span>
         </div>
       </div>
@@ -40,6 +40,64 @@ const tree: TreeSnapshot = {
   view: { groupBy: 'workspace', archivedFilter: 'default' },
 }
 const preferences: Preferences = { pins: ['child'], colors: { root: 'indigo' }, tags: {}, notes: {} }
+
+test('folder icon leading hook injects into the folder slot, follows projection, and cleans up', async () => {
+  fixture()
+  const surface = new DomRowSurface({
+    getResting: row => React.createElement('span', { 'data-test': 'resting' }, row.title),
+    getActions: row => React.createElement('button', { 'data-test': 'action', type: 'button' }, 'pin'),
+    getLeading: row => row.iconKey === undefined ? null : React.createElement('span', { 'data-test': 'leading' }, row.iconKey),
+    requireFolderSlot: () => true,
+    onContract: () => {},
+  })
+  const withIcon = projectRows({
+    tree,
+    preferences: { ...preferences, icons: { root: 'star' } },
+    settings: DEFAULT_SETTINGS,
+    active: true,
+  })
+  surface.mount()
+  surface.apply(withIcon)
+  await wait()
+  const rootRow = document.getElementById('row-root')!
+  const folder = rootRow.querySelector<HTMLElement>(':scope > .folder_x')!
+  assert.equal(rootRow.hasAttribute('data-wvt-icon'), true)
+  assert.equal(folder.querySelector('[data-wvt-leading] [data-test="leading"]')?.textContent, 'star')
+  assert.equal(rootRow.hasAttribute('data-wvt-icon-color'), true)
+  assert.equal(withIcon.rows.get('root')?.iconKey, 'star')
+  assert.equal(document.getElementById('row-child')!.hasAttribute('data-wvt-icon'), false)
+
+  const withoutIcon = projectRows({
+    tree,
+    preferences: { ...preferences, icons: {} },
+    settings: DEFAULT_SETTINGS,
+    active: true,
+  })
+  surface.apply(withoutIcon)
+  await wait()
+  assert.equal(rootRow.hasAttribute('data-wvt-icon'), false)
+  assert.equal(rootRow.querySelector('[data-wvt-leading]'), null)
+  surface.dispose()
+  assert.equal(document.querySelectorAll('[data-wvt-leading]').length, 0)
+})
+
+test('contract probe requires the folder slot only when folder icons are enabled', () => {
+  document.body.innerHTML = `
+    <div role="tree">
+      <div class="groupSection_x">
+        <div data-row-key="workspace:root" role="treeitem">
+          <span class="projectText_x"><span class="title_x">Root</span></span>
+          <span class="rowActions_x"><button type="button">…</button></span>
+        </div>
+      </div>
+    </div>`
+  assert.equal(probeSurfaceContract(document).ok, true)
+  const withoutFolder = probeSurfaceContract(document, { requireFolderSlot: true })
+  assert.equal(withoutFolder.ok, false)
+  if (!withoutFolder.ok) assert.equal(withoutFolder.ready, true)
+  document.querySelector('[role="treeitem"]')!.insertAdjacentHTML('afterbegin', '<span class="slot_x folder_x"></span>')
+  assert.equal(probeSurfaceContract(document, { requireFolderSlot: true }).ok, true)
+})
 
 function surfaceWithContent(calls: string[] = []): DomRowSurface {
   return new DomRowSurface({
@@ -151,4 +209,33 @@ test('the contract probe fails closed when rowActions is missing', () => {
   const probe = probeSurfaceContract(document)
   assert.equal(probe.ok, false)
   assert.equal(probe.ok ? false : probe.ready, true)
+})
+
+test('DOM surface cleanup never touches preview hooks outside the native tree', async () => {
+  fixture()
+  const preview = document.createElement('div')
+  preview.id = 'preview'
+  preview.innerHTML = '<div data-wvt-row="" data-wvt-color="indigo"><span data-wvt-resting><button data-wvt-anchor="comment">note</button></span></div>'
+  document.body.append(preview)
+  const projection = projectRows({ tree, preferences, settings: DEFAULT_SETTINGS, active: true })
+  const surface = surfaceWithContent()
+  surface.mount()
+  surface.apply(projection)
+  await wait()
+  surface.apply(projection)
+  await wait()
+  assert.ok(preview.querySelector('[data-wvt-row][data-wvt-color="indigo"]') !== null, 'reconcile keeps preview attributes')
+  assert.ok(preview.querySelector('[data-wvt-resting] [data-wvt-anchor="comment"]') !== null, 'reconcile keeps preview widgets')
+  surface.clear()
+  await wait()
+  assert.ok(preview.querySelector('[data-wvt-row][data-wvt-color="indigo"]') !== null, 'clear keeps preview attributes')
+  assert.ok(preview.querySelector('[data-wvt-resting] [data-wvt-anchor="comment"]') !== null, 'clear keeps preview widgets')
+  surface.mount()
+  surface.apply(projection)
+  await wait()
+  surface.dispose()
+  assert.ok(preview.querySelector('[data-wvt-row][data-wvt-color="indigo"]') !== null, 'dispose keeps preview attributes')
+  assert.ok(preview.querySelector('[data-wvt-resting] [data-wvt-anchor="comment"]') !== null, 'dispose keeps preview widgets')
+  assert.equal(document.querySelectorAll('#tree [data-wvt-row]').length, 0)
+  assert.equal(document.querySelectorAll('#tree [data-wvt-resting]').length, 0)
 })

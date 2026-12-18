@@ -1,6 +1,6 @@
 /** Shared read-only comment card: compact popover and settings preview. */
 
-import React from 'react'
+import React, { useState } from 'react'
 import type { Translate } from '../../shared/i18n.ts'
 import type { RowModel } from '../../shared/types.ts'
 import { CommentContent } from './CommentContent.tsx'
@@ -16,8 +16,11 @@ export interface CommentCardProps {
   readonly variant?: CommentCardVariant
   /** Preview cards are inert snapshots rendered inside the settings page. */
   readonly preview?: boolean
+  /** Whether right-click opens the editor; settings-driven, off disables interception. */
+  readonly contextEdit?: boolean
   onEdit?(): void
-  onDelete?(): void
+  onDelete?(): boolean | void | Promise<boolean | void>
+  onDownload?(): void
   onClose?(): void
 }
 
@@ -31,12 +34,32 @@ function CloseGlyph(): React.ReactNode {
 
 export function CommentCard(props: CommentCardProps): React.ReactNode {
   const { row, t, markdown, variant = 'popover' } = props
+  const [deleting, setDeleting] = useState(false)
+  const [failed, setFailed] = useState(false)
   if (row.note === undefined) return null
+  const confirmDelete = async (): Promise<void> => {
+    if (deleting) return
+    setDeleting(true)
+    setFailed(false)
+    try {
+      const result = await props.onDelete?.()
+      if (result === false) setFailed(true)
+    } catch {
+      setFailed(true)
+    } finally {
+      setDeleting(false)
+    }
+  }
   return (
     <div
       className={'wvt-comment-card is-' + variant + (props.preview === true ? ' is-preview' : '')}
       data-wvt-comment-card=""
       data-variant={variant}
+      onContextMenu={props.preview === true || props.contextEdit !== true || props.onEdit === undefined ? undefined : (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        props.onEdit?.()
+      }}
     >
       <div className="wvt-comment-card-head">
         <span className="wvt-comment-card-title">{t('note.title')}</span>
@@ -56,13 +79,17 @@ export function CommentCard(props: CommentCardProps): React.ReactNode {
           ? <div className="wvt-comment-meta">{t('note.edited', { date: new Date(row.note.updatedAt).toLocaleString('en') })}</div>
           : null}
       </div>
+      {failed ? <div className="wvt-comment-error" role="alert">{t('note.deleteFailed')}</div> : null}
       <div className="wvt-comment-card-foot">
         <ConfirmDeleteButton
           t={t}
           {...(props.preview === true ? { tabIndex: -1 } : {})}
-          onConfirm={() => props.onDelete?.()}
+          onConfirm={confirmDelete}
         />
         <span className="wvt-modal-spacer" />
+        {props.onDownload === undefined || props.preview === true ? null : (
+          <Button variant="ghost" size="sm" onClick={props.onDownload}>{t('note.download')}</Button>
+        )}
         <Button
           variant="outline"
           size="sm"

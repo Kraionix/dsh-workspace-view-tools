@@ -61,12 +61,13 @@ test('the subagent and colour booleans default true and normalize independently'
   const defaults = normalizeSettings({})
   assert.equal(defaults.featureSubagentActivity, true)
   assert.equal(defaults.featureArchiveHiding, true)
-  assert.equal(defaults.folderColorGlyph, true)
+  assert.equal(defaults.folderIconColor, true)
   assert.equal(defaults.folderColorTitle, true)
-  const off = normalizeSettings({ featureSubagentActivity: false, folderColorGlyph: false, folderColorTitle: 'no' })
+  const off = normalizeSettings({ featureSubagentActivity: false, folderIconColor: false, folderColorTitle: 'no', folderColorGlyph: false })
   assert.equal(off.featureSubagentActivity, false)
-  assert.equal(off.folderColorGlyph, false)
+  assert.equal(off.folderIconColor, false)
   assert.equal(off.folderColorTitle, true)
+  assert.equal(Object.hasOwn(off, 'folderColorGlyph'), false)
 })
 
 test('status and comment-limit settings normalize independently', () => {

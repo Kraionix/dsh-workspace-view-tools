@@ -3,13 +3,15 @@
 import React, { useMemo, useState } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
 import type {
-  CommentDisplayMode, PaletteEntry, PluginSettings, RowModel, StatusCollapseMode, StatusDisplayMode, TagEntry, TreeSnapshot,
+  CommentDisplayMode, IconEntry, PaletteEntry, RowModel, StatusCollapseMode, StatusDisplayMode, TagEntry, TreeSnapshot,
 } from '../../../shared/types.ts'
 import { buildStatusTree, collectUnreadSessionIds } from '../../domain/status-tree.ts'
 import type { LayoutPort } from '../../ports/layout-port.ts'
+import type { AnchorInput } from '../overlay/anchor.ts'
 import { CommentPopover } from '../CommentPopover.tsx'
 import { CommentsDialog } from '../CommentsDialog.tsx'
 import { TagMenu } from '../TagMenu.tsx'
+import { IconMenu } from '../IconMenu.tsx'
 import { Button } from '../stock/Button.tsx'
 import { ColorMenu } from './ColorMenu.tsx'
 import { MenuCard } from './MenuCard.tsx'
@@ -17,18 +19,21 @@ import { StatusTree } from './StatusTree.tsx'
 import { DialogShell } from '../DialogShell.tsx'
 
 export type Overlay =
-  | { kind: 'status'; workspaceId: string; anchor?: HTMLElement }
-  | { kind: 'note'; workspaceId: string; anchor?: HTMLElement; mode?: 'view' | 'edit' }
-  | { kind: 'tag'; workspaceId: string; anchor?: HTMLElement }
-  | { kind: 'color'; workspaceId: string; anchor?: HTMLElement }
+  | { kind: 'status'; workspaceId: string; anchor?: AnchorInput }
+  | { kind: 'note'; workspaceId: string; anchor?: AnchorInput; mode?: 'view' | 'edit' }
+  | { kind: 'tag'; workspaceId: string; anchor?: AnchorInput }
+  | { kind: 'color'; workspaceId: string; anchor?: AnchorInput }
+  | { kind: 'icon'; workspaceId: string; anchor?: AnchorInput }
 
 export interface OverlayActions {
   close(): void
-  saveNote(workspaceId: string, text: string): void
-  deleteNote(workspaceId: string): void
+  saveNote(workspaceId: string, text: string): void | Promise<boolean>
+  deleteNote(workspaceId: string): void | Promise<boolean>
   editNote(workspaceId: string): void
-  setTag(workspaceId: string, tagId: string | undefined): void
-  setColor(workspaceId: string, colorId: string | undefined): void
+  downloadNote(workspaceId: string): void
+  setTag(workspaceId: string, tagId: string | undefined): void | Promise<boolean>
+  setColor(workspaceId: string, colorId: string | undefined): void | Promise<boolean>
+  setIcon(workspaceId: string, iconId: string | undefined): void | Promise<boolean>
   focusWorkspace(id: string): void
   openSession(id: string): void
   markRead(sessionId: string): Promise<void>
@@ -164,9 +169,12 @@ export function OverlayLayer(props: {
   rows: ReadonlyMap<string, RowModel>
   tags: readonly TagEntry[]
   palette: readonly PaletteEntry[]
+  icons?: readonly IconEntry[]
   markdown: boolean
   commentDisplay: CommentDisplayMode
   commentMaxChars: number
+  syntaxHighlight?: boolean
+  commentRightClickEdit?: boolean
   statusDisplay: StatusDisplayMode
   statusCollapse: StatusCollapseMode
   includeSubagents: boolean
@@ -190,7 +198,14 @@ export function OverlayLayer(props: {
           {...(props.layout === undefined ? {} : { layout: props.layout })}
           onClose={actions.close}
           onEdit={() => { actions.editNote(row.id) }}
-          onDelete={() => { actions.deleteNote(row.id); actions.close() }}
+          onDelete={async () => {
+            const result = await actions.deleteNote(row.id)
+            if (result === false) return false
+            actions.close()
+            return true
+          }}
+          onDownload={() => { actions.downloadNote(row.id) }}
+          contextEdit={props.commentRightClickEdit ?? true}
         />
       )
     }
@@ -200,11 +215,13 @@ export function OverlayLayer(props: {
         t={t}
         markdown={props.markdown}
         maxChars={props.commentMaxChars}
+        syntaxHighlight={props.syntaxHighlight ?? true}
         initialMode={editing ? 'edit' : 'read'}
         {...(props.layout === undefined ? {} : { layout: props.layout })}
         onClose={actions.close}
         onSave={text => actions.saveNote(row.id, text)}
         onDelete={() => actions.deleteNote(row.id)}
+        onDownload={() => { actions.downloadNote(row.id) }}
       />
     )
   }
@@ -244,6 +261,26 @@ export function OverlayLayer(props: {
           t={t}
           onClose={actions.close}
           onSave={colorId => actions.setColor(row.id, colorId)}
+        />
+      </MenuCard>
+    )
+  }
+  if (overlay.kind === 'icon') {
+    return (
+      <MenuCard
+        anchor={overlay.anchor}
+        gap={4}
+        role="menu"
+        ariaLabel={t('icon.select')}
+        className="wvt-popover-tag"
+        onClose={actions.close}
+      >
+        <IconMenu
+          row={row}
+          icons={props.icons ?? []}
+          t={t}
+          onClose={actions.close}
+          onSave={iconId => actions.setIcon(row.id, iconId)}
         />
       </MenuCard>
     )

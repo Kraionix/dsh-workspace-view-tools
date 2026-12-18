@@ -4,6 +4,7 @@ export const TREE_SELECTOR = '[role="tree"]'
 export const ROW_KEY_PREFIX = 'workspace:'
 export const ROW_SELECTOR = '[data-row-key^="workspace:"][role="treeitem"]'
 export const ROW_ACTIONS_SELECTOR = '[class*="rowActions"]'
+export const FOLDER_SLOT_SELECTOR = ':scope > span[class*="slot"][class*="folder"]'
 export const SECTION_SELECTOR = '[class*="groupSection"]'
 export const HOVER_CONTENT_SELECTOR = '[class*="hoverContent"]'
 export const HOVER_ANCHOR_SELECTOR = 'span[style*="anchor-name"]'
@@ -22,7 +23,7 @@ export type SurfaceProbe =
  * "not ready" rather than a contract failure, because DSH paints rows after
  * the stores become ready.
  */
-export function probeSurfaceContract(root: ParentNode = document): SurfaceProbe {
+export function probeSurfaceContract(root: ParentNode = document, options: { requireFolderSlot?: boolean } = {}): SurfaceProbe {
   const candidate = root instanceof HTMLElement && root.matches(TREE_SELECTOR) ? root : root.querySelector(TREE_SELECTOR)
   const tree = candidate
   if (!(tree instanceof HTMLElement)) return { ok: false, ready: false, reason: 'workspace tree is absent' }
@@ -35,8 +36,17 @@ export function probeSurfaceContract(root: ParentNode = document): SurfaceProbe 
     if (row.closest(SECTION_SELECTOR) === null) {
       return { ok: false, ready: true, reason: 'workspace row is not inside a groupSection' }
     }
+    if (options.requireFolderSlot === true && folderSlotOf(row) === undefined) {
+      return { ok: false, ready: true, reason: 'workspace row has no folder slot' }
+    }
   }
   return { ok: true, contract: { tree, rows: rows.length } }
+}
+
+/** The shipped folder glyph slot: a direct child span carrying slot and folder classes. */
+export function folderSlotOf(row: Element): HTMLElement | undefined {
+  const folder = row.querySelector(FOLDER_SLOT_SELECTOR)
+  return folder instanceof HTMLElement ? folder : undefined
 }
 
 export function workspaceIdOf(row: Element): string | undefined {

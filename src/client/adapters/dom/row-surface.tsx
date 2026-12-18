@@ -7,16 +7,20 @@ import type { RowModel, RowProjection } from '../../../shared/types.ts'
 import type { RowSurface } from '../../ports/row-surface.ts'
 import { WorkspaceHoverStatus, type HoverStatusLine } from './hover-status.ts'
 import {
-  ATTR_ACTIONS, ATTR_COLOR, ATTR_COLOR_GLYPH, ATTR_COLOR_TITLE, ATTR_RESTING, ATTR_ROW,
+  ATTR_ACTIONS, ATTR_COLOR, ATTR_COLOR_GLYPH, ATTR_COLOR_TITLE, ATTR_ICON, ATTR_ICON_COLOR, ATTR_LEADING, ATTR_RESTING, ATTR_ROW,
   CLASS_DIM, CLASS_HIDDEN, CLASS_ORDER,
 } from '../../ui/styles.ts'
 import {
-  probeSurfaceContract, ROW_SELECTOR, rowActionsOf, sectionOf, TREE_SELECTOR, workspaceIdOf,
+  folderSlotOf, probeSurfaceContract, ROW_SELECTOR, rowActionsOf, sectionOf, TREE_SELECTOR, workspaceIdOf,
 } from './selectors.ts'
 
 export interface DomSurfaceOptions {
   getResting(row: RowModel): ReactNode
   getActions(row: RowModel): ReactNode
+  /** Leading folder glyph replacement, rendered only when the row has an icon. */
+  getLeading?(row: RowModel): ReactNode
+  /** Whether the folder slot is part of the required row contract for this mount. */
+  requireFolderSlot?(): boolean
   /** Status lines for the shipped Workspace HoverCard, if that card is open. */
   getHoverStatus?(row: RowModel): readonly HoverStatusLine[]
   onDiagnostic?: (message: string) => void
@@ -26,6 +30,7 @@ export interface DomSurfaceOptions {
 interface Containers {
   resting: HTMLElement
   actions: HTMLElement
+  leading?: HTMLElement
 }
 
 interface Entry extends Containers {
@@ -61,6 +66,7 @@ function SurfaceLayer(props: {
   entries: readonly Entry[]
   getResting: (row: RowModel) => ReactNode
   getActions: (row: RowModel) => ReactNode
+  getLeading?: (row: RowModel) => ReactNode
 }): ReactNode {
   return (
     <>
@@ -68,6 +74,9 @@ function SurfaceLayer(props: {
         <Fragment key={entry.id}>
           {createPortal(props.getResting(entry.row), entry.resting)}
           {createPortal(props.getActions(entry.row), entry.actions)}
+          {entry.leading === undefined || props.getLeading === undefined
+            ? null
+            : createPortal(props.getLeading(entry.row), entry.leading)}
         </Fragment>
       ))}
     </>
@@ -136,8 +145,9 @@ export class DomRowSurface implements RowSurface {
   }
 
   private teardown(): void {
+    const tree = this.tree ?? document.querySelector<HTMLElement>(TREE_SELECTOR)
     if (!this.mounted && this.root === undefined && this.host === undefined) {
-      this.cleanupDom()
+      this.cleanupDom(tree)
       return
     }
     this.mounted = false
@@ -157,17 +167,26 @@ export class DomRowSurface implements RowSurface {
     this.containers.clear()
     this.entries = []
     this.tree = undefined
-    this.cleanupDom()
+    this.cleanupDom(tree)
   }
 
-  private cleanupDom(): void {
-    for (const element of document.querySelectorAll<HTMLElement>(`[${ATTR_RESTING}], [${ATTR_ACTIONS}]`)) element.remove()
-    for (const element of document.querySelectorAll<HTMLElement>(`[${ATTR_ROW}]`)) this.clearRowElement(element)
-    for (const section of document.querySelectorAll<HTMLElement>('[class*="groupSection"]')) {
+  /** Remove only nodes and hooks owned by this surface inside the native tree.
+   *  Previews and other plugin surfaces live outside that tree and reuse the
+   *  same data attributes, so cleanup must never scan the whole document. */
+  private cleanupDom(tree: HTMLElement | null): void {
+    if (tree !== null) {
+      for (const element of tree.querySelectorAll<HTMLElement>(`[${ATTR_RESTING}], [${ATTR_ACTIONS}], [${ATTR_LEADING}]`)) element.remove()
+      for (const element of tree.querySelectorAll<HTMLElement>(`[${ATTR_ROW}]`)) this.clearRowElement(element)
+    }
+    const sections = tree === null ? [] : [...tree.querySelectorAll<HTMLElement>('[class*="groupSection"]')]
+    for (const section of sections) {
       section.classList.remove(CLASS_HIDDEN)
       setOrder(section, undefined)
     }
-    for (const container of document.querySelectorAll<HTMLElement>(`.${CLASS_ORDER}`)) container.classList.remove(CLASS_ORDER)
+    if (tree !== null && tree.classList.contains(CLASS_ORDER)) tree.classList.remove(CLASS_ORDER)
+    if (tree !== null) {
+      for (const container of tree.querySelectorAll<HTMLElement>(`.${CLASS_ORDER}`)) container.classList.remove(CLASS_ORDER)
+    }
     this.orderedSections.clear()
     this.orderContainers.clear()
   }
@@ -241,7 +260,7 @@ export class DomRowSurface implements RowSurface {
       this.draw()
       return
     }
-    const probe = probeSurfaceContract(tree)
+    const probe = probeSurfaceContract(tree, { requireFolderSlot: this.options.requireFolderSlot?.() === true })
     if (!probe.ok) {
       if (probe.ready) this.options.onDiagnostic?.(probe.reason)
       this.entries = []
@@ -266,7 +285,7 @@ export class DomRowSurface implements RowSurface {
         this.clearRowElement(element)
         continue
       }
-      const containers = this.ensureContainers(element, actions)
+      const containers = this.ensureContainers(element, actions, row)
       if (containers === undefined) continue
       seen.add(id)
       this.containers.set(id, containers)
@@ -286,13 +305,14 @@ export class DomRowSurface implements RowSurface {
       if (seen.has(id)) continue
       containers.resting.remove()
       containers.actions.remove()
+      containers.leading?.remove()
       this.containers.delete(id)
     }
-    for (const element of document.querySelectorAll<HTMLElement>(`[${ATTR_ROW}]`)) {
+    for (const element of tree.querySelectorAll<HTMLElement>(`[${ATTR_ROW}]`)) {
       if (nextRows.has(element)) continue
       this.clearRowElement(element)
     }
-    for (const section of document.querySelectorAll<HTMLElement>('[class*="groupSection"]')) {
+    for (const section of tree.querySelectorAll<HTMLElement>('[class*="groupSection"]')) {
       if (nextSections.has(section)) continue
       section.classList.remove(CLASS_HIDDEN)
       setOrder(section, undefined)
@@ -306,8 +326,13 @@ export class DomRowSurface implements RowSurface {
   private decorateRow(element: HTMLElement, row: RowModel): void {
     toggleAttr(element, ATTR_ROW, true)
     setAttr(element, ATTR_COLOR, row.colorId)
-    toggleAttr(element, ATTR_COLOR_GLYPH, row.colorId !== undefined && row.colorGlyph === true)
+    toggleAttr(element, ATTR_COLOR_GLYPH, row.colorId !== undefined && row.iconColor === true)
     toggleAttr(element, ATTR_COLOR_TITLE, row.colorId !== undefined && row.colorTitle === true)
+    toggleAttr(element, ATTR_ICON, row.iconKey !== undefined)
+    toggleAttr(element, ATTR_ICON_COLOR, row.iconKey !== undefined && row.colorId !== undefined && row.iconColor === true)
+    if (row.iconKey === undefined) {
+      for (const leading of element.querySelectorAll<HTMLElement>(`:scope > [class*="folder"] > [${ATTR_LEADING}]`)) leading.remove()
+    }
     if (element.classList.contains(CLASS_DIM) !== row.dim) element.classList.toggle(CLASS_DIM, row.dim)
   }
 
@@ -316,10 +341,13 @@ export class DomRowSurface implements RowSurface {
     toggleAttr(element, ATTR_COLOR, false)
     toggleAttr(element, ATTR_COLOR_GLYPH, false)
     toggleAttr(element, ATTR_COLOR_TITLE, false)
+    toggleAttr(element, ATTR_ICON, false)
+    toggleAttr(element, ATTR_ICON_COLOR, false)
+    for (const leading of element.querySelectorAll<HTMLElement>(`[${ATTR_LEADING}]`)) leading.remove()
     element.classList.remove(CLASS_DIM, CLASS_HIDDEN)
   }
 
-  private ensureContainers(row: HTMLElement, actions: HTMLElement): Containers | undefined {
+  private ensureContainers(row: HTMLElement, actions: HTMLElement, model: RowModel): Containers | undefined {
     let resting = row.querySelector<HTMLElement>(`:scope > [${ATTR_RESTING}]`)
     if (!(resting instanceof HTMLElement)) {
       resting = document.createElement('span')
@@ -334,7 +362,20 @@ export class DomRowSurface implements RowSurface {
       actionSlot.className = 'wvt-actions'
       actions.append(actionSlot)
     }
-    return { resting, actions: actionSlot }
+    let leading: HTMLElement | undefined
+    if (model.iconKey !== undefined) {
+      const folder = folderSlotOf(row)
+      if (folder !== undefined) {
+        leading = folder.querySelector<HTMLElement>(`:scope > [${ATTR_LEADING}]`) ?? undefined
+        if (leading === undefined) {
+          leading = document.createElement('span')
+          leading.setAttribute(ATTR_LEADING, '')
+          leading.className = 'wvt-leading'
+          folder.append(leading)
+        }
+      }
+    }
+    return { resting, actions: actionSlot, ...(leading === undefined ? {} : { leading }) }
   }
 
   private applyOrder(sectionInfos: readonly { section: HTMLElement; parent: HTMLElement | null; id: string }[]): void {
@@ -370,7 +411,12 @@ export class DomRowSurface implements RowSurface {
 
   private draw(): void {
     this.root?.render(
-      <SurfaceLayer entries={this.entries} getResting={this.options.getResting} getActions={this.options.getActions} />,
+      <SurfaceLayer
+        entries={this.entries}
+        getResting={this.options.getResting}
+        getActions={this.options.getActions}
+        {...(this.options.getLeading === undefined ? {} : { getLeading: this.options.getLeading })}
+      />,
     )
   }
 }

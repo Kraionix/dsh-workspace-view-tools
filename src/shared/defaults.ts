@@ -1,19 +1,27 @@
 /** Default settings, limits, and storage keys. Both halves import this file. */
 
-import type { CommentDisplayMode, PaletteEntry, PluginSettings, StatusCollapseMode, StatusDisplayMode, TagEntry, ViewState } from './types.ts'
+import { ICON_CATALOG, type IconKey } from './icons.ts'
+import type { CommentDisplayMode, IconEntry, PaletteEntry, PluginSettings, StatusCollapseMode, StatusDisplayMode, TagEntry, ViewState } from './types.ts'
 
-/** The seven folder colours shipped by 2.2.0, unchanged. */
+/** Color Science default palette: 12 OKLCH hue families plus 2 neutrals (14 entries). */
 export const DEFAULT_PALETTE: readonly PaletteEntry[] = Object.freeze([
-  { id: 'indigo', label: 'Indigo', light: '#4b4fc4', dark: '#a5b4ff' },
-  { id: 'violet', label: 'Violet', light: '#7c3aed', dark: '#c4b5fd' },
-  { id: 'teal', label: 'Teal', light: '#0f766e', dark: '#5eead4' },
-  { id: 'cyan', label: 'Cyan', light: '#0e7490', dark: '#67e8f9' },
-  { id: 'rose', label: 'Rose', light: '#be123c', dark: '#fda4af' },
-  { id: 'copper', label: 'Copper', light: '#9a542f', dark: '#e7b08c' },
-  { id: 'slate', label: 'Slate', light: '#526273', dark: '#b0bec9' },
+  { id: 'rose', label: 'Rose', light: '#871459', dark: '#e57db1' },
+  { id: 'copper', label: 'Copper', light: '#901600', dark: '#ee8266' },
+  { id: 'amber', label: 'Amber', light: '#813400', dark: '#dc932e' },
+  { id: 'yellow', label: 'Yellow', light: '#634b00', dark: '#b9a624' },
+  { id: 'lime', label: 'Lime', light: '#2d5c00', dark: '#87b651' },
+  { id: 'green', label: 'Green', light: '#00641f', dark: '#4ebe7d' },
+  { id: 'teal', label: 'Teal', light: '#006650', dark: '#00c0a8' },
+  { id: 'cyan', label: 'Cyan', light: '#00636f', dark: '#00bec7' },
+  { id: 'sky', label: 'Sky', light: '#00598d', dark: '#00b6e6' },
+  { id: 'indigo', label: 'Indigo', light: '#2043a3', dark: '#79a1fc' },
+  { id: 'violet', label: 'Violet', light: '#563199', dark: '#ab91f2' },
+  { id: 'magenta', label: 'Magenta', light: '#791f75', dark: '#d582ce' },
+  { id: 'stone', label: 'Stone', light: '#5d5449', dark: '#c6bcb0' },
+  { id: 'slate', label: 'Slate', light: '#4d5660', dark: '#b4bfca' },
 ])
 
-/** The ten emoji tags shipped by 2.2.0, unchanged. */
+/** Sixteen emoji tags: the original ten plus six workflow tags. */
 export const DEFAULT_TAGS: readonly TagEntry[] = Object.freeze([
   { id: 'focus', label: 'Focus', emoji: '🎯' },
   { id: 'experiment', label: 'Experiment', emoji: '🧪' },
@@ -25,7 +33,30 @@ export const DEFAULT_TAGS: readonly TagEntry[] = Object.freeze([
   { id: 'urgent', label: 'Urgent', emoji: '🔥' },
   { id: 'progress', label: 'In progress', emoji: '🚧' },
   { id: 'longterm', label: 'Long term', emoji: '🌱' },
+  { id: 'review', label: 'Review', emoji: '👀' },
+  { id: 'docs', label: 'Docs', emoji: '📄' },
+  { id: 'bug', label: 'Bug', emoji: '🐞' },
+  { id: 'release', label: 'Release', emoji: '📦' },
+  { id: 'blocked', label: 'Blocked', emoji: '⛔' },
+  { id: 'shipped', label: 'Shipped', emoji: '✅' },
 ])
+
+function defaultIcons(): readonly IconEntry[] {
+  return [
+    { id: 'star', label: 'Star', icon: 'star' },
+    { id: 'briefcase', label: 'Briefcase', icon: 'briefcase' },
+    { id: 'book', label: 'Book', icon: 'book' },
+    { id: 'code', label: 'Code', icon: 'code' },
+    { id: 'flask', label: 'Flask', icon: 'flask' },
+    { id: 'palette', label: 'Palette', icon: 'palette' },
+    { id: 'rocket', label: 'Rocket', icon: 'rocket' },
+    { id: 'flag', label: 'Flag', icon: 'flag' },
+    { id: 'heart', label: 'Heart', icon: 'heart' },
+    { id: 'sparkles', label: 'Sparkles', icon: 'sparkles' },
+  ]
+}
+
+export const DEFAULT_ICONS: readonly IconEntry[] = Object.freeze(defaultIcons())
 
 export const DEFAULT_SETTINGS: PluginSettings = Object.freeze({
   featurePins: true,
@@ -34,22 +65,27 @@ export const DEFAULT_SETTINGS: PluginSettings = Object.freeze({
   featureRootIndicator: true,
   featureSubagentActivity: true,
   featureFolderColors: true,
-  folderColorGlyph: true,
   folderColorTitle: true,
+  featureFolderIcons: true,
+  folderIconColor: true,
   featureTags: true,
   featureComments: true,
   commentMarkdown: true,
   commentDisplay: 'dialog',
   commentMaxChars: 8192,
+  commentSyntaxHighlight: true,
+  commentRightClickEdit: true,
   statusDisplay: 'popover',
   statusCollapse: 'subagents',
+  settingsPreviews: true,
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS,
+  iconPalette: DEFAULT_ICONS,
 })
 
 export const DEFAULT_VIEW: ViewState = Object.freeze({ groupBy: 'workspace', archivedFilter: 'default' })
 
-/** Local preference keys and the comment-display compatibility cache. */
+/** Legacy local-storage keys (read once for migration) plus the device-local layout key and the shipped view key prefix. */
 export const STORAGE_KEYS = Object.freeze({
   pins: 'dsh.workspace.pins.v1',
   colors: 'dsh.workspace.colors.v1',
@@ -64,14 +100,17 @@ export const STORAGE_KEYS = Object.freeze({
 export const LIMITS = Object.freeze({
   paletteEntries: 24,
   tagEntries: 32,
+  iconEntries: 24,
   labelChars: 40,
   statusRows: 50,
+  pinEntries: 500,
+  workspaceIdChars: 256,
 })
 
 /** Comment-length bounds; the editing limit itself is a setting. */
 export const NOTE_LIMITS = Object.freeze({ min: 256, max: 32768, default: DEFAULT_SETTINGS.commentMaxChars })
 
-/** Settings whose values may be held in the local compatibility cache when a running Host schema predates them. */
+/** Legacy 0.1.x fields whose values could live in the local compatibility cache. */
 export const COMPAT_SETTINGS = Object.freeze([
   'commentDisplay', 'statusDisplay', 'statusCollapse', 'commentMaxChars',
 ] as const)
@@ -94,10 +133,13 @@ export function normalizeCompatValue(field: CompatSetting, value: unknown): unkn
   }
 }
 
-/** The ordered PluginSettings field list used to build one write batch. */
+/** The ordered PluginSettings field list used for schema completeness checks and tests. */
 export const SETTINGS_FIELDS = Object.freeze([
   'featurePins', 'featureArchiveHiding', 'featureIndicators', 'featureRootIndicator',
-  'featureSubagentActivity', 'featureFolderColors', 'folderColorGlyph', 'folderColorTitle',
-  'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay', 'commentMaxChars',
-  'statusDisplay', 'statusCollapse', 'palette', 'tagPalette',
+  'featureSubagentActivity', 'featureFolderColors', 'folderColorTitle',
+  'featureFolderIcons', 'folderIconColor', 'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay',
+  'commentMaxChars', 'commentSyntaxHighlight', 'commentRightClickEdit', 'statusDisplay', 'statusCollapse', 'settingsPreviews',
+  'palette', 'tagPalette', 'iconPalette',
 ] as const)
+
+export const DEFAULT_ICON_KEYS: readonly IconKey[] = ICON_CATALOG.map(entry => entry.id)

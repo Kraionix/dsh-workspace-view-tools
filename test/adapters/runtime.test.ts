@@ -5,6 +5,9 @@ import React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { apply } from '../../src/client/main.ts'
 import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
+import { createStateRoute } from '../../src/host/http.ts'
+import { HostStateStore } from '../../src/host/store.ts'
+import type { PluginStateDocument } from '../../src/shared/types.ts'
 
 type Disposer = () => void
 
@@ -21,7 +24,7 @@ function fakeContext(options: {
   mark?: (sessionId: string, unread: boolean) => Promise<void>
   subagentAddress?: (sessionId: string) => unknown
   uiWorkspace?: { openSession(sessionId: string): void; openWorkspace?(workspaceId: string): Promise<void> }
-} = {}): { ctx: any; disposers: Disposer[]; registered: RegisteredEntry[]; errors: string[] } {
+} = {}): { ctx: any; disposers: Disposer[]; registered: RegisteredEntry[]; errors: string[]; state: () => PluginStateDocument | undefined } {
   const disposers: Disposer[] = []
   const registered: RegisteredEntry[] = []
   const errors: string[] = []
@@ -30,16 +33,36 @@ function fakeContext(options: {
     getSnapshot: () => snapshot,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } },
   })
-  const form = {
-    getSnapshot: () => ({ status: 'ready', value: { ...DEFAULT_SETTINGS, ...options.settings }, revision: 1, writable: true }),
-    subscribe: () => () => {},
-    mutate: async () => true,
-  }
-  const describe = {
-    getSnapshot: () => ({ view: { namespaces: [{ ns: 'workspace-view-tools', schema: { dict: { featurePins: {} } } }] } }),
-    subscribe: () => () => {},
-    ensure: async () => undefined,
-  }
+  const merged = { ...DEFAULT_SETTINGS, ...options.settings } as Record<string, unknown>
+  const config: Record<string, { get: () => unknown }> = {}
+  for (const field of [
+    'featurePins', 'featureArchiveHiding', 'featureIndicators', 'featureRootIndicator',
+    'featureSubagentActivity', 'featureFolderColors', 'folderColorTitle',
+    'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay', 'commentMaxChars',
+    'statusDisplay', 'statusCollapse', 'palette', 'tagPalette',
+  ]) config[field] = { get: () => merged[field] }
+  const hostStore = new HostStateStore(config, { warn: () => {}, error: (message: string) => { errors.push(message) } })
+  hostStore.start({
+    open: async (spec: unknown) => {
+      const domainSpec = spec as { global: { schema: { parse(value: unknown): unknown }; initial: unknown } }
+      let value = domainSpec.global.initial
+      return {
+        global: {
+          get: () => value,
+          set: async (next: unknown) => { domainSpec.global.schema.parse(next); value = next },
+        },
+        close: async () => {},
+      }
+    },
+  } as never)
+  const route = createStateRoute(hostStore)
+  const previousFetch = globalThis.fetch
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const request = new Request(new URL(raw, 'http://localhost').href, init)
+    return route.fetch(request)
+  }) as typeof fetch
+  disposers.push(() => { globalThis.fetch = previousFetch; void hostStore.close() })
   const ctx = {
     effect: (run: () => Disposer | void) => { const off = run(); if (typeof off === 'function') disposers.push(off) },
     slots: {
@@ -51,7 +74,6 @@ function fakeContext(options: {
       entries: () => [], getVersion: () => 0, subscribe: () => () => {},
     },
     locale: { register: () => () => {}, bind: () => (key: string) => key, getSnapshot: () => ({ active: 'en', revision: 0 }) },
-    configForms: { get: () => form, describe: () => describe },
     contextMenus: { register: () => () => {} },
     workspaces: { list: store({ phase: 'ready', items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: [] }, { workspaceId: 'child', title: 'Child', path: '/root/child', sessionIds: [] }], archivedSessionIds: [] }) },
     sessions: {
@@ -68,7 +90,10 @@ function fakeContext(options: {
     modules: { manifest: { release: { version: '0.3.0-rc.2' } } },
     logger: { warn: () => {}, error: (message: string) => { errors.push(message) } },
   }
-  return { ctx, disposers, registered, errors }
+  return {
+    ctx, disposers, registered, errors,
+    state: () => { const ready = hostStore.readyState(); return ready.ok ? ready.state : undefined },
+  }
 }
 
 const wait = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 60))
@@ -78,7 +103,7 @@ function rowMarkup(id: string, title: string): string {
   return `
     <div class="groupSection_x" id="sec-${id}">
       <div data-row-key="workspace:${id}" role="treeitem" id="row-${id}">
-        <span class="folder_x"></span>
+        <span class="slot_x folder_x"></span>
         <span class="projectText_x"><span class="title_x">${title}</span></span>
         <span class="rowActions_x"><button type="button" class="native-menu">…</button></span>
       </div>
@@ -216,7 +241,7 @@ test('the tag badge opens one menu and saves or clears a tag', async () => {
   localStorage.clear()
   fixture(['root'])
   localStorage.setItem('dsh.workspace.tags.v1', JSON.stringify({ version: 1, tags: { root: 'focus' } }))
-  const { ctx, disposers, registered } = fakeContext()
+  const { ctx, disposers, registered, state } = fakeContext()
   apply(ctx)
   await wait()
   await wait()
@@ -242,7 +267,7 @@ test('the tag badge opens one menu and saves or clears a tag', async () => {
   build.click()
   await wait()
   await wait()
-  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.tags.v1') ?? '{}').tags.root, 'build')
+  assert.equal(state()?.workspaces.root?.tagId, 'build')
   const badgeAfter = document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="tag"]')
   assert.equal(document.activeElement === badgeAfter, true, 'focus returns to the tag badge')
   badgeAfter?.click()
@@ -253,7 +278,7 @@ test('the tag badge opens one menu and saves or clears a tag', async () => {
   assert.ok(noTag !== undefined)
   noTag.click()
   await wait()
-  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.tags.v1') ?? '{}').tags.root, undefined)
+  assert.equal(state()?.workspaces.root?.tagId, undefined)
   unmountAll()
   for (const off of disposers.reverse()) off()
 })
@@ -331,7 +356,7 @@ test('popover comment display shows a compact view, edits in the dialog, and del
     notes: { root: { text: '**bold** note', updatedAt: Date.now() } },
   }))
   fixture(['root'])
-  const { ctx, disposers, registered } = fakeContext({ settings: { commentDisplay: 'popover' } })
+  const { ctx, disposers, registered, state } = fakeContext({ settings: { commentDisplay: 'popover' } })
   apply(ctx)
   await wait()
   await wait()
@@ -377,7 +402,7 @@ test('popover comment display shows a compact view, edits in the dialog, and del
   await wait()
   await wait()
   assert.equal(document.querySelector('.wvt-popover-comment'), null)
-  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.notes.v1') ?? '{}').notes.root, undefined)
+  assert.equal(state()?.workspaces.root?.note, undefined)
   assert.equal(document.querySelector('#row-root [data-wvt-anchor="comment"]'), null)
   unmountAll()
   for (const off of disposers.reverse()) off()
@@ -441,7 +466,7 @@ test('open Workspace hover cards get status lines from the projection', async ()
       <div class="groupSection_x" id="sec-root">
         <span style="anchor-name: --card-root">
           <div data-row-key="workspace:root" role="treeitem" id="row-root">
-            <span class="folder_x"></span>
+            <span class="slot_x folder_x"></span>
             <span class="projectText_x"><span class="title_x">Root</span></span>
             <span class="rowActions_x"><button type="button" class="native-menu">…</button></span>
           </div>
@@ -553,7 +578,8 @@ test('comment editor enforces the configured limit and keeps longer stored notes
   await wait()
   const textarea = dialog.querySelector('textarea')
   assert.ok(textarea !== null)
-  assert.equal(textarea.getAttribute('maxlength'), '256')
+  assert.equal(textarea.hasAttribute('maxlength'), false, 'grapheme limit is validated, not a code-unit maxlength')
+  assert.equal(textarea.value.length, 300)
   assert.ok(dialog.querySelector('.wvt-comment-error')?.textContent?.includes('note.overLimit'))
   const save = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'note.save')
   assert.equal(save?.disabled, true)

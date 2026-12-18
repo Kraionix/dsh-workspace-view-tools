@@ -10,7 +10,6 @@ import { LIST_ORDER_KEY, ROOT_ORDER_KEY } from '../../domain/pin-order.ts'
 import { buildGraph } from '../../domain/graph.ts'
 import { viewPolicy } from '../../domain/view-policy.ts'
 import { runningSubagentCount, sessionActivity } from '../../domain/activity.ts'
-import { subagentLine } from '../../application/status-summary.ts'
 import type { FeatureActions } from '../../application/actions.ts'
 import type { PreviewModel, PreviewSession } from '../../application/preview-model.ts'
 import { CommentCard } from '../CommentCard.tsx'
@@ -20,6 +19,7 @@ import {
 } from '../stock/workspace-icons.tsx'
 import { WORKSPACE_VIEW_METRICS as M } from './metrics.ts'
 import { RowActionWidgets, RowRestingWidgets } from './row-widgets.tsx'
+import { FolderIconGlyph } from '../FolderIconGlyph.tsx'
 
 export interface WorkspacePreviewProps {
   readonly model: PreviewModel
@@ -32,10 +32,15 @@ export interface WorkspacePreviewProps {
   readonly showHeader?: boolean
   readonly className?: string
   readonly commentPreview?: boolean
-  readonly calloutSubagents?: boolean
   readonly menuEnabled?: boolean
   readonly menuOpenId?: string
   readonly onOpenMenu?: (workspaceId: string, anchor: HTMLElement) => void
+  /** Show the row actions permanently in still settings previews. */
+  readonly previewActions?: boolean
+  /** Interactive preview only: open the stock-style sidebar view/filter menu. */
+  readonly onOpenViewOptions?: (anchor: HTMLElement) => void
+  readonly viewOptionsOpen?: boolean
+  readonly viewOptionsLabel?: string
   readonly collapsedIds?: ReadonlySet<string>
   readonly onToggleCollapse?: (workspaceId: string) => void
 }
@@ -119,15 +124,17 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
     const collapsed = props.collapsedIds?.has(workspace.workspaceId) === true
     const collapsible = props.onToggleCollapse !== undefined
     const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== undefined
+    const previewActions = props.previewActions === true
+    const hasRowActions = hasMenu || previewActions
     const style = {
       '--wvt-wp-indent': `${row.depth * M.indent}px`,
     } as CSSProperties
     const classes = 'wvt-wp-row wvt-wp-project-row'
       + (selected ? ' is-selected' : '')
       + (menuOpen ? ' is-menu-open' : '')
-      + (hasMenu ? ' wvt-wp-has-actions' : '')
+      + (hasRowActions ? ' wvt-wp-has-actions' : '')
+      + (previewActions ? ' wvt-wp-preview-actions' : '')
       + (row.dim ? ' wvt-dim' : '')
-    const subagentCount = row.status?.subagentCount ?? 0
     return (
       <div className="wvt-wp-group" key={workspace.workspaceId} data-wvt-workspace={workspace.workspaceId}>
         <div
@@ -136,8 +143,10 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
           data-row-key={`workspace:${workspace.workspaceId}`}
           data-wvt-row=""
           data-wvt-color={row.colorId}
-          data-wvt-color-glyph={row.colorId !== undefined && row.colorGlyph === true ? '' : undefined}
+          data-wvt-color-glyph={row.colorId !== undefined && row.iconColor === true ? '' : undefined}
           data-wvt-color-title={row.colorId !== undefined && row.colorTitle === true ? '' : undefined}
+          data-wvt-icon={row.iconKey !== undefined ? '' : undefined}
+          data-wvt-icon-color={row.iconKey !== undefined && row.colorId !== undefined && row.iconColor === true ? '' : undefined}
           role="treeitem"
           aria-expanded={!collapsed}
           aria-selected={selected}
@@ -157,8 +166,16 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
               props.onToggleCollapse?.(workspace.workspaceId)
             }}
           >
-            <span className={'wvt-wp-slot wvt-wp-folder' + (selected ? ' is-active' : '')} aria-hidden="true">
-              {collapsed ? <FolderCloseIcon /> : <FolderOpenIcon />}
+            <span
+              className={'wvt-wp-slot wvt-wp-folder' + (selected ? ' is-active' : '')}
+              aria-hidden="true"
+              style={row.colorId !== undefined && row.iconColor === true
+                ? { color: 'var(--wvt-accent)' }
+                : undefined}
+            >
+              {settings.featureFolderIcons && row.iconKey !== undefined
+                ? <FolderIconGlyph icon={row.iconKey} />
+                : collapsed ? <FolderCloseIcon /> : <FolderOpenIcon />}
             </span>
             <span className="wvt-wp-slot wvt-wp-chevron" aria-hidden="true">
               <ChevronRightIcon />
@@ -170,23 +187,27 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
           <span className="wvt-resting" data-wvt-resting>
             <RowRestingWidgets row={row} settings={settings} t={t} actions={actions} />
           </span>
-          {hasMenu
+          {hasRowActions
             ? (
                 <span className="wvt-wp-rowActions">
-                  <button
-                    type="button"
-                    className="wvt-wp-menu-button"
-                    data-wvt-workspace-menu={row.id}
-                    aria-label={t('preview.actions')}
-                    aria-haspopup="menu"
-                    onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      props.onOpenMenu?.(row.id, event.currentTarget)
-                    }}
-                  >
-                    <MoreIcon size={14} />
-                  </button>
+                  {hasMenu
+                    ? (
+                        <button
+                          type="button"
+                          className="wvt-wp-menu-button"
+                          data-wvt-workspace-menu={row.id}
+                          aria-label={t('preview.actions')}
+                          aria-haspopup="menu"
+                          onClick={(event) => {
+                            event.preventDefault()
+                            event.stopPropagation()
+                            props.onOpenMenu?.(row.id, event.currentTarget)
+                          }}
+                        >
+                          <MoreIcon size={14} />
+                        </button>
+                      )
+                    : null}
                   <span className="wvt-actions" data-wvt-actions>
                     <RowActionWidgets row={row} settings={settings} t={t} actions={actions} />
                   </span>
@@ -212,14 +233,6 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                           variant={settings.commentDisplay === 'dialog' ? 'dialog' : 'popover'}
                           preview
                         />
-                      </div>
-                    )
-                  : null}
-                {props.calloutSubagents === true && subagentCount > 0
-                  ? (
-                      <div className="wvt-wp-callout" style={style} data-wvt-preview-callout="subagents">
-                        <StateDot state="ongoing" size={10} />
-                        <span>{subagentLine(t, subagentCount).label}</span>
                       </div>
                     )
                   : null}
@@ -257,10 +270,28 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
         ? (
             <div className="wvt-wp-header" data-wvt-preview-header>
               <span className="wvt-wp-heading">{t(flat ? 'preview.headingSessions' : 'preview.heading')}</span>
-              <span className="wvt-wp-head-actions" aria-hidden="true">
-                <span className="wvt-wp-head-button"><SearchIcon size={14} /></span>
-                <span className="wvt-wp-head-button"><SlidersIcon size={16} /></span>
-                <span className="wvt-wp-head-button"><ProjectAddIcon size={16} /></span>
+              <span className="wvt-wp-head-actions">
+                <span className="wvt-wp-head-button" aria-hidden="true"><SearchIcon size={14} /></span>
+                {props.onOpenViewOptions === undefined
+                  ? <span className="wvt-wp-head-button" aria-hidden="true"><SlidersIcon size={16} /></span>
+                  : (
+                      <button
+                        type="button"
+                        className="wvt-wp-head-button wvt-wp-head-button-action"
+                        data-wvt-preview-options-button
+                        aria-label={props.viewOptionsLabel ?? t('preview.view')}
+                        aria-haspopup="menu"
+                        aria-expanded={props.viewOptionsOpen === true}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          event.stopPropagation()
+                          props.onOpenViewOptions?.(event.currentTarget)
+                        }}
+                      >
+                        <SlidersIcon size={16} />
+                      </button>
+                    )}
+                <span className="wvt-wp-head-button" aria-hidden="true"><ProjectAddIcon size={16} /></span>
               </span>
             </div>
           )

@@ -12,7 +12,6 @@ export interface Config {
   featureRootIndicator: boolean
   featureSubagentActivity: boolean
   featureFolderColors: boolean
-  folderColorGlyph: boolean
   folderColorTitle: boolean
   featureTags: boolean
   featureComments: boolean
@@ -37,7 +36,6 @@ export const Config = Schema.object({
   featureRootIndicator: Schema.boolean().default(true).volatile(),
   featureSubagentActivity: Schema.boolean().default(true).volatile(),
   featureFolderColors: Schema.boolean().default(true).volatile(),
-  folderColorGlyph: Schema.boolean().default(true).volatile(),
   folderColorTitle: Schema.boolean().default(true).volatile(),
   featureTags: Schema.boolean().default(true).volatile(),
   featureComments: Schema.boolean().default(true).volatile(),

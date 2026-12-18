@@ -16,9 +16,12 @@ function actionSpy(calls: string[]): FeatureActions {
     togglePin: id => { calls.push('pin:' + id) },
     setColor: id => { calls.push('color:' + id) },
     setTag: id => { calls.push('tag:' + id) },
+    setIcon: id => { calls.push('icon:' + id) },
     openTag: id => { calls.push('openTag:' + id) },
+    openIcon: id => { calls.push('openIcon:' + id) },
     openStatus: id => { calls.push('openStatus:' + id) },
     openNote: id => { calls.push('openNote:' + id) },
+    editNote: id => { calls.push('editNote:' + id) },
     focusWorkspace: id => { calls.push('focus:' + id) },
     openSession: id => { calls.push('session:' + id) },
   }
@@ -88,5 +91,36 @@ test('shared row widgets hide disabled features and a missing pin indicator', as
   await wait()
   assert.equal(host.querySelector('#resting [data-wvt-slot]'), null)
   assert.equal(host.querySelector('#pin [data-wvt-slot]'), null)
+  reactRoot.unmount()
+})
+
+test('comment widget right-click opens edit mode only while the setting is on', async () => {
+  document.body.innerHTML = '<div id="host"></div>'
+  const calls: string[] = []
+  const t = (key: string): string => key
+  const host = document.getElementById('host')!
+  const reactRoot = createRoot(host)
+  const render = async (settings: PluginSettings): Promise<HTMLButtonElement> => {
+    const { design, actions } = modelRows(settings, calls)
+    reactRoot.render(
+      React.createElement('div', { id: 'resting' }, React.createElement(RowRestingWidgets, { row: design, settings, t, actions })),
+    )
+    await wait()
+    const button = host.querySelector<HTMLButtonElement>('[data-wvt-slot="comment"]')
+    assert.ok(button !== null)
+    return button
+  }
+  const enabled = await render(DEFAULT_SETTINGS)
+  const event = new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+  enabled.dispatchEvent(event)
+  assert.equal(event.defaultPrevented, true)
+  assert.deepEqual(calls, ['editNote:ws-design'])
+
+  calls.length = 0
+  const disabled = await render({ ...DEFAULT_SETTINGS, commentRightClickEdit: false })
+  const second = new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+  disabled.dispatchEvent(second)
+  assert.equal(second.defaultPrevented, false)
+  assert.deepEqual(calls, [])
   reactRoot.unmount()
 })

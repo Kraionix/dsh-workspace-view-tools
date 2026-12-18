@@ -30,35 +30,7 @@ export interface LocaleService {
   register(namespace: string, dictionaries: Record<string, Record<string, string>>): Disposer
   bind(namespace: string): Translate
   getSnapshot(): { active: string; revision: number }
-}
-
-export interface ConfigSectionSnapshot<T> {
-  status: 'loading' | 'ready' | 'unavailable'
-  value?: T
-  revision?: number
-  writable: boolean
-}
-
-export interface ConfigFormLike<T> {
-  getSnapshot(): ConfigSectionSnapshot<T>
-  subscribe(listener: () => void): Disposer
-  mutate(ops: readonly { op: 'set'; path: (string | number)[]; value: unknown }[], expectedRevision?: number): Promise<boolean>
-}
-
-export interface SettingsNamespaceView {
-  ns: string
-  schema: unknown
-}
-
-export interface DescribeFace {
-  getSnapshot(): { view?: { namespaces: readonly SettingsNamespaceView[] } }
-  subscribe(listener: () => void): Disposer
-  ensure?(): Promise<unknown>
-}
-
-export interface ConfigFormsService {
-  get<T>(namespace: string): ConfigFormLike<T>
-  describe(): DescribeFace
+  subscribe?(listener: () => void): Disposer
 }
 
 export interface Observable<T> {
@@ -147,7 +119,6 @@ export interface ClientLogger {
 export interface ClientContext {
   slots: SlotRegistry
   locale: LocaleService
-  configForms: ConfigFormsService
   contextMenus?: ContextMenusService
   workspaces: { list: Observable<RawWorkspaces> }
   sessions: {

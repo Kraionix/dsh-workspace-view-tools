@@ -33,6 +33,7 @@ export interface PreviewWorkspace {
   readonly pinned: boolean
   readonly colorId?: string
   readonly tagId?: string
+  readonly iconId?: string
   readonly note?: Note
   readonly sessions: readonly PreviewSession[]
 }
@@ -68,7 +69,7 @@ export function createPreviewFixture(t: Translate): PreviewFixture {
   const noteText = t('preview.note.raw')
   const workspace = (
     id: string, titleKey: string, path: string, sessions: readonly ReturnType<typeof session>[],
-    options: { pinned?: boolean; colorId?: string; tagId?: string; note?: boolean } = {},
+    options: { pinned?: boolean; colorId?: string; tagId?: string; iconId?: string; note?: boolean } = {},
   ): PreviewWorkspace => ({
     id,
     title: t(titleKey),
@@ -76,6 +77,7 @@ export function createPreviewFixture(t: Translate): PreviewFixture {
     pinned: options.pinned ?? false,
     ...(options.colorId === undefined ? {} : { colorId: options.colorId }),
     ...(options.tagId === undefined ? {} : { tagId: options.tagId }),
+    ...(options.iconId === undefined ? {} : { iconId: options.iconId }),
     ...(options.note === true ? { note: { text: noteText, updatedAt: 0 } } : {}),
     sessions: sessions.map(entry => ({
       id: entry.id,
@@ -100,11 +102,11 @@ export function createPreviewFixture(t: Translate): PreviewFixture {
             subagent('s-review:sub:3', t('preview.subagent.three'), 'done'),
           ],
         }),
-      ], { colorId: 'indigo', tagId: 'focus', note: true }),
+      ], { colorId: 'indigo', tagId: 'focus', iconId: 'palette', note: true }),
       workspace('ws-research', 'preview.row.research', '/workspace/projects/research', [
         session('s-plan', 'preview.session.plan', 'warning', '1h'),
         session('s-interviews', 'preview.session.interviews', 'done', '1d'),
-      ], { pinned: true, colorId: 'teal', tagId: 'research' }),
+      ], { pinned: true, colorId: 'teal', tagId: 'research', iconId: 'book' }),
       workspace('ws-website', 'preview.row.website', '/workspace/projects/website', [
         session('s-landing', 'preview.session.landing', 'ongoing', 'now'),
         session('s-accessibility', 'preview.session.accessibility', 'error', '2h'),
@@ -196,15 +198,17 @@ export function buildPreviewTree(
 export function previewPreferences(fixture: PreviewFixture): Preferences {
   const colors: Record<string, string> = {}
   const tags: Record<string, string> = {}
+  const icons: Record<string, string> = {}
   const notes: Record<string, Note> = {}
   const pins: string[] = []
   for (const workspace of fixture.workspaces) {
     if (workspace.pinned) pins.push(workspace.id)
     if (workspace.colorId !== undefined) colors[workspace.id] = workspace.colorId
     if (workspace.tagId !== undefined) tags[workspace.id] = workspace.tagId
+    if (workspace.iconId !== undefined) icons[workspace.id] = workspace.iconId
     if (workspace.note !== undefined) notes[workspace.id] = workspace.note
   }
-  return { pins, colors, tags, notes }
+  return { pins, colors, tags, icons, notes }
 }
 
 export function buildPreviewModel(
@@ -252,8 +256,8 @@ export function allPreviewFeaturesOff(settings: PluginSettings): PluginSettings 
     featureRootIndicator: false,
     featureSubagentActivity: false,
     featureFolderColors: false,
-    folderColorGlyph: false,
     folderColorTitle: false,
+    folderIconColor: false,
     featureTags: false,
     featureComments: false,
     commentMarkdown: false,
@@ -263,7 +267,7 @@ export function allPreviewFeaturesOff(settings: PluginSettings): PluginSettings 
 export function updatePreviewWorkspace(
   fixture: PreviewFixture,
   workspaceId: string,
-  patch: Partial<Pick<PreviewWorkspace, 'pinned' | 'colorId' | 'tagId' | 'note'>>,
+  patch: Partial<Pick<PreviewWorkspace, 'pinned' | 'colorId' | 'tagId' | 'iconId' | 'note'>>,
 ): PreviewFixture {
   return {
     workspaces: fixture.workspaces.map(workspace => workspace.id === workspaceId ? { ...workspace, ...patch } : workspace),
