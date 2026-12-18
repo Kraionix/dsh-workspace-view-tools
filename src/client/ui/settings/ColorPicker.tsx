@@ -1,9 +1,11 @@
 /** Plugin-owned colour picker: SV square, hue slider, hex input, presets. */
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import type { PaletteEntry } from '../../../shared/types.ts'
 import type { Translate } from '../../../shared/i18n.ts'
 import { hexToHsv, hsvToHex, normalizeHex, type Hsv } from '../../domain/color.ts'
+import { useAnchoredPosition } from '../overlay/useAnchoredPosition.ts'
+import type { AnchorInput } from '../overlay/anchor.ts'
 
 const PRESETS = [
   '#4b4fc4', '#a5b4ff', '#7c3aed', '#c4b5fd',
@@ -15,10 +17,22 @@ const PRESETS = [
 export interface ColorPickerProps {
   entry: PaletteEntry
   channel: 'light' | 'dark'
-  anchor: HTMLElement
+  anchor: AnchorInput
   t: Translate
   onChange(channel: 'light' | 'dark', hex: string): void
+  onChannelChange?(channel: 'light' | 'dark'): void
   onClose(): void
+}
+
+/** The channel that matches the active DSH theme; light is the safe fallback. */
+export function defaultColorChannel(): 'light' | 'dark' {
+  if (typeof document === 'undefined') return 'light'
+  if (document.body?.hasAttribute('data-ds-dark-theme')) return 'dark'
+  const source = document.documentElement?.getAttribute('data-ds-theme-source')
+  if (source === 'dark' || source === 'light') return source
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
+  return 'light'
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -30,10 +44,9 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
   const [channel, setChannel] = useState<'light' | 'dark'>(props.channel)
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(entry[props.channel]))
   const [hexText, setHexText] = useState(entry[props.channel])
-  const panel = useRef<HTMLDivElement>(null)
   const sv = useRef<HTMLDivElement>(null)
   const hue = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ left: 8, top: 8 })
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 8, width: 248 })
 
   const hex = hsvToHex(hsv)
   const apply = (next: Hsv): void => {
@@ -43,24 +56,15 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
     props.onChange(channel, value)
   }
 
-  useLayoutEffect(() => {
-    const rect = props.anchor.getBoundingClientRect()
-    const width = 248
-    const height = panel.current?.offsetHeight ?? 300
-    const left = clamp(rect.left, 8, Math.max(8, window.innerWidth - width - 8))
-    const below = rect.bottom + 8
-    const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 8) : below
-    setPosition({ left, top })
-  }, [props.anchor])
-
   useEffect(() => {
-    const first = panel.current?.querySelector<HTMLInputElement>('input')
+    const first = position.ref.current?.querySelector<HTMLInputElement>('input')
     if (typeof window.matchMedia === 'function') first?.focus()
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') { event.preventDefault(); onClose() }
     }
+    const anchorElement = position.snapshot?.element
     const onPointer = (event: PointerEvent): void => {
-      if (panel.current !== null && event.target instanceof Node && !panel.current.contains(event.target) && !props.anchor.contains(event.target)) onClose()
+      if (position.ref.current !== null && event.target instanceof Node && !position.ref.current.contains(event.target) && !anchorElement?.contains(event.target)) onClose()
     }
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('pointerdown', onPointer, true)
@@ -68,7 +72,7 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('pointerdown', onPointer, true)
     }
-  }, [onClose, props.anchor])
+  }, [onClose, position.ref, position.snapshot])
 
   const updateSv = (event: React.PointerEvent<HTMLDivElement>): void => {
     const element = sv.current
@@ -91,12 +95,13 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
     setChannel(next)
     setHsv(hexToHsv(entry[next]))
     setHexText(entry[next])
+    props.onChannelChange?.(next)
   }
 
   const hueColor = hsvToHex({ h: hsv.h, s: 1, v: 1 })
 
   return (
-    <div ref={panel} className="wvt-picker" role="dialog" aria-label={t('settings.pickColor')} style={{ left: position.left, top: position.top }}>
+    <div ref={position.ref} className="wvt-picker" role="dialog" aria-label={t('settings.pickColor')} style={position.style}>
       <div className="wvt-picker-head">
         <span className="wvt-picker-title">{t('settings.pickColor')}</span>
         <div className="wvt-picker-tabs" role="tablist">

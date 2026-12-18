@@ -7,11 +7,10 @@ import type { FeatureModule } from '../../src/client/application/feature-types.t
 function contextFor(settings = DEFAULT_SETTINGS) {
   return {
     settings,
-    preferences: { read: () => ({ pins: [], colors: {}, tags: {}, notes: {} }), update: () => {}, subscribe: () => () => {} },
     t: (key: string) => key,
     slots: { register: () => () => {} },
     menus: { add: () => () => {}, addIcon: () => () => {} },
-    actions: { togglePin: () => {}, setColor: () => {}, setTag: () => {}, openTag: () => {}, openStatus: () => {}, openNote: () => {}, focusWorkspace: () => {}, openSession: () => {} },
+    actions: { togglePin: () => {}, setColor: () => {}, setTag: () => {}, setIcon: () => {}, openTag: () => {}, openIcon: () => {}, openStatus: () => {}, openNote: () => {}, editNote: () => {}, focusWorkspace: () => {}, openSession: () => {} },
     getRow: () => undefined,
   }
 }

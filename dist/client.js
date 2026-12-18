@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: "@local/dsh-workspace-view-tools",
+  id: "@kraionix/dsh-workspace-view-tools",
   factory(require) {
     const module = { exports: {} }
     const exports = module.exports
@@ -41,7 +41,7 @@ __export(main_exports, {
 module.exports = __toCommonJS(main_exports);
 
 // src/client/composition/runtime.tsx
-var import_react39 = __toESM(require("react"), 1);
+var import_react51 = __toESM(require("react"), 1);
 
 // src/client/composition/slots-list.ts
 var PROJECTION_SLOTS = {
@@ -49,15 +49,52 @@ var PROJECTION_SLOTS = {
   action: ["action.pin"]
 };
 
+// src/shared/icons.ts
+var ICON_CATALOG = Object.freeze([
+  { id: "folder", label: "Folder", paths: ["M3.5 7.5A2.5 2.5 0 0 1 6 5h3.1a2 2 0 0 1 1.55.74L12 7.5h6A2.5 2.5 0 0 1 20.5 10v7A2.5 2.5 0 0 1 18 19.5H6A2.5 2.5 0 0 1 3.5 17Z"] },
+  { id: "star", label: "Star", paths: ["M12 3.75 14.5 8.8l5.55.8-4.02 3.92.95 5.53L12 16.44l-4.98 2.61.95-5.53L3.95 9.6l5.55-.8Z"] },
+  { id: "briefcase", label: "Briefcase", paths: ["M4.5 9A2.5 2.5 0 0 1 7 6.5h10A2.5 2.5 0 0 1 19.5 9v8.5A2.5 2.5 0 0 1 17 20H7a2.5 2.5 0 0 1-2.5-2.5Z", "M9.5 6.5v-1A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5v1", "M4.5 12.5h15", "M10 12.5v1.5h4v-1.5"] },
+  { id: "book", label: "Book", paths: ["M12 6.9C10.4 5.6 8.4 5 6.2 5H4v13h2.2c2.2 0 4.2.6 5.8 1.9 1.6-1.3 3.6-1.9 5.8-1.9H20V5h-2.2c-2.2 0-4.2.6-5.8 1.9Z", "M12 6.9V20"] },
+  { id: "code", label: "Code", paths: ["m8.5 8-4 4 4 4", "m15.5 8 4 4-4 4", "m13.5 5.5-3 13"] },
+  { id: "flask", label: "Flask", paths: ["M9.5 4h5", "M10.5 4v5.6L6.2 16.9A2 2 0 0 0 7.9 20h8.2a2 2 0 0 0 1.7-3.1l-4.3-7.3V4", "M8.2 15.5h7.6", "M11 17.5h2"] },
+  { id: "palette", label: "Palette", paths: ["M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2.25 2.25 0 0 0 0-4.5h-.9a2 2 0 0 1 0-4H15a4.5 4.5 0 0 0 4.5-4.5A4.9 4.9 0 0 0 12 3.5Z", "M8 11.5h.01", "M9.5 7.5h.01", "M14 7.5h.01"] },
+  { id: "rocket", label: "Rocket", paths: ["M12 3.2c2.5 1.7 3.8 4.3 3.8 7.4 0 2.4-.9 4.5-2.3 6.1h-3A9.5 9.5 0 0 1 8.2 10.6c0-3.1 1.3-5.7 3.8-7.4Z", "M12 9.6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z", "M8.7 13.6 5.8 15c.2 1.3.8 2.5 1.8 3.4l1.3-2.5", "M15.3 13.6 18.2 15c-.2 1.3-.8 2.5-1.8 3.4l-1.3-2.5", "M10.6 17.8c.1 1.4.6 2.3 1.4 2.9.8-.6 1.3-1.5 1.4-2.9"] },
+  { id: "flag", label: "Flag", paths: ["M6 20.5V4.5", "M6 5.4c3.3-1.7 5.8 1.7 11.5 0v7.8c-5.7 1.7-8.2-1.7-11.5 0"] },
+  { id: "home", label: "Home", paths: ["m3.5 11.2 8.5-7.7 8.5 7.7", "M5.5 9.6V20h13V9.6", "M9.8 20v-5.4h4.4V20"] },
+  { id: "chat", label: "Chat", paths: ["M5 5.5h14A2 2 0 0 1 21 7.5v6.8a2 2 0 0 1-2 2h-6.4L7.5 19.8v-3.5H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2Z", "M7.5 9.2h9", "M7.5 12.6h6"] },
+  { id: "calendar", label: "Calendar", paths: ["M5 6.5h14A1.5 1.5 0 0 1 20.5 8v10A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V8A1.5 1.5 0 0 1 5 6.5Z", "M3.5 10.5h17", "M8 4.5v4", "M16 4.5v4", "M7.8 14h.01", "M12 14h.01", "M16.2 14h.01"] },
+  { id: "bug", label: "Bug", paths: ["M8 9.5a4 4 0 0 1 8 0v5.2a4 4 0 0 1-8 0Z", "M9.5 5.8 8 4.2", "M14.5 5.8 16 4.2", "M8 11.2H4.5", "M19.5 11.2H16", "M8 15.2l-2.8 1.8", "M16 15.2l2.8 1.8", "M9.5 8.2h5"] },
+  { id: "heart", label: "Heart", paths: ["M12 20.2C11.5 20.2 4.5 16.1 4.5 10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.9c0 5.8-7 9.9-7.5 9.9Z"] },
+  { id: "cloud", label: "Cloud", paths: ["M7.4 18.5a4.2 4.2 0 0 1-.5-8.4 5.6 5.6 0 0 1 10.6 1.4 3.75 3.75 0 0 1 .4 7Z"] },
+  { id: "terminal", label: "Terminal", paths: ["M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z", "m7.5 9.8 2.7 2.2-2.7 2.2", "M12.5 14.2h4"] },
+  { id: "target", label: "Target", paths: ["M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z", "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z", "M12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1Z"] },
+  { id: "sparkles", label: "Sparkles", paths: ["M11 3.5 12.6 8.4 17.5 10l-4.9 1.6L11 16.5 9.4 11.6 4.5 10l4.9-1.6Z", "M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"] }
+]);
+var ICON_KEYS = Object.freeze(ICON_CATALOG.map((entry) => entry.id));
+var ICON_KEY_SET = new Set(ICON_KEYS);
+function isIconKey(value) {
+  return typeof value === "string" && ICON_KEY_SET.has(value);
+}
+function iconDefinition(key) {
+  return ICON_CATALOG.find((entry) => entry.id === key);
+}
+
 // src/shared/defaults.ts
 var DEFAULT_PALETTE = Object.freeze([
-  { id: "indigo", label: "Indigo", light: "#4b4fc4", dark: "#a5b4ff" },
-  { id: "violet", label: "Violet", light: "#7c3aed", dark: "#c4b5fd" },
-  { id: "teal", label: "Teal", light: "#0f766e", dark: "#5eead4" },
-  { id: "cyan", label: "Cyan", light: "#0e7490", dark: "#67e8f9" },
-  { id: "rose", label: "Rose", light: "#be123c", dark: "#fda4af" },
-  { id: "copper", label: "Copper", light: "#9a542f", dark: "#e7b08c" },
-  { id: "slate", label: "Slate", light: "#526273", dark: "#b0bec9" }
+  { id: "rose", label: "Rose", light: "#871459", dark: "#e57db1" },
+  { id: "copper", label: "Copper", light: "#901600", dark: "#ee8266" },
+  { id: "amber", label: "Amber", light: "#813400", dark: "#dc932e" },
+  { id: "yellow", label: "Yellow", light: "#634b00", dark: "#b9a624" },
+  { id: "lime", label: "Lime", light: "#2d5c00", dark: "#87b651" },
+  { id: "green", label: "Green", light: "#00641f", dark: "#4ebe7d" },
+  { id: "teal", label: "Teal", light: "#006650", dark: "#00c0a8" },
+  { id: "cyan", label: "Cyan", light: "#00636f", dark: "#00bec7" },
+  { id: "sky", label: "Sky", light: "#00598d", dark: "#00b6e6" },
+  { id: "indigo", label: "Indigo", light: "#2043a3", dark: "#79a1fc" },
+  { id: "violet", label: "Violet", light: "#563199", dark: "#ab91f2" },
+  { id: "magenta", label: "Magenta", light: "#791f75", dark: "#d582ce" },
+  { id: "stone", label: "Stone", light: "#5d5449", dark: "#c6bcb0" },
+  { id: "slate", label: "Slate", light: "#4d5660", dark: "#b4bfca" }
 ]);
 var DEFAULT_TAGS = Object.freeze([
   { id: "focus", label: "Focus", emoji: "\u{1F3AF}" },
@@ -69,8 +106,29 @@ var DEFAULT_TAGS = Object.freeze([
   { id: "integration", label: "Integration", emoji: "\u{1F9E9}" },
   { id: "urgent", label: "Urgent", emoji: "\u{1F525}" },
   { id: "progress", label: "In progress", emoji: "\u{1F6A7}" },
-  { id: "longterm", label: "Long term", emoji: "\u{1F331}" }
+  { id: "longterm", label: "Long term", emoji: "\u{1F331}" },
+  { id: "review", label: "Review", emoji: "\u{1F440}" },
+  { id: "docs", label: "Docs", emoji: "\u{1F4C4}" },
+  { id: "bug", label: "Bug", emoji: "\u{1F41E}" },
+  { id: "release", label: "Release", emoji: "\u{1F4E6}" },
+  { id: "blocked", label: "Blocked", emoji: "\u26D4" },
+  { id: "shipped", label: "Shipped", emoji: "\u2705" }
 ]);
+function defaultIcons() {
+  return [
+    { id: "star", label: "Star", icon: "star" },
+    { id: "briefcase", label: "Briefcase", icon: "briefcase" },
+    { id: "book", label: "Book", icon: "book" },
+    { id: "code", label: "Code", icon: "code" },
+    { id: "flask", label: "Flask", icon: "flask" },
+    { id: "palette", label: "Palette", icon: "palette" },
+    { id: "rocket", label: "Rocket", icon: "rocket" },
+    { id: "flag", label: "Flag", icon: "flag" },
+    { id: "heart", label: "Heart", icon: "heart" },
+    { id: "sparkles", label: "Sparkles", icon: "sparkles" }
+  ];
+}
+var DEFAULT_ICONS = Object.freeze(defaultIcons());
 var DEFAULT_SETTINGS = Object.freeze({
   featurePins: true,
   featureArchiveHiding: true,
@@ -78,17 +136,22 @@ var DEFAULT_SETTINGS = Object.freeze({
   featureRootIndicator: true,
   featureSubagentActivity: true,
   featureFolderColors: true,
-  folderColorGlyph: true,
   folderColorTitle: true,
+  featureFolderIcons: true,
+  folderIconColor: true,
   featureTags: true,
   featureComments: true,
   commentMarkdown: true,
   commentDisplay: "dialog",
   commentMaxChars: 8192,
+  commentSyntaxHighlight: true,
+  commentRightClickEdit: true,
   statusDisplay: "popover",
   statusCollapse: "subagents",
+  settingsPreviews: true,
   palette: DEFAULT_PALETTE,
-  tagPalette: DEFAULT_TAGS
+  tagPalette: DEFAULT_TAGS,
+  iconPalette: DEFAULT_ICONS
 });
 var DEFAULT_VIEW = Object.freeze({ groupBy: "workspace", archivedFilter: "default" });
 var STORAGE_KEYS = Object.freeze({
@@ -104,8 +167,11 @@ var STORAGE_KEYS = Object.freeze({
 var LIMITS = Object.freeze({
   paletteEntries: 24,
   tagEntries: 32,
+  iconEntries: 24,
   labelChars: 40,
-  statusRows: 50
+  statusRows: 50,
+  pinEntries: 500,
+  workspaceIdChars: 256
 });
 var NOTE_LIMITS = Object.freeze({ min: 256, max: 32768, default: DEFAULT_SETTINGS.commentMaxChars });
 var COMPAT_SETTINGS = Object.freeze([
@@ -133,34 +199,563 @@ var SETTINGS_FIELDS = Object.freeze([
   "featureRootIndicator",
   "featureSubagentActivity",
   "featureFolderColors",
-  "folderColorGlyph",
   "folderColorTitle",
+  "featureFolderIcons",
+  "folderIconColor",
   "featureTags",
   "featureComments",
   "commentMarkdown",
   "commentDisplay",
   "commentMaxChars",
+  "commentSyntaxHighlight",
+  "commentRightClickEdit",
   "statusDisplay",
   "statusCollapse",
+  "settingsPreviews",
   "palette",
-  "tagPalette"
+  "tagPalette",
+  "iconPalette"
 ]);
+var DEFAULT_ICON_KEYS = ICON_CATALOG.map((entry) => entry.id);
 
 // src/shared/identity.ts
 var ROW_ID = "workspace-view-tools";
 var LOCALE_NS = "wvt";
 
+// src/shared/ids.ts
+var ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
+var HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
+function isValidId(value) {
+  return ID_PATTERN.test(value);
+}
+function isHexColor(value) {
+  return HEX_PATTERN.test(value);
+}
+function slugify(label) {
+  return label.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
+}
+function uniqueId(label, taken) {
+  const base = slugify(label) || "entry";
+  if (!taken.has(base)) return base;
+  for (let index = 2; index < 1e3; index += 1) {
+    const candidate = `${base.slice(0, 32 - String(index).length - 1)}-${index}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+  return base.slice(0, 28) + "-" + Date.now().toString(36).slice(-3);
+}
+
+// src/shared/text.ts
+var segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "grapheme" }) : void 0;
+function graphemes(text2) {
+  if (segmenter !== void 0) return Array.from(segmenter.segment(text2), (part) => part.segment);
+  return Array.from(text2);
+}
+function countGraphemes(text2) {
+  return graphemes(text2).length;
+}
+function utf8ByteLength(text2) {
+  let bytes = 0;
+  for (const char of text2) {
+    const code = char.codePointAt(0) ?? 0;
+    bytes += code <= 127 ? 1 : code <= 2047 ? 2 : code <= 65535 ? 3 : 4;
+  }
+  return bytes;
+}
+function commentByteLimit(maxGraphemes) {
+  return Math.max(4096, maxGraphemes * 64);
+}
+function hasDisallowedControl(text2) {
+  return /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text2);
+}
+function normalizeCommentDraft(text2) {
+  return text2.replace(/\r\n?/g, "\n").trim();
+}
+function validateCommentText(raw, maxGraphemes) {
+  const value = normalizeCommentDraft(raw);
+  const issues = [];
+  if (value === "") issues.push("empty");
+  if (hasDisallowedControl(raw)) issues.push("control");
+  const count = countGraphemes(value);
+  if (count > maxGraphemes) issues.push("overLimit");
+  if (utf8ByteLength(value) > commentByteLimit(maxGraphemes)) issues.push("byteLimit");
+  return { ok: issues.length === 0, value, graphemes: count, issues };
+}
+function isSingleEmojiGrapheme(value) {
+  const trimmed = value.trim();
+  if (trimmed === "" || /\s/.test(trimmed) || hasDisallowedControl(trimmed)) return false;
+  return countGraphemes(trimmed) === 1;
+}
+
+// src/shared/settings.ts
+var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
+var commentDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
+var statusDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
+var statusCollapse = (value, fallback) => value === "all" || value === "top-folders" || value === "subagents" ? value : fallback;
+var commentMaxChars = (value) => normalizeCompatValue("commentMaxChars", value) ?? DEFAULT_SETTINGS.commentMaxChars;
+function normalizePaletteEntry(raw) {
+  if (!isRecord(raw)) return void 0;
+  const { id, label, light, dark } = raw;
+  if (typeof id !== "string" || !isValidId(id)) return void 0;
+  if (typeof label !== "string") return void 0;
+  const trimmed = label.trim();
+  if (trimmed.length === 0 || trimmed.length > LIMITS.labelChars) return void 0;
+  if (typeof light !== "string" || !isHexColor(light)) return void 0;
+  if (typeof dark !== "string" || !isHexColor(dark)) return void 0;
+  return { id, label: trimmed, light: light.toLowerCase(), dark: dark.toLowerCase() };
+}
+function normalizeTagEntry(raw) {
+  if (!isRecord(raw)) return void 0;
+  const { id, label, emoji } = raw;
+  if (typeof id !== "string" || !isValidId(id)) return void 0;
+  if (typeof label !== "string") return void 0;
+  const trimmed = label.trim();
+  if (trimmed.length === 0 || trimmed.length > LIMITS.labelChars) return void 0;
+  if (typeof emoji !== "string") return void 0;
+  const glyph = emoji.trim();
+  if (!isSingleEmojiGrapheme(glyph)) return void 0;
+  return { id, label: trimmed, emoji: glyph };
+}
+function normalizeIconEntry(raw) {
+  if (!isRecord(raw)) return void 0;
+  const { id, label, icon } = raw;
+  if (typeof id !== "string" || !isValidId(id)) return void 0;
+  if (typeof label !== "string") return void 0;
+  const trimmed = label.trim();
+  if (trimmed.length === 0 || trimmed.length > LIMITS.labelChars) return void 0;
+  if (!isIconKey(icon)) return void 0;
+  return { id, label: trimmed, icon };
+}
+function normalizeList(raw, normalize, limit, fallback, keepEmpty) {
+  if (!Array.isArray(raw)) return fallback;
+  const seen = /* @__PURE__ */ new Set();
+  const entries = [];
+  for (const value of raw) {
+    const entry = normalize(value);
+    if (entry === void 0) continue;
+    const id = entry.id;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    entries.push(entry);
+    if (entries.length >= limit) break;
+  }
+  if (entries.length === 0 && !keepEmpty && raw.length > 0) return fallback;
+  return entries;
+}
+function normalizeSettings(raw) {
+  const source = isRecord(raw) ? raw : {};
+  const palette = normalizeList(source.palette, normalizePaletteEntry, LIMITS.paletteEntries, DEFAULT_SETTINGS.palette, false);
+  const tagPalette = normalizeList(source.tagPalette, normalizeTagEntry, LIMITS.tagEntries, DEFAULT_SETTINGS.tagPalette, true);
+  const iconPalette = normalizeList(source.iconPalette, normalizeIconEntry, LIMITS.iconEntries, DEFAULT_SETTINGS.iconPalette, true);
+  return {
+    featurePins: bool(source.featurePins, DEFAULT_SETTINGS.featurePins),
+    featureArchiveHiding: bool(source.featureArchiveHiding, DEFAULT_SETTINGS.featureArchiveHiding),
+    featureIndicators: bool(source.featureIndicators, DEFAULT_SETTINGS.featureIndicators),
+    featureRootIndicator: bool(source.featureRootIndicator, DEFAULT_SETTINGS.featureRootIndicator),
+    featureSubagentActivity: bool(source.featureSubagentActivity, DEFAULT_SETTINGS.featureSubagentActivity),
+    featureFolderColors: bool(source.featureFolderColors, DEFAULT_SETTINGS.featureFolderColors),
+    folderColorTitle: bool(source.folderColorTitle, DEFAULT_SETTINGS.folderColorTitle),
+    featureFolderIcons: bool(source.featureFolderIcons, DEFAULT_SETTINGS.featureFolderIcons),
+    folderIconColor: bool(source.folderIconColor, DEFAULT_SETTINGS.folderIconColor),
+    featureTags: bool(source.featureTags, DEFAULT_SETTINGS.featureTags),
+    featureComments: bool(source.featureComments, DEFAULT_SETTINGS.featureComments),
+    commentMarkdown: bool(source.commentMarkdown, DEFAULT_SETTINGS.commentMarkdown),
+    commentDisplay: commentDisplay(source.commentDisplay, DEFAULT_SETTINGS.commentDisplay),
+    commentMaxChars: commentMaxChars(source.commentMaxChars),
+    commentSyntaxHighlight: bool(source.commentSyntaxHighlight, DEFAULT_SETTINGS.commentSyntaxHighlight),
+    commentRightClickEdit: bool(source.commentRightClickEdit, DEFAULT_SETTINGS.commentRightClickEdit),
+    statusDisplay: statusDisplay(source.statusDisplay, DEFAULT_SETTINGS.statusDisplay),
+    statusCollapse: statusCollapse(source.statusCollapse, DEFAULT_SETTINGS.statusCollapse),
+    settingsPreviews: bool(source.settingsPreviews, DEFAULT_SETTINGS.settingsPreviews),
+    palette,
+    tagPalette,
+    iconPalette
+  };
+}
+function isValidCommentMaxChars(value) {
+  return Number.isInteger(value) && value >= NOTE_LIMITS.min && value <= NOTE_LIMITS.max;
+}
+function validatePaletteDraft(entry, others) {
+  const errors = {};
+  const label = entry.label.trim();
+  if (label.length === 0 || label.length > LIMITS.labelChars) errors.label = "label";
+  if (!isValidId(entry.id) || others.includes(entry.id)) errors.label = "id";
+  if (!isHexColor(entry.light)) errors.light = "hex";
+  if (!isHexColor(entry.dark)) errors.dark = "hex";
+  return errors;
+}
+function validateTagDraft(entry, others) {
+  const errors = {};
+  const label = entry.label.trim();
+  if (label.length === 0 || label.length > LIMITS.labelChars) errors.label = "label";
+  if (!isValidId(entry.id) || others.includes(entry.id)) errors.label = "id";
+  if (!isSingleEmojiGrapheme(entry.emoji)) errors.emoji = "emoji";
+  return errors;
+}
+function validateIconDraft(entry, others) {
+  const errors = {};
+  const label = entry.label.trim();
+  if (label.length === 0 || label.length > LIMITS.labelChars) errors.label = "label";
+  if (!isValidId(entry.id)) errors.id = "id";
+  if (others.includes(entry.id)) errors.id = "duplicate";
+  if (!isIconKey(entry.icon)) errors.label = "icon";
+  return errors;
+}
+var BOOLEAN_FIELDS = [
+  "featurePins",
+  "featureArchiveHiding",
+  "featureIndicators",
+  "featureRootIndicator",
+  "featureSubagentActivity",
+  "featureFolderColors",
+  "folderColorTitle",
+  "featureFolderIcons",
+  "folderIconColor",
+  "featureTags",
+  "featureComments",
+  "commentMarkdown",
+  "commentSyntaxHighlight",
+  "commentRightClickEdit",
+  "settingsPreviews"
+];
+var ENUM_FIELDS = [
+  { field: "commentDisplay", values: ["dialog", "popover"] },
+  { field: "statusDisplay", values: ["dialog", "popover"] },
+  { field: "statusCollapse", values: ["all", "top-folders", "subagents"] }
+];
+var PALETTE_KEYS = ["id", "label", "light", "dark"];
+var TAG_KEYS = ["id", "label", "emoji"];
+var ICON_KEYS_ALLOWED = ["id", "label", "icon"];
+function checkUnknown(raw, allowed, path2, issues) {
+  for (const key of Object.keys(raw)) {
+    if (!allowed.includes(key)) issues.push({ path: path2 === "" ? key : path2 + "." + key, message: "unknown field" });
+  }
+}
+function validateListStrict(raw, path2, max, allowedKeys, validate, issues) {
+  if (!Array.isArray(raw)) {
+    issues.push({ path: path2, message: "expected an array" });
+    return void 0;
+  }
+  if (raw.length > max) issues.push({ path: path2, message: "at most " + max + " entries" });
+  const seen = /* @__PURE__ */ new Set();
+  const entries = [];
+  raw.forEach((value, index) => {
+    const entryPath = path2 + "[" + index + "]";
+    if (!isRecord(value)) {
+      issues.push({ path: entryPath, message: "expected an object" });
+      return;
+    }
+    checkUnknown(value, allowedKeys, entryPath, issues);
+    const entry = validate(value, entryPath, seen, issues);
+    if (entry !== void 0) entries.push(entry);
+  });
+  return entries;
+}
+function readLabel(raw, path2, issues) {
+  if (typeof raw.label !== "string") {
+    issues.push({ path: path2 + ".label", message: "expected a string" });
+    return void 0;
+  }
+  const label = raw.label.trim();
+  if (label.length === 0 || label.length > LIMITS.labelChars) {
+    issues.push({ path: path2 + ".label", message: "must be 1-" + LIMITS.labelChars + " characters" });
+    return void 0;
+  }
+  return label;
+}
+function readId(raw, path2, seen, issues) {
+  if (typeof raw.id !== "string" || !isValidId(raw.id)) {
+    issues.push({ path: path2 + ".id", message: "must be a lower-case id" });
+    return void 0;
+  }
+  if (seen.has(raw.id)) {
+    issues.push({ path: path2 + ".id", message: "duplicate id" });
+    return void 0;
+  }
+  seen.add(raw.id);
+  return raw.id;
+}
+function parseSettingsStrict(raw) {
+  if (!isRecord(raw)) return { ok: false, issues: [{ path: "settings", message: "expected an object" }] };
+  const issues = [];
+  checkUnknown(raw, SETTINGS_FIELDS, "", issues);
+  for (const field of SETTINGS_FIELDS) {
+    if (!Object.hasOwn(raw, field)) issues.push({ path: field, message: "required field is missing" });
+  }
+  for (const field of BOOLEAN_FIELDS) {
+    if (Object.hasOwn(raw, field) && typeof raw[field] !== "boolean") issues.push({ path: field, message: "expected a boolean" });
+  }
+  for (const { field, values } of ENUM_FIELDS) {
+    if (Object.hasOwn(raw, field) && (typeof raw[field] !== "string" || !values.includes(raw[field]))) {
+      issues.push({ path: field, message: "expected one of: " + values.join(", ") });
+    }
+  }
+  if (Object.hasOwn(raw, "commentMaxChars") && (typeof raw.commentMaxChars !== "number" || !isValidCommentMaxChars(raw.commentMaxChars))) {
+    issues.push({ path: "commentMaxChars", message: "expected a whole number from " + NOTE_LIMITS.min + " to " + NOTE_LIMITS.max });
+  }
+  const palette = validateListStrict(raw.palette, "palette", LIMITS.paletteEntries, PALETTE_KEYS, (entry, path2, seen, list) => {
+    const id = readId(entry, path2, seen, list);
+    const label = readLabel(entry, path2, list);
+    const light = typeof entry.light === "string" && isHexColor(entry.light) ? entry.light.toLowerCase() : void 0;
+    const dark = typeof entry.dark === "string" && isHexColor(entry.dark) ? entry.dark.toLowerCase() : void 0;
+    if (light === void 0) list.push({ path: path2 + ".light", message: "expected a six-digit hex colour" });
+    if (dark === void 0) list.push({ path: path2 + ".dark", message: "expected a six-digit hex colour" });
+    return id !== void 0 && label !== void 0 && light !== void 0 && dark !== void 0 ? { id, label, light, dark } : void 0;
+  }, issues);
+  const tagPalette = validateListStrict(raw.tagPalette, "tagPalette", LIMITS.tagEntries, TAG_KEYS, (entry, path2, seen, list) => {
+    const id = readId(entry, path2, seen, list);
+    const label = readLabel(entry, path2, list);
+    let emoji;
+    if (typeof entry.emoji !== "string" || !isSingleEmojiGrapheme(entry.emoji)) {
+      list.push({ path: path2 + ".emoji", message: "expected exactly one emoji" });
+    } else emoji = entry.emoji.trim();
+    return id !== void 0 && label !== void 0 && emoji !== void 0 ? { id, label, emoji } : void 0;
+  }, issues);
+  const iconPalette = validateListStrict(raw.iconPalette, "iconPalette", LIMITS.iconEntries, ICON_KEYS_ALLOWED, (entry, path2, seen, list) => {
+    const id = readId(entry, path2, seen, list);
+    const label = readLabel(entry, path2, list);
+    let icon;
+    if (!isIconKey(entry.icon)) list.push({ path: path2 + ".icon", message: "unknown built-in icon" });
+    else icon = entry.icon;
+    return id !== void 0 && label !== void 0 && icon !== void 0 ? { id, label, icon } : void 0;
+  }, issues);
+  if (issues.length > 0 || palette === void 0 || tagPalette === void 0 || iconPalette === void 0) {
+    return { ok: false, issues };
+  }
+  return {
+    ok: true,
+    settings: {
+      featurePins: raw.featurePins,
+      featureArchiveHiding: raw.featureArchiveHiding,
+      featureIndicators: raw.featureIndicators,
+      featureRootIndicator: raw.featureRootIndicator,
+      featureSubagentActivity: raw.featureSubagentActivity,
+      featureFolderColors: raw.featureFolderColors,
+      folderColorTitle: raw.folderColorTitle,
+      featureFolderIcons: raw.featureFolderIcons,
+      folderIconColor: raw.folderIconColor,
+      featureTags: raw.featureTags,
+      featureComments: raw.featureComments,
+      commentMarkdown: raw.commentMarkdown,
+      commentDisplay: raw.commentDisplay,
+      commentMaxChars: raw.commentMaxChars,
+      commentSyntaxHighlight: raw.commentSyntaxHighlight,
+      commentRightClickEdit: raw.commentRightClickEdit,
+      statusDisplay: raw.statusDisplay,
+      statusCollapse: raw.statusCollapse,
+      settingsPreviews: raw.settingsPreviews,
+      palette,
+      tagPalette,
+      iconPalette
+    }
+  };
+}
+
+// src/shared/migration.ts
+var LEGACY_DEFAULT_PALETTE = Object.freeze([
+  { id: "indigo", label: "Indigo", light: "#4b4fc4", dark: "#a5b4ff" },
+  { id: "violet", label: "Violet", light: "#7c3aed", dark: "#c4b5fd" },
+  { id: "teal", label: "Teal", light: "#0f766e", dark: "#5eead4" },
+  { id: "cyan", label: "Cyan", light: "#0e7490", dark: "#67e8f9" },
+  { id: "rose", label: "Rose", light: "#be123c", dark: "#fda4af" },
+  { id: "copper", label: "Copper", light: "#9a542f", dark: "#e7b08c" },
+  { id: "slate", label: "Slate", light: "#526273", dark: "#b0bec9" }
+]);
+var LEGACY_DEFAULT_TAGS = Object.freeze([
+  { id: "focus", label: "Focus", emoji: "\u{1F3AF}" },
+  { id: "experiment", label: "Experiment", emoji: "\u{1F9EA}" },
+  { id: "research", label: "Research", emoji: "\u{1F4DA}" },
+  { id: "idea", label: "Idea", emoji: "\u{1F4A1}" },
+  { id: "build", label: "Build", emoji: "\u{1F6E0}" },
+  { id: "design", label: "Design", emoji: "\u{1F3A8}" },
+  { id: "integration", label: "Integration", emoji: "\u{1F9E9}" },
+  { id: "urgent", label: "Urgent", emoji: "\u{1F525}" },
+  { id: "progress", label: "In progress", emoji: "\u{1F6A7}" },
+  { id: "longterm", label: "Long term", emoji: "\u{1F331}" }
+]);
+
+// src/shared/state.ts
+var isRecord2 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+function isWorkspaceId(value) {
+  return typeof value === "string" && value.length > 0 && value.length <= LIMITS.workspaceIdChars && !/[\u0000-\u001f\u007f]/.test(value);
+}
+function validateStoredNote(raw, path2, issues) {
+  if (!isRecord2(raw)) {
+    issues.push({ path: path2, message: "expected a comment object" });
+    return void 0;
+  }
+  for (const key of Object.keys(raw)) {
+    if (key !== "text" && key !== "updatedAt") issues.push({ path: path2 + "." + key, message: "unknown field" });
+  }
+  if (typeof raw.text !== "string") {
+    issues.push({ path: path2 + ".text", message: "expected a string" });
+    return void 0;
+  }
+  const validation = validateCommentText(raw.text, NOTE_LIMITS.max);
+  if (!validation.ok) {
+    for (const issue of validation.issues) issues.push({ path: path2 + ".text", message: issue });
+  }
+  if (typeof raw.updatedAt !== "number" || !Number.isFinite(raw.updatedAt) || raw.updatedAt < 0) {
+    issues.push({ path: path2 + ".updatedAt", message: "expected a non-negative timestamp" });
+  }
+  if (!validation.ok || typeof raw.updatedAt !== "number" || !Number.isFinite(raw.updatedAt) || raw.updatedAt < 0) return void 0;
+  return { text: validation.value, updatedAt: Math.floor(raw.updatedAt) };
+}
+function validateMeta(raw, issues) {
+  if (!isRecord2(raw)) {
+    issues.push({ path: "meta", message: "expected an object" });
+    return void 0;
+  }
+  for (const key of Object.keys(raw)) {
+    if (key !== "legacyLocalStorageMigrated" && key !== "createdAt" && key !== "updatedAt") {
+      issues.push({ path: "meta." + key, message: "unknown field" });
+    }
+  }
+  if (typeof raw.legacyLocalStorageMigrated !== "boolean") {
+    issues.push({ path: "meta.legacyLocalStorageMigrated", message: "expected a boolean" });
+  }
+  for (const key of ["createdAt", "updatedAt"]) {
+    if (raw[key] !== void 0 && (typeof raw[key] !== "number" || !Number.isFinite(raw[key]) || raw[key] < 0)) {
+      issues.push({ path: "meta." + key, message: "expected a non-negative timestamp" });
+    }
+  }
+  if (typeof raw.legacyLocalStorageMigrated !== "boolean") return void 0;
+  return {
+    legacyLocalStorageMigrated: raw.legacyLocalStorageMigrated,
+    ...typeof raw.createdAt === "number" ? { createdAt: Math.floor(raw.createdAt) } : {},
+    ...typeof raw.updatedAt === "number" ? { updatedAt: Math.floor(raw.updatedAt) } : {}
+  };
+}
+function validatePins(raw, issues) {
+  if (!Array.isArray(raw)) {
+    issues.push({ path: "pins", message: "expected an array" });
+    return void 0;
+  }
+  if (raw.length > LIMITS.pinEntries) issues.push({ path: "pins", message: "at most " + LIMITS.pinEntries + " entries" });
+  const seen = /* @__PURE__ */ new Set();
+  const pins = [];
+  raw.forEach((value, index) => {
+    const path2 = "pins[" + index + "]";
+    if (!isWorkspaceId(value)) issues.push({ path: path2, message: "expected a Workspace id" });
+    else if (seen.has(value)) issues.push({ path: path2, message: "duplicate Workspace id" });
+    else {
+      seen.add(value);
+      pins.push(value);
+    }
+  });
+  return pins;
+}
+function validateWorkspaces(raw, settings, issues) {
+  if (!isRecord2(raw)) {
+    issues.push({ path: "workspaces", message: "expected an object" });
+    return void 0;
+  }
+  const colors = new Set(settings.palette.map((entry) => entry.id));
+  const tags = new Set(settings.tagPalette.map((entry) => entry.id));
+  const icons = new Set(settings.iconPalette.map((entry) => entry.id));
+  const workspaces = {};
+  for (const [id, value] of Object.entries(raw)) {
+    const path2 = "workspaces." + id;
+    if (!isWorkspaceId(id)) {
+      issues.push({ path: path2, message: "invalid Workspace id" });
+      continue;
+    }
+    if (!isRecord2(value)) {
+      issues.push({ path: path2, message: "expected an object" });
+      continue;
+    }
+    for (const key of Object.keys(value)) {
+      if (key !== "colorId" && key !== "tagId" && key !== "iconId" && key !== "note") {
+        issues.push({ path: path2 + "." + key, message: "unknown field" });
+      }
+    }
+    const metadata = {};
+    if (value.colorId !== void 0) {
+      if (typeof value.colorId !== "string" || !isValidId(value.colorId) || !colors.has(value.colorId)) {
+        issues.push({ path: path2 + ".colorId", message: "unknown colour" });
+      } else metadata.colorId = value.colorId;
+    }
+    if (value.tagId !== void 0) {
+      if (typeof value.tagId !== "string" || !isValidId(value.tagId) || !tags.has(value.tagId)) {
+        issues.push({ path: path2 + ".tagId", message: "unknown tag" });
+      } else metadata.tagId = value.tagId;
+    }
+    if (value.iconId !== void 0) {
+      if (typeof value.iconId !== "string" || !isValidId(value.iconId) || !icons.has(value.iconId)) {
+        issues.push({ path: path2 + ".iconId", message: "unknown icon" });
+      } else metadata.iconId = value.iconId;
+    }
+    if (value.note !== void 0) {
+      const note = validateStoredNote(value.note, path2 + ".note", issues);
+      if (note !== void 0) metadata.note = note;
+    }
+    workspaces[id] = metadata;
+  }
+  return workspaces;
+}
+function validateStateDocument(raw) {
+  const issues = [];
+  if (!isRecord2(raw)) return { ok: false, issues: [{ path: "state", message: "expected an object" }] };
+  for (const key of ["schemaVersion", "revision", "settings", "pins", "workspaces", "meta"]) {
+    if (!Object.hasOwn(raw, key)) issues.push({ path: key, message: "required field is missing" });
+  }
+  for (const key of Object.keys(raw)) {
+    if (!["schemaVersion", "revision", "settings", "pins", "workspaces", "meta"].includes(key)) {
+      issues.push({ path: key, message: "unknown field" });
+    }
+  }
+  if (raw.schemaVersion !== 2) issues.push({ path: "schemaVersion", message: "expected 2" });
+  if (typeof raw.revision !== "number" || !Number.isInteger(raw.revision) || raw.revision < 0) {
+    issues.push({ path: "revision", message: "expected a non-negative integer" });
+  }
+  const settingsResult = parseSettingsStrict(raw.settings);
+  if (!settingsResult.ok) {
+    for (const issue of settingsResult.issues) issues.push({ path: "settings." + issue.path, message: issue.message });
+  }
+  const meta = validateMeta(raw.meta, issues);
+  const pins = validatePins(raw.pins, issues);
+  const workspaces = settingsResult.ok ? validateWorkspaces(raw.workspaces, settingsResult.settings, issues) : void 0;
+  if (issues.length > 0 || !settingsResult.ok || meta === void 0 || pins === void 0 || workspaces === void 0) {
+    return { ok: false, issues };
+  }
+  return {
+    ok: true,
+    changed: true,
+    state: {
+      schemaVersion: 2,
+      revision: raw.revision,
+      settings: settingsResult.settings,
+      pins,
+      workspaces,
+      meta
+    }
+  };
+}
+function preferencesOfState(state) {
+  const colors = {};
+  const tags = {};
+  const icons = {};
+  const notes = {};
+  for (const [id, metadata] of Object.entries(state.workspaces)) {
+    if (metadata.colorId !== void 0) colors[id] = metadata.colorId;
+    if (metadata.tagId !== void 0) tags[id] = metadata.tagId;
+    if (metadata.iconId !== void 0) icons[id] = metadata.iconId;
+    if (metadata.note !== void 0) notes[id] = { ...metadata.note };
+  }
+  return { pins: [...state.pins], colors, tags, icons, notes };
+}
+
 // src/client/i18n/en.ts
 var en = {
   "settings.title": "Workspace view tools",
-  "settings.lead": "Archive-aware folders, pins, status dots, colours, tags, and one local comment per Workspace. Read-only: it never changes Workspace or Session data.",
+  "settings.lead": "Folders with archive awareness, pins, status dots, colours, icons, tags, and one local comment per Workspace. Plugin settings and metadata live in the profile Host state; native Workspace and Session data stay read-only.",
   "settings.summary": "Archive-aware folders, pins, status dots, colours, tags, and notes.",
   "settings.support": "Support",
   "settings.running": "DSH {version}",
   "settings.unknown": "The running DSH version is unknown.",
-  "settings.contractOk": "Native row slots: connected",
-  "settings.contractFailed": "Native row slots: not available; features are off.",
-  "settings.contractPending": "Native row slots: waiting for the sidebar.",
+  "settings.contractOk": "Workspace rows: connected",
+  "settings.contractFailed": "Workspace rows: not available; features are off.",
+  "settings.contractPending": "Workspace rows: waiting for the sidebar.",
   "settings.flat": "Flat view has no Workspace rows; decorations are unavailable in this view.",
   "settings.features": "Features",
   "settings.pins": "Pins",
@@ -173,15 +768,21 @@ var en = {
   "settings.subagentActivity": "Subagent activity",
   "settings.subagentActivityHint": "Count running subagents in Workspace status",
   "settings.colors": "Folder colours",
-  "settings.colorsHint": "Colour the folder glyph and title",
-  "settings.colorGlyph": "Colour folder glyph",
-  "settings.colorGlyphHint": "Apply the folder colour to the folder icon",
+  "settings.colorsHint": "Colour the folder icon and title",
   "settings.colorTitle": "Colour Workspace title",
   "settings.colorTitleHint": "Apply the folder colour to the Workspace title",
   "settings.tags": "Tags",
   "settings.tagsHint": "One emoji tag per Workspace",
   "settings.comments": "Comments",
   "settings.commentsHint": "One local note per Workspace",
+  "settings.icons": "Folder icons",
+  "settings.iconsHint": "Built-in icon on the folder glyph",
+  "settings.folderIconColor": "Colour folder icon",
+  "settings.folderIconColorHint": "Apply the folder colour to the folder icon",
+  "settings.commentSyntaxHighlight": "Syntax highlighting",
+  "settings.commentSyntaxHighlightHint": "Highlight Markdown syntax while editing a comment",
+  "settings.commentRightClickEdit": "Right-click to edit",
+  "settings.commentRightClickEditHint": "Right-clicking the comment icon or popover opens the editor",
   "settings.commentMarkdown": "Render Markdown",
   "settings.commentMarkdownHint": "Render comment text as Markdown in the read view",
   "settings.commentDisplay": "Comment display",
@@ -201,7 +802,6 @@ var en = {
   "settings.statusCollapseAll": "Everything",
   "settings.statusCollapseTopFolders": "Top-level folders",
   "settings.statusCollapseSubagents": "Subagent sessions",
-  "settings.requires": "Requires {feature}",
   "settings.options": "Show options for {label}",
   "settings.optionsCollapse": "Hide options for {label}",
   "settings.archive": "Archive-aware folders",
@@ -231,14 +831,12 @@ var en = {
   "settings.tabPreview": "Interactive preview",
   "settings.sandbox": "Interactive preview",
   "settings.sandboxHint": "A larger synthetic Workspace tree. Click a folder to collapse or expand it; select rows and use the menu and icons to test pins, colours, tags, comments, and status details.",
-  "settings.sandboxTip": "Select a Session to cycle its status or toggle archived state; use Show archived to test archive-aware folders. Draft settings update this preview live.",
+  "settings.sandboxTip": "Select a Session to cycle its status or toggle archived state; use the sidebar options menu to change grouping or filter archived Sessions. Draft settings update this preview live.",
   "settings.sandboxAria": "Interactive synthetic Workspace preview",
   "settings.sandboxDisable": "Disable all features",
   "settings.sandboxEnable": "Enable all features",
   "settings.sandboxDisabledHint": "All plugin features are off for this preview only.",
   "settings.sandboxReset": "Reset demo",
-  "settings.sandboxShowArchived": "Show archived",
-  "settings.sandboxHideArchived": "Hide archived",
   "settings.sandboxCycleStatus": "Cycle status: {title}",
   "settings.sandboxArchive": "Archive session",
   "settings.sandboxRestore": "Restore session",
@@ -247,8 +845,76 @@ var en = {
   "settings.conflict": "Settings changed elsewhere. The form was reloaded; review it and save again.",
   "settings.failure": "The plugin stopped after an error: {message}",
   "settings.unavailable": "Settings are not available yet. Reopen this page once the plugin row is running.",
+  "settings.groupSidebar": "Sidebar rows",
+  "settings.groupSidebarHint": "Choose what the Workspace sidebar shows and how status details behave.",
+  "settings.groupAppearance": "Appearance",
+  "settings.groupAppearanceHint": "Colours, folder icons, and tags assigned to Workspaces.",
+  "settings.groupComments": "Comments",
+  "settings.groupCommentsHint": "How local Workspace comments are edited, sized, and displayed.",
+  "settings.groupData": "Data & advanced",
+  "settings.groupDataHint": "Host state, backups, raw JSON, and diagnostics.",
+  "settings.preview": "Preview",
+  "settings.reorderHandle": "Reorder {label}",
+  "settings.moveUp": "Move {label} up",
+  "settings.moveDown": "Move {label} down",
+  "settings.moved": "{label} moved to position {position} of {total}",
+  "settings.customEmoji": "Custom emoji",
+  "settings.customEmojiPlaceholder": "Paste one emoji",
+  "settings.emojiUse": "Use emoji",
+  "settings.emojiInvalid": "Enter exactly one emoji character.",
+  "settings.iconPickerTitle": "Choose a folder icon glyph",
+  "settings.iconGlyphAria": "Choose glyph for {label}",
+  "settings.newIcon": "New icon",
+  "settings.iconsDisabled": "Turn on Folder icons to edit the icon library.",
+  "settings.emptyIcons": "No folder icons configured.",
+  "settings.commentPreview": "Comment overlay preview",
+  "settings.previews": "Settings preview",
+  "settings.previewsHint": "Show the sticky preview above settings and follow the hovered setting",
+  "settings.jsonEdit": "Edit settings JSON\u2026",
+  "settings.jsonTitle": "Settings JSON",
+  "settings.jsonLead": "Edit the settings section as JSON. Workspace metadata and comments are not changed here.",
+  "settings.jsonChanges": "{count} settings changed",
+  "settings.jsonNoChanges": "No changes from the current draft.",
+  "settings.jsonPruneWarning": "Removing library entries will clear {count} Workspace assignments when saved.",
+  "settings.jsonParseError": "Invalid JSON: {message}",
+  "settings.jsonLine": "line {line}",
+  "settings.jsonInvalid": "Settings do not match the schema.",
+  "settings.jsonCannotFormat": "Fix the JSON before formatting.",
+  "settings.jsonReset": "Reset from draft",
+  "settings.jsonFormat": "Format",
+  "settings.jsonApply": "Apply to draft",
+  "settings.copied": "Copied",
+  "settings.copyFailed": "Could not copy",
+  "settings.copy": "Copy",
+  "settings.savedPruned": "Saved; cleared {count} dangling Workspace assignments",
+  "settings.exportState": "Export state JSON",
+  "settings.importState": "Import state JSON",
+  "settings.resetSettings": "Reset settings to defaults",
+  "settings.importConfirm": "Replace all plugin state with this file?",
+  "settings.importBackupHint": "Import replaces settings, pins, and Workspace metadata. Export a backup first.",
+  "settings.importReplace": "Import and replace",
+  "settings.importSaved": "State imported",
+  "settings.importInvalid": "The file is not a valid plugin state document.",
+  "settings.importUnavailable": "Import is unavailable while Host storage is offline.",
+  "settings.importReadFailed": "Could not read the selected file.",
+  "settings.diagnostics": "Diagnostics",
+  "settings.stateStatus": "Host state",
+  "settings.stateRevision": "Revision",
+  "settings.writable": "Writable",
+  "settings.stateMessage": "State message",
+  "settings.runningLabel": "DSH version",
+  "settings.contract": "Sidebar contract",
+  "settings.viewMode": "View mode",
+  "settings.failureLabel": "Contract error",
+  "common.yes": "Yes",
+  "common.no": "No",
+  "common.cancel": "Cancel",
   "settings.limit": "The limit of {count} entries is reached.",
   "settings.limits": "Up to {palette} colours and {tags} tags.",
+  "settings.limitsColors": "Up to {max} colours.",
+  "settings.limitsIcons": "Up to {max} folder icons.",
+  "settings.iconsList": "Folder icons ({count})",
+  "settings.limitsTags": "Up to {max} tags.",
   "settings.previewAria": "{label} preview",
   "settings.colorsDisabled": "Turn on Folder colours to edit the palette.",
   "settings.tagsDisabled": "Turn on Tags to edit the tag list.",
@@ -264,6 +930,8 @@ var en = {
   "menu.comment": "Comment\u2026",
   "menu.commentOpen": "Open comment\u2026",
   "menu.status": "Status details",
+  "menu.icon": "Folder icon",
+  "menu.commentEdit": "Edit comment\u2026",
   "row.pinned": "Pinned workspace",
   "row.tag": "Tag: {label}",
   "row.tagAdd": "Add tag",
@@ -301,16 +969,53 @@ var en = {
   "note.counter": "{count}/{max}",
   "note.overLimit": "Shorten the comment to {max} characters or fewer before saving.",
   "note.deleteConfirm": "Delete this comment?",
+  "note.saveFailed": "Could not save the comment. Your draft was kept; try again.",
+  "note.deleteFailed": "Could not delete the comment. Try again.",
+  "note.download": "Download",
+  "note.upload": "Upload",
+  "note.replace": "Replace",
+  "note.toolbar": "Comment formatting",
+  "note.editorLabel": "Comment text",
+  "note.formatHeading": "Heading",
+  "note.formatParagraph": "Paragraph",
+  "note.formatHeading1": "Heading 1",
+  "note.formatHeading2": "Heading 2",
+  "note.formatHeading3": "Heading 3",
+  "note.formatBold": "Bold",
+  "note.formatItalic": "Italic",
+  "note.formatInlineCode": "Inline code",
+  "note.formatCodeBlock": "Code block",
+  "note.formatLink": "Link",
+  "note.formatQuote": "Quote",
+  "note.formatBulletList": "Bullet list",
+  "note.dropHint": "Drop a Markdown file to replace the draft",
+  "note.fileConfirm": "Replace the current draft with {name}?",
+  "note.fileType": "Choose a Markdown (.md, .markdown) or text (.txt) file.",
+  "note.fileMultiple": "Drop one file at a time.",
+  "note.fileSize": "The file is larger than the comment limit allows.",
+  "note.fileEncoding": "The file is not valid UTF-8 text.",
+  "note.fileEmpty": "The file contains no comment text.",
+  "note.fileOverLimit": "The file exceeds the comment length limit of {max} characters.",
+  "note.fileControl": "The file contains unsupported control characters.",
+  "note.fileLoaded": "Draft replaced from {name}.",
+  "note.invalidControl": "Remove unsupported control characters before saving.",
+  "icon.none": "Default icon",
+  "icon.select": "Choose a folder icon",
   "tag.none": "No tag",
   "tag.select": "Choose a tag",
   "common.close": "Close",
   "common.resize": "Resize",
   "preview.heading": "Workspaces",
   "preview.headingSessions": "Sessions",
-  "preview.view": "Sidebar view",
-  "preview.viewTree": "Tree",
-  "preview.viewList": "List",
-  "preview.viewFlat": "Flat",
+  "preview.view": "Sidebar view options",
+  "preview.groupBy": "Group by",
+  "preview.groupWorkspaceTree": "Workspace Tree",
+  "preview.groupWorkspace": "Workspace",
+  "preview.groupFlat": "In one list",
+  "preview.filterSessions": "Filter sessions",
+  "preview.filterHideArchived": "Hide archived",
+  "preview.filterShowArchived": "All conversations (show archived)",
+  "preview.filterOnlyArchived": "Archived only",
   "preview.actions": "Workspace actions",
   "preview.collapse": "Collapse {title}",
   "preview.expand": "Expand {title}",
@@ -332,7 +1037,7 @@ var en = {
   "preview.session.navigation": "Prototype navigation",
   "preview.session.apiGuide": "Write API guide",
   "preview.session.benchmark": "Benchmark workspace load",
-  "preview.session.spike": "Spike native slots",
+  "preview.session.spike": "Spike row widgets",
   "preview.subagent.one": "Review subagent one",
   "preview.subagent.two": "Review subagent two",
   "preview.subagent.nested": "Nested review check",
@@ -340,7 +1045,733 @@ var en = {
   "preview.archived": "Archived",
   "preview.note.title": "Next review",
   "preview.note.body": "Thursday at 14:00",
-  "preview.note.raw": "**Next review** Thursday at 14:00"
+  "preview.note.raw": "**Next review** Thursday at 14:00",
+  "default.color.rose": "Rose",
+  "default.color.copper": "Copper",
+  "default.color.amber": "Amber",
+  "default.color.yellow": "Yellow",
+  "default.color.lime": "Lime",
+  "default.color.green": "Green",
+  "default.color.teal": "Teal",
+  "default.color.cyan": "Cyan",
+  "default.color.sky": "Sky",
+  "default.color.indigo": "Indigo",
+  "default.color.violet": "Violet",
+  "default.color.magenta": "Magenta",
+  "default.color.stone": "Stone",
+  "default.color.slate": "Slate",
+  "default.tag.focus": "Focus",
+  "default.tag.experiment": "Experiment",
+  "default.tag.research": "Research",
+  "default.tag.idea": "Idea",
+  "default.tag.build": "Build",
+  "default.tag.design": "Design",
+  "default.tag.integration": "Integration",
+  "default.tag.urgent": "Urgent",
+  "default.tag.progress": "In progress",
+  "default.tag.longterm": "Long term",
+  "default.tag.review": "Review",
+  "default.tag.docs": "Docs",
+  "default.tag.bug": "Bug",
+  "default.tag.release": "Release",
+  "default.tag.blocked": "Blocked",
+  "default.tag.shipped": "Shipped",
+  "default.icon.star": "Star",
+  "default.icon.briefcase": "Briefcase",
+  "default.icon.book": "Book",
+  "default.icon.code": "Code",
+  "default.icon.flask": "Flask",
+  "default.icon.palette": "Palette",
+  "default.icon.rocket": "Rocket",
+  "default.icon.flag": "Flag",
+  "default.icon.heart": "Heart",
+  "default.icon.sparkles": "Sparkles"
+};
+
+// src/client/i18n/ru.ts
+var ru = {
+  "settings.title": "Workspace view tools",
+  "settings.lead": "\u041F\u0430\u043F\u043A\u0438 \u0441 \u0443\u0447\u0451\u0442\u043E\u043C \u0430\u0440\u0445\u0438\u0432\u0430, Pins, \u0438\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440\u044B \u0441\u0442\u0430\u0442\u0443\u0441\u0430, \u0446\u0432\u0435\u0442\u0430, \u0438\u043A\u043E\u043D\u043A\u0438 \u0438 \u0442\u0435\u0433\u0438, \u0430 \u0442\u0430\u043A\u0436\u0435 \u043E\u0434\u0438\u043D \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439 \u043D\u0430 Workspace. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0438 \u043C\u0435\u0442\u0430\u0434\u0430\u043D\u043D\u044B\u0435 \u043F\u043B\u0430\u0433\u0438\u043D\u0430 \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u0432 Host state \u043F\u0440\u043E\u0444\u0438\u043B\u044F; \u043D\u0430\u0442\u0438\u0432\u043D\u044B\u0435 Workspace \u0438 Session \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F read-only.",
+  "settings.summary": "\u0410\u0440\u0445\u0438\u0432\u043D\u044B\u0435 \u043F\u0430\u043F\u043A\u0438, Pins, \u0441\u0442\u0430\u0442\u0443\u0441\u044B, \u0446\u0432\u0435\u0442\u0430, \u0442\u0435\u0433\u0438 \u0438 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438.",
+  "settings.support": "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430",
+  "settings.running": "DSH {version}",
+  "settings.unknown": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u043F\u0440\u0435\u0434\u0435\u043B\u0438\u0442\u044C \u0432\u0435\u0440\u0441\u0438\u044E \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u043E\u0433\u043E DSH.",
+  "settings.contractOk": "\u0421\u0442\u0440\u043E\u043A\u0438 Workspace: \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u044B",
+  "settings.contractFailed": "\u0421\u0442\u0440\u043E\u043A\u0438 Workspace \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B; \u0444\u0443\u043D\u043A\u0446\u0438\u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u044B.",
+  "settings.contractPending": "\u0421\u0442\u0440\u043E\u043A\u0438 Workspace: \u043E\u0436\u0438\u0434\u0430\u0435\u043C \u0431\u043E\u043A\u043E\u0432\u0443\u044E \u043F\u0430\u043D\u0435\u043B\u044C.",
+  "settings.flat": "\u0412 \u043F\u043B\u043E\u0441\u043A\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435 \u043D\u0435\u0442 \u0441\u0442\u0440\u043E\u043A Workspace; \u0443\u043A\u0440\u0430\u0448\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B.",
+  "settings.features": "\u0424\u0443\u043D\u043A\u0446\u0438\u0438",
+  "settings.pins": "Pins",
+  "settings.pinsHint": "\u041A\u043D\u043E\u043F\u043A\u0430 \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u043F\u0440\u0438 \u043D\u0430\u0432\u0435\u0434\u0435\u043D\u0438\u0438 \u0438 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \xAB\u0437\u0430\u043A\u0440\u0435\u043F\u043B\u0451\u043D\u043D\u044B\u0435 \u043F\u0435\u0440\u0432\u044B\u043C\u0438\xBB",
+  "settings.indicators": "\u0418\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440\u044B \u043F\u0430\u043F\u043E\u043A",
+  "settings.indicatorsHint": "\u0422\u043E\u0447\u043A\u0438 \u0441\u0442\u0430\u0442\u0443\u0441\u0430 Session \u0438 Status details",
+  "settings.rootIndicator": "\u0418\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440 \u043A\u043E\u0440\u043D\u0435\u0432\u043E\u0433\u043E Workspace",
+  "settings.rootIndicatorHint": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0442\u043E\u0447\u043A\u0443 \u0441\u0442\u0430\u0442\u0443\u0441\u0430 \u043D\u0430 \u043F\u0430\u043F\u043A\u0430\u0445 \u0432\u0435\u0440\u0445\u043D\u0435\u0433\u043E \u0443\u0440\u043E\u0432\u043D\u044F",
+  "settings.rootIndicatorTreeOnly": "\u0420\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0432 tree-\u0432\u0438\u0434\u0435.",
+  "settings.subagentActivity": "\u0410\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u044C Subagent",
+  "settings.subagentActivityHint": "\u0423\u0447\u0438\u0442\u044B\u0432\u0430\u0442\u044C \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u044B\u0435 Subagent \u0432 \u0441\u0442\u0430\u0442\u0443\u0441\u0435 Workspace",
+  "settings.colors": "\u0426\u0432\u0435\u0442\u0430 \u043F\u0430\u043F\u043E\u043A",
+  "settings.colorsHint": "\u0426\u0432\u0435\u0442 \u0438\u043A\u043E\u043D\u043A\u0438 \u0438 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u043F\u0430\u043F\u043A\u0438",
+  "settings.colorTitle": "\u0426\u0432\u0435\u0442 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 Workspace",
+  "settings.colorTitleHint": "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u0446\u0432\u0435\u0442 \u043F\u0430\u043F\u043A\u0438 \u043A \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0443 Workspace",
+  "settings.tags": "\u0422\u0435\u0433\u0438",
+  "settings.tagsHint": "\u041E\u0434\u0438\u043D \u044D\u043C\u043E\u0434\u0437\u0438-\u0442\u0435\u0433 \u043D\u0430 Workspace",
+  "settings.comments": "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438",
+  "settings.commentsHint": "\u041E\u0434\u0438\u043D \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439 \u043D\u0430 Workspace",
+  "settings.icons": "\u0418\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043E\u043A",
+  "settings.iconsHint": "\u0412\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u0430\u044F \u0438\u043A\u043E\u043D\u043A\u0430 \u0432\u043C\u0435\u0441\u0442\u043E \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0439 \u0438\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043A\u0438",
+  "settings.folderIconColor": "\u0426\u0432\u0435\u0442 \u0438\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043A\u0438",
+  "settings.folderIconColorHint": "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u0446\u0432\u0435\u0442 \u043F\u0430\u043F\u043A\u0438 \u043A \u0438\u043A\u043E\u043D\u043A\u0435 \u043F\u0430\u043F\u043A\u0438",
+  "settings.commentSyntaxHighlight": "\u041F\u043E\u0434\u0441\u0432\u0435\u0442\u043A\u0430 \u0441\u0438\u043D\u0442\u0430\u043A\u0441\u0438\u0441\u0430",
+  "settings.commentSyntaxHighlightHint": "\u041F\u043E\u0434\u0441\u0432\u0435\u0447\u0438\u0432\u0430\u0442\u044C Markdown \u043F\u0440\u0438 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0438 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F",
+  "settings.commentRightClickEdit": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u043E \u043F\u0440\u0430\u0432\u043E\u043C\u0443 \u043A\u043B\u0438\u043A\u0443",
+  "settings.commentRightClickEditHint": "\u041F\u0440\u0430\u0432\u044B\u0439 \u043A\u043B\u0438\u043A \u043F\u043E \u0438\u043A\u043E\u043D\u043A\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F \u0438\u043B\u0438 popover \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440",
+  "settings.commentMarkdown": "\u0420\u0435\u043D\u0434\u0435\u0440\u0438\u0442\u044C Markdown",
+  "settings.commentMarkdownHint": "\u041E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439 \u043A\u0430\u043A Markdown \u0432 \u0440\u0435\u0436\u0438\u043C\u0435 \u0447\u0442\u0435\u043D\u0438\u044F",
+  "settings.commentDisplay": "\u041E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F",
+  "settings.commentDisplayHint": "\u0413\u0434\u0435 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439 \u0438\u0437 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438",
+  "settings.commentDisplayDialog": "Dialog",
+  "settings.commentDisplayPopover": "Popover",
+  "settings.commentMaxChars": "\u041B\u0438\u043C\u0438\u0442 \u0434\u043B\u0438\u043D\u044B \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F",
+  "settings.commentMaxCharsHint": "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0434\u043B\u0438\u043D\u0430 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F \u0432 \u0441\u0438\u043C\u0432\u043E\u043B\u0430\u0445",
+  "settings.commentMaxCharsRange": "\u0414\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0434\u0438\u0430\u043F\u0430\u0437\u043E\u043D: \u043E\u0442 {min} \u0434\u043E {max} \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432.",
+  "settings.commentMaxCharsInvalid": "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0446\u0435\u043B\u043E\u0435 \u0447\u0438\u0441\u043B\u043E \u043E\u0442 {min} \u0434\u043E {max}.",
+  "settings.statusDisplay": "\u041E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 Status details",
+  "settings.statusDisplayHint": "\u0413\u0434\u0435 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0442\u044C Status details \u043F\u0440\u0438 \u043A\u043B\u0438\u043A\u0435 \u043D\u0430 Workspace",
+  "settings.statusDisplayDialog": "Dialog",
+  "settings.statusDisplayPopover": "Popover",
+  "settings.statusCollapse": "\u0421\u0432\u043E\u0440\u0430\u0447\u0438\u0432\u0430\u0442\u044C \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E",
+  "settings.statusCollapseHint": "\u041A\u0430\u043A\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u044B \u0441\u0432\u0451\u0440\u043D\u0443\u0442\u044B \u043F\u0440\u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u0438\u0438 Status details",
+  "settings.statusCollapseAll": "\u0412\u0441\u0451",
+  "settings.statusCollapseTopFolders": "\u041F\u0430\u043F\u043A\u0438 \u0432\u0435\u0440\u0445\u043D\u0435\u0433\u043E \u0443\u0440\u043E\u0432\u043D\u044F",
+  "settings.statusCollapseSubagents": "Subagent-\u0441\u0435\u0441\u0441\u0438\u0438",
+  "settings.options": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u0434\u043B\u044F {label}",
+  "settings.optionsCollapse": "\u0421\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u0434\u043B\u044F {label}",
+  "settings.archive": "\u0410\u0440\u0445\u0438\u0432\u043D\u044B\u0435 \u043F\u0430\u043F\u043A\u0438",
+  "settings.archiveHint": "\u0421\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u0438 \u043F\u0440\u0438\u0433\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E \u0430\u0440\u0445\u0438\u0432\u043D\u044B\u0435 \u043F\u0430\u043F\u043A\u0438",
+  "settings.appearance": "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0432\u0438\u0434",
+  "settings.palette": "\u041F\u0430\u043B\u0438\u0442\u0440\u0430 ({count})",
+  "settings.tagsList": "\u0422\u0435\u0433\u0438 ({count})",
+  "settings.reset": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C",
+  "settings.add": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C",
+  "settings.remove": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+  "settings.label": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435",
+  "settings.light": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439",
+  "settings.hex": "HEX-\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435",
+  "settings.pickColor": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442",
+  "settings.contrast": "\u041F\u0440\u0435\u0432\u044C\u044E \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438:",
+  "settings.dark": "\u0422\u0451\u043C\u043D\u044B\u0439",
+  "settings.emoji": "\u042D\u043C\u043E\u0434\u0437\u0438",
+  "settings.newColor": "\u041D\u043E\u0432\u044B\u0439 \u0446\u0432\u0435\u0442",
+  "settings.editColor": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0446\u0432\u0435\u0442 {label}",
+  "settings.newTag": "\u041D\u043E\u0432\u044B\u0439 \u0442\u0435\u0433",
+  "settings.discard": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F",
+  "settings.save": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F",
+  "settings.saving": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435\u2026",
+  "settings.saved": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E",
+  "settings.tabs": "\u0420\u0430\u0437\u0434\u0435\u043B\u044B Workspace view tools",
+  "settings.tabSettings": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
+  "settings.tabPreview": "\u0418\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E",
+  "settings.sandbox": "\u0418\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E",
+  "settings.sandboxHint": "\u0423\u0432\u0435\u043B\u0438\u0447\u0435\u043D\u043D\u043E\u0435 \u0441\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u0434\u0435\u0440\u0435\u0432\u043E Workspace. \u041A\u043B\u0438\u043A\u0430\u0439\u0442\u0435 \u043F\u043E \u043F\u0430\u043F\u043A\u0430\u043C, \u0447\u0442\u043E\u0431\u044B \u0441\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u043B\u0438 \u0440\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0445; \u0433\u0440\u0443\u043F\u043F\u0438\u0440\u043E\u0432\u043A\u0443 \u0438 \u0444\u0438\u043B\u044C\u0442\u0440 \u0430\u0440\u0445\u0438\u0432\u043D\u044B\u0445 Session \u043C\u0435\u043D\u044F\u0439\u0442\u0435 \u0432 \u043C\u0435\u043D\u044E \u043E\u043F\u0446\u0438\u0439 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438, \u0430 \u043C\u0435\u043D\u044E \u0441\u0442\u0440\u043E\u043A \u0438 \u0438\u043A\u043E\u043D\u043A\u0438 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0434\u043B\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 Pins, \u0446\u0432\u0435\u0442\u043E\u0432, \u0442\u0435\u0433\u043E\u0432, \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0435\u0432 \u0438 Status details.",
+  "settings.sandboxTip": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 Session, \u0447\u0442\u043E\u0431\u044B \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0435\u0451 \u0441\u0442\u0430\u0442\u0443\u0441 \u0438\u043B\u0438 \u0430\u0440\u0445\u0438\u0432; \u0444\u0438\u043B\u044C\u0442\u0440 \u0430\u0440\u0445\u0438\u0432\u043D\u044B\u0445 Session \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432 \u043C\u0435\u043D\u044E \u043E\u043F\u0446\u0438\u0439 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438. \u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442 \u043F\u0440\u0435\u0432\u044C\u044E \u0441\u0440\u0430\u0437\u0443.",
+  "settings.sandboxAria": "\u0418\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0435 \u0441\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E Workspace",
+  "settings.sandboxDisable": "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432\u0441\u0435 \u0444\u0443\u043D\u043A\u0446\u0438\u0438",
+  "settings.sandboxEnable": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432\u0441\u0435 \u0444\u0443\u043D\u043A\u0446\u0438\u0438",
+  "settings.sandboxDisabledHint": "\u0412\u0441\u0435 \u0444\u0443\u043D\u043A\u0446\u0438\u0438 \u043F\u043B\u0430\u0433\u0438\u043D\u0430 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u044B \u0442\u043E\u043B\u044C\u043A\u043E \u0432 \u044D\u0442\u043E\u043C \u043F\u0440\u0435\u0432\u044C\u044E.",
+  "settings.sandboxReset": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0434\u0435\u043C\u043E",
+  "settings.sandboxCycleStatus": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u0442\u0430\u0442\u0443\u0441: {title}",
+  "settings.sandboxArchive": "\u0410\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C Session",
+  "settings.sandboxRestore": "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C Session",
+  "settings.unsaved": "\u0415\u0441\u0442\u044C \u043D\u0435\u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F",
+  "settings.invalid": "\u0418\u0441\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u044B\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 \u043F\u0435\u0440\u0435\u0434 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435\u043C.",
+  "settings.conflict": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u0438\u0441\u044C \u0432 \u0434\u0440\u0443\u0433\u043E\u043C \u043C\u0435\u0441\u0442\u0435. \u0424\u043E\u0440\u043C\u0430 \u043F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u0430 \u2014 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.",
+  "settings.failure": "\u041F\u043B\u0430\u0433\u0438\u043D \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D \u0438\u0437-\u0437\u0430 \u043E\u0448\u0438\u0431\u043A\u0438: {message}",
+  "settings.unavailable": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u043E\u043A\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043D\u043E\u0432\u043E, \u043A\u043E\u0433\u0434\u0430 \u043F\u043B\u0430\u0433\u0438\u043D \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0441\u044F.",
+  "settings.groupSidebar": "\u0421\u0442\u0440\u043E\u043A\u0438 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438",
+  "settings.groupSidebarHint": "\u0427\u0442\u043E \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438 Workspace \u0438 \u043A\u0430\u043A \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 Status details.",
+  "settings.groupAppearance": "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0432\u0438\u0434",
+  "settings.groupAppearanceHint": "\u0426\u0432\u0435\u0442\u0430, \u0438\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043E\u043A \u0438 \u0442\u0435\u0433\u0438 \u0434\u043B\u044F Workspace.",
+  "settings.groupComments": "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438",
+  "settings.groupCommentsHint": "\u041A\u0430\u043A \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u044E\u0442\u0441\u044F, \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u044E\u0442\u0441\u044F \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 Workspace.",
+  "settings.groupData": "\u0414\u0430\u043D\u043D\u044B\u0435 \u0438 \u0434\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
+  "settings.groupDataHint": "Host state, \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0435 \u043A\u043E\u043F\u0438\u0438, JSON \u0438 \u0434\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u043A\u0430.",
+  "settings.preview": "\u041F\u0440\u0435\u0432\u044C\u044E",
+  "settings.reorderHandle": "\u041F\u0435\u0440\u0435\u0441\u0442\u0430\u0432\u0438\u0442\u044C {label}",
+  "settings.moveUp": "\u041F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C {label} \u0432\u0432\u0435\u0440\u0445",
+  "settings.moveDown": "\u041F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C {label} \u0432\u043D\u0438\u0437",
+  "settings.moved": "{label} \u043F\u0435\u0440\u0435\u043C\u0435\u0449\u0435\u043D\u043E \u043D\u0430 \u043F\u043E\u0437\u0438\u0446\u0438\u044E {position} \u0438\u0437 {total}",
+  "settings.customEmoji": "\u0421\u0432\u043E\u0439 \u044D\u043C\u043E\u0434\u0437\u0438",
+  "settings.customEmojiPlaceholder": "\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043E\u0434\u0438\u043D \u044D\u043C\u043E\u0434\u0437\u0438",
+  "settings.emojiUse": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u044D\u043C\u043E\u0434\u0437\u0438",
+  "settings.emojiInvalid": "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0440\u043E\u0432\u043D\u043E \u043E\u0434\u0438\u043D \u044D\u043C\u043E\u0434\u0437\u0438.",
+  "settings.iconPickerTitle": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u043A\u043E\u043D\u043A\u0443 \u043F\u0430\u043F\u043A\u0438",
+  "settings.iconGlyphAria": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0438\u043A\u043E\u043D\u043A\u0443 \u0434\u043B\u044F {label}",
+  "settings.newIcon": "\u041D\u043E\u0432\u0430\u044F \u0438\u043A\u043E\u043D\u043A\u0430",
+  "settings.iconsDisabled": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \xAB\u0418\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043E\u043A\xBB, \u0447\u0442\u043E\u0431\u044B \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0431\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0443 \u0438\u043A\u043E\u043D\u043E\u043A.",
+  "settings.emptyIcons": "\u0418\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043E\u043A \u043D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u044B.",
+  "settings.commentPreview": "\u041F\u0440\u0435\u0432\u044C\u044E \u043E\u043A\u043D\u0430 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F",
+  "settings.previews": "\u041F\u0440\u0435\u0432\u044C\u044E \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A",
+  "settings.previewsHint": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u0451\u043D\u043D\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E \u043D\u0430\u0434 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u043C\u0438 \u0438 \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0435\u0433\u043E \u0441 \u043D\u0430\u0432\u0435\u0434\u0451\u043D\u043D\u043E\u0439 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u043E\u0439",
+  "settings.jsonEdit": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C JSON \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A\u2026",
+  "settings.jsonTitle": "JSON \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A",
+  "settings.jsonLead": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u0439\u0442\u0435 \u0441\u0435\u043A\u0446\u0438\u044E settings \u0432 JSON. \u041C\u0435\u0442\u0430\u0434\u0430\u043D\u043D\u044B\u0435 Workspace \u0438 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F.",
+  "settings.jsonChanges": "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u043E \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A: {count}",
+  "settings.jsonNoChanges": "\u041E\u0442\u043B\u0438\u0447\u0438\u0439 \u043E\u0442 \u0442\u0435\u043A\u0443\u0449\u0435\u0433\u043E \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0430 \u043D\u0435\u0442.",
+  "settings.jsonPruneWarning": "\u0423\u0434\u0430\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u043F\u0438\u0441\u0435\u0439 \u0431\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A \u043F\u0440\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0438 \u043E\u0447\u0438\u0441\u0442\u0438\u0442 \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0438 Workspace: {count}.",
+  "settings.jsonParseError": "\u041D\u0435\u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u0439 JSON: {message}",
+  "settings.jsonLine": "\u0441\u0442\u0440\u043E\u043A\u0430 {line}",
+  "settings.jsonInvalid": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043D\u0435 \u0441\u043E\u043E\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0443\u044E\u0442 \u0441\u0445\u0435\u043C\u0435.",
+  "settings.jsonCannotFormat": "\u0418\u0441\u043F\u0440\u0430\u0432\u044C\u0442\u0435 JSON \u043F\u0435\u0440\u0435\u0434 \u0444\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u043C.",
+  "settings.jsonReset": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0438\u0437 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0430",
+  "settings.jsonFormat": "\u0424\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "settings.jsonApply": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0443",
+  "settings.copied": "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+  "settings.copyFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "settings.copy": "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "settings.savedPruned": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E; \u0443\u0434\u0430\u043B\u0435\u043D\u043E \u0432\u0438\u0441\u044F\u0447\u0438\u0445 \u043F\u0440\u0438\u0432\u044F\u0437\u043E\u043A Workspace: {count}",
+  "settings.exportState": "\u042D\u043A\u0441\u043F\u043E\u0440\u0442 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u0432 JSON",
+  "settings.importState": "\u0418\u043C\u043F\u043E\u0440\u0442 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u0438\u0437 JSON",
+  "settings.resetSettings": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043A \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F\u043C \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E",
+  "settings.importConfirm": "\u0417\u0430\u043C\u0435\u043D\u0438\u0442\u044C \u0432\u0441\u0451 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u043F\u043B\u0430\u0433\u0438\u043D\u0430 \u044D\u0442\u0438\u043C \u0444\u0430\u0439\u043B\u043E\u043C?",
+  "settings.importBackupHint": "\u0418\u043C\u043F\u043E\u0440\u0442 \u0437\u0430\u043C\u0435\u043D\u044F\u0435\u0442 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438, Pins \u0438 \u043C\u0435\u0442\u0430\u0434\u0430\u043D\u043D\u044B\u0435 Workspace. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u0443\u0439\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0443\u044E \u043A\u043E\u043F\u0438\u044E.",
+  "settings.importReplace": "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438 \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C",
+  "settings.importSaved": "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+  "settings.importInvalid": "\u0424\u0430\u0439\u043B \u043D\u0435 \u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u043C \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u043E\u043C \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u043F\u043B\u0430\u0433\u0438\u043D\u0430.",
+  "settings.importUnavailable": "\u0418\u043C\u043F\u043E\u0440\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D, \u043F\u043E\u043A\u0430 \u0445\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435 Host offline.",
+  "settings.importReadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0439 \u0444\u0430\u0439\u043B.",
+  "settings.diagnostics": "\u0414\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u043A\u0430",
+  "settings.stateStatus": "Host state",
+  "settings.stateRevision": "\u0420\u0435\u0432\u0438\u0437\u0438\u044F",
+  "settings.writable": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u0434\u043B\u044F \u0437\u0430\u043F\u0438\u0441\u0438",
+  "settings.stateMessage": "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F",
+  "settings.runningLabel": "\u0412\u0435\u0440\u0441\u0438\u044F DSH",
+  "settings.contract": "\u041A\u043E\u043D\u0442\u0440\u0430\u043A\u0442 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438",
+  "settings.viewMode": "\u0420\u0435\u0436\u0438\u043C \u0432\u0438\u0434\u0430",
+  "settings.failureLabel": "\u041E\u0448\u0438\u0431\u043A\u0430 \u043A\u043E\u043D\u0442\u0440\u0430\u043A\u0442\u0430",
+  "common.yes": "\u0414\u0430",
+  "common.no": "\u041D\u0435\u0442",
+  "common.cancel": "\u041E\u0442\u043C\u0435\u043D\u0430",
+  "settings.limit": "\u0414\u043E\u0441\u0442\u0438\u0433\u043D\u0443\u0442 \u043B\u0438\u043C\u0438\u0442 \u0432 {count} \u0437\u0430\u043F\u0438\u0441\u0435\u0439.",
+  "settings.limits": "\u0414\u043E {palette} \u0446\u0432\u0435\u0442\u043E\u0432 \u0438 {tags} \u0442\u0435\u0433\u043E\u0432.",
+  "settings.limitsColors": "\u0414\u043E {max} \u0446\u0432\u0435\u0442\u043E\u0432.",
+  "settings.limitsIcons": "\u0414\u043E {max} \u0438\u043A\u043E\u043D\u043E\u043A \u043F\u0430\u043F\u043E\u043A.",
+  "settings.iconsList": "\u0418\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043E\u043A ({count})",
+  "settings.limitsTags": "\u0414\u043E {max} \u0442\u0435\u0433\u043E\u0432.",
+  "settings.previewAria": "\u041F\u0440\u0435\u0432\u044C\u044E: {label}",
+  "settings.colorsDisabled": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \xAB\u0426\u0432\u0435\u0442\u0430 \u043F\u0430\u043F\u043E\u043A\xBB, \u0447\u0442\u043E\u0431\u044B \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u0430\u043B\u0438\u0442\u0440\u0443.",
+  "settings.tagsDisabled": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \xAB\u0422\u0435\u0433\u0438\xBB, \u0447\u0442\u043E\u0431\u044B \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u0442\u0435\u0433\u043E\u0432.",
+  "settings.emptyPalette": "\u0426\u0432\u0435\u0442\u0430 \u043D\u0435 \u0437\u0430\u0434\u0430\u043D\u044B.",
+  "settings.emptyTags": "\u0422\u0435\u0433\u0438 \u043D\u0435 \u0437\u0430\u0434\u0430\u043D\u044B.",
+  "settings.idFrozen": "ID \u043D\u0435\u043B\u044C\u0437\u044F \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u043E\u0441\u043B\u0435 \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438.",
+  "menu.pin": "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C Workspace",
+  "menu.unpin": "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C Workspace",
+  "menu.color": "\u0426\u0432\u0435\u0442 \u043F\u0430\u043F\u043A\u0438",
+  "menu.colorNone": "\u0411\u0435\u0437 \u0446\u0432\u0435\u0442\u0430",
+  "menu.tag": "\u0422\u0435\u0433",
+  "menu.tagNone": "\u0411\u0435\u0437 \u0442\u0435\u0433\u0430",
+  "menu.comment": "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439\u2026",
+  "menu.commentOpen": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439\u2026",
+  "menu.status": "Status details",
+  "menu.icon": "\u0418\u043A\u043E\u043D\u043A\u0430 \u043F\u0430\u043F\u043A\u0438",
+  "menu.commentEdit": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439\u2026",
+  "row.pinned": "\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u0451\u043D\u043D\u044B\u0439 Workspace",
+  "row.tag": "\u0422\u0435\u0433: {label}",
+  "row.tagAdd": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0442\u0435\u0433",
+  "row.tagChange": "\u0422\u0435\u0433: {label}. \u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0435\u0433",
+  "row.comment": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439",
+  "row.commentExcerpt": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439: {excerpt}",
+  "row.status": "\u0421\u0442\u0430\u0442\u0443\u0441 Workspace: {summary}",
+  "status.waiting": "\u043E\u0436\u0438\u0434\u0430\u0435\u0442",
+  "status.failed": "\u043E\u0448\u0438\u0431\u043A\u0430",
+  "status.unread": "\u043D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E",
+  "status.running": "\u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F",
+  "status.subagentOne": "1 Subagent \u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F",
+  "status.subagents": "Subagent \u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F: {count}",
+  "status.idle": "\u0431\u0435\u0437 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u0438",
+  "status.details": "Status details",
+  "status.expand": "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C Workspace",
+  "status.collapse": "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C Workspace",
+  "status.hint": "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 Workspace, \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0435\u0433\u043E \u0432 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438; \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 Session, \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0435\u0451.",
+  "status.expandChildren": "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C Subagent-\u0441\u0435\u0441\u0441\u0438\u0438",
+  "status.collapseChildren": "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C Subagent-\u0441\u0435\u0441\u0441\u0438\u0438",
+  "status.markAllReadWithCount": "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0432\u0441\u0435 \u043A\u0430\u043A \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u044B\u0435 ({count})",
+  "status.markingRead": "\u041E\u0442\u043C\u0435\u0447\u0430\u0435\u043C \u043A\u0430\u043A \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u044B\u0435\u2026",
+  "status.markReadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0432\u0441\u0435 Session \u043A\u0430\u043A \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u044B\u0435. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+  "status.nested": "\u0412\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435 Workspace",
+  "status.sessions": "Session",
+  "status.empty": "\u041D\u0435\u0442 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0433\u043E \u0441\u0442\u0430\u0442\u0443\u0441\u0430",
+  "note.title": "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439",
+  "note.placeholder": "\u041D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439 \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E Workspace\u2026",
+  "note.save": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C",
+  "note.cancel": "\u041E\u0442\u043C\u0435\u043D\u0430",
+  "note.edit": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "note.delete": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+  "note.edited": "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u043E {date}",
+  "note.markdownOn": "Markdown \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u2014 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439 \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u0435\u0442\u0441\u044F \u0441 \u0444\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u043C.",
+  "note.counter": "{count}/{max}",
+  "note.overLimit": "\u0421\u043E\u043A\u0440\u0430\u0442\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439 \u0434\u043E {max} \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u0438\u043B\u0438 \u043C\u0435\u043D\u044C\u0448\u0435 \u043F\u0435\u0440\u0435\u0434 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435\u043C.",
+  "note.deleteConfirm": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439?",
+  "note.saveFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439. \u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043E\u0441\u0442\u0430\u043B\u0441\u044F, \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+  "note.deleteFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+  "note.download": "\u0421\u043A\u0430\u0447\u0430\u0442\u044C",
+  "note.upload": "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C",
+  "note.replace": "\u0417\u0430\u043C\u0435\u043D\u0438\u0442\u044C",
+  "note.toolbar": "\u0424\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F",
+  "note.editorLabel": "\u0422\u0435\u043A\u0441\u0442 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F",
+  "note.formatHeading": "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A",
+  "note.formatParagraph": "\u0410\u0431\u0437\u0430\u0446",
+  "note.formatHeading1": "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A 1",
+  "note.formatHeading2": "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A 2",
+  "note.formatHeading3": "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A 3",
+  "note.formatBold": "\u0416\u0438\u0440\u043D\u044B\u0439",
+  "note.formatItalic": "\u041A\u0443\u0440\u0441\u0438\u0432",
+  "note.formatInlineCode": "\u041A\u043E\u0434 \u0432 \u0441\u0442\u0440\u043E\u043A\u0435",
+  "note.formatCodeBlock": "\u0411\u043B\u043E\u043A \u043A\u043E\u0434\u0430",
+  "note.formatLink": "\u0421\u0441\u044B\u043B\u043A\u0430",
+  "note.formatQuote": "\u0426\u0438\u0442\u0430\u0442\u0430",
+  "note.formatBulletList": "\u041C\u0430\u0440\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A",
+  "note.dropHint": "\u041F\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0444\u0430\u0439\u043B Markdown, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A",
+  "note.fileConfirm": "\u0417\u0430\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u0444\u0430\u0439\u043B\u043E\u043C {name}?",
+  "note.fileType": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u0430\u0439\u043B Markdown (.md, .markdown) \u0438\u043B\u0438 \u0442\u0435\u043A\u0441\u0442 (.txt).",
+  "note.fileMultiple": "\u041F\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0444\u0430\u0439\u043B \u0437\u0430 \u0440\u0430\u0437.",
+  "note.fileSize": "\u0424\u0430\u0439\u043B \u0431\u043E\u043B\u044C\u0448\u0435 \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u043E\u0433\u043E \u0440\u0430\u0437\u043C\u0435\u0440\u0430 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F.",
+  "note.fileEncoding": "\u0424\u0430\u0439\u043B \u043D\u0435 \u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u043C \u0442\u0435\u043A\u0441\u0442\u043E\u043C UTF-8.",
+  "note.fileEmpty": "\u0424\u0430\u0439\u043B \u043D\u0435 \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u0442 \u0442\u0435\u043A\u0441\u0442\u0430 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F.",
+  "note.fileOverLimit": "\u0424\u0430\u0439\u043B \u043F\u0440\u0435\u0432\u044B\u0448\u0430\u0435\u0442 \u043B\u0438\u043C\u0438\u0442 \u0434\u043B\u0438\u043D\u044B \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F \u0432 {max} \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432.",
+  "note.fileControl": "\u0424\u0430\u0439\u043B \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u0442 \u043D\u0435\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u044B\u0435 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B.",
+  "note.fileLoaded": "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u0437\u0430\u043C\u0435\u043D\u0451\u043D \u0438\u0437 {name}.",
+  "note.invalidControl": "\u0423\u0434\u0430\u043B\u0438\u0442\u0435 \u043D\u0435\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u044B\u0435 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B \u043F\u0435\u0440\u0435\u0434 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435\u043C.",
+  "icon.none": "\u0418\u043A\u043E\u043D\u043A\u0430 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E",
+  "icon.select": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u043A\u043E\u043D\u043A\u0443 \u043F\u0430\u043F\u043A\u0438",
+  "tag.none": "\u0411\u0435\u0437 \u0442\u0435\u0433\u0430",
+  "tag.select": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0435\u0433",
+  "common.close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+  "common.resize": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0440\u0430\u0437\u043C\u0435\u0440",
+  "preview.heading": "Workspaces",
+  "preview.headingSessions": "Sessions",
+  "preview.view": "\u041E\u043F\u0446\u0438\u0438 \u0431\u043E\u043A\u043E\u0432\u043E\u0439 \u043F\u0430\u043D\u0435\u043B\u0438",
+  "preview.groupBy": "\u0413\u0440\u0443\u043F\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E",
+  "preview.groupWorkspaceTree": "Workspace Tree",
+  "preview.groupWorkspace": "Workspace",
+  "preview.groupFlat": "\u0412 \u043E\u0434\u043D\u043E\u043C \u0441\u043F\u0438\u0441\u043A\u0435",
+  "preview.filterSessions": "\u0424\u0438\u043B\u044C\u0442\u0440 Session",
+  "preview.filterHideArchived": "\u0421\u043A\u0440\u044B\u0442\u044C \u0430\u0440\u0445\u0438\u0432\u043D\u044B\u0435",
+  "preview.filterShowArchived": "\u0412\u0441\u0435 \u0434\u0438\u0430\u043B\u043E\u0433\u0438 (\u043F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0430\u0440\u0445\u0438\u0432\u043D\u044B\u0435)",
+  "preview.filterOnlyArchived": "\u0422\u043E\u043B\u044C\u043A\u043E \u0430\u0440\u0445\u0438\u0432\u043D\u044B\u0435",
+  "preview.actions": "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F Workspace",
+  "preview.collapse": "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C {title}",
+  "preview.expand": "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C {title}",
+  "preview.row.projects": "\u041F\u0440\u043E\u0435\u043A\u0442\u044B",
+  "preview.row.design": "\u0414\u0438\u0437\u0430\u0439\u043D-\u0441\u0438\u0441\u0442\u0435\u043C\u0430",
+  "preview.row.research": "Research notes",
+  "preview.row.archived": "\u0421\u0442\u0430\u0440\u044B\u0439 \u043F\u0440\u043E\u0442\u043E\u0442\u0438\u043F",
+  "preview.row.website": "\u0421\u0430\u0439\u0442",
+  "preview.row.mobile": "\u041C\u043E\u0431\u0438\u043B\u044C\u043D\u043E\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435",
+  "preview.row.docs": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430\u0446\u0438\u044F",
+  "preview.row.lab": "\u042D\u043A\u0441\u043F\u0435\u0440\u0438\u043C\u0435\u043D\u0442\u044B",
+  "preview.session.polish": "\u041F\u043E\u043B\u0438\u0440\u043E\u0432\u043A\u0430 \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A",
+  "preview.session.review": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433\u0430",
+  "preview.session.plan": "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043F\u043B\u0430\u043D\u0430 \u0440\u0435\u043B\u0438\u0437\u0430",
+  "preview.session.prototype": "\u0418\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u043E\u0442\u043E\u0442\u0438\u043F\u0430",
+  "preview.session.interviews": "\u0421\u0432\u043E\u0434\u043A\u0430 \u0438\u043D\u0442\u0435\u0440\u0432\u044C\u044E",
+  "preview.session.landing": "\u0421\u0431\u043E\u0440\u043A\u0430 \u043B\u0435\u043D\u0434\u0438\u043D\u0433\u0430",
+  "preview.session.accessibility": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u0438",
+  "preview.session.navigation": "\u041F\u0440\u043E\u0442\u043E\u0442\u0438\u043F \u043D\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u0438",
+  "preview.session.apiGuide": "\u041D\u0430\u043F\u0438\u0441\u0430\u043D\u0438\u0435 API-\u0440\u0443\u043A\u043E\u0432\u043E\u0434\u0441\u0442\u0432\u0430",
+  "preview.session.benchmark": "\u0417\u0430\u043C\u0435\u0440 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0438 Workspace",
+  "preview.session.spike": "\u041F\u0440\u043E\u0431\u0430 \u0432\u0438\u0434\u0436\u0435\u0442\u043E\u0432 \u0441\u0442\u0440\u043E\u043A",
+  "preview.subagent.one": "Subagent \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 1",
+  "preview.subagent.two": "Subagent \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 2",
+  "preview.subagent.nested": "\u0412\u043B\u043E\u0436\u0435\u043D\u043D\u0430\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0430",
+  "preview.subagent.three": "\u0418\u0442\u043E\u0433 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438",
+  "preview.archived": "\u0410\u0440\u0445\u0438\u0432",
+  "preview.note.title": "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0430\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0430",
+  "preview.note.body": "\u0427\u0435\u0442\u0432\u0435\u0440\u0433 \u0432 14:00",
+  "preview.note.raw": "**\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0430\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0430** \u0432 \u0447\u0435\u0442\u0432\u0435\u0440\u0433 \u0432 14:00",
+  "default.color.rose": "\u0420\u043E\u0437\u043E\u0432\u044B\u0439",
+  "default.color.copper": "\u041C\u0435\u0434\u043D\u044B\u0439",
+  "default.color.amber": "\u042F\u043D\u0442\u0430\u0440\u043D\u044B\u0439",
+  "default.color.yellow": "\u0416\u0451\u043B\u0442\u044B\u0439",
+  "default.color.lime": "\u041B\u0430\u0439\u043C\u043E\u0432\u044B\u0439",
+  "default.color.green": "\u0417\u0435\u043B\u0451\u043D\u044B\u0439",
+  "default.color.teal": "\u0411\u0438\u0440\u044E\u0437\u043E\u0432\u044B\u0439",
+  "default.color.cyan": "\u0426\u0438\u0430\u043D\u043E\u0432\u044B\u0439",
+  "default.color.sky": "\u041D\u0435\u0431\u0435\u0441\u043D\u044B\u0439",
+  "default.color.indigo": "\u0418\u043D\u0434\u0438\u0433\u043E",
+  "default.color.violet": "\u0424\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439",
+  "default.color.magenta": "\u041F\u0443\u0440\u043F\u0443\u0440\u043D\u044B\u0439",
+  "default.color.stone": "\u041A\u0430\u043C\u0435\u043D\u044C",
+  "default.color.slate": "\u0421\u043B\u0430\u043D\u0435\u0446",
+  "default.tag.focus": "\u0424\u043E\u043A\u0443\u0441",
+  "default.tag.experiment": "\u042D\u043A\u0441\u043F\u0435\u0440\u0438\u043C\u0435\u043D\u0442",
+  "default.tag.research": "\u0418\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0435",
+  "default.tag.idea": "\u0418\u0434\u0435\u044F",
+  "default.tag.build": "\u0421\u0431\u043E\u0440\u043A\u0430",
+  "default.tag.design": "\u0414\u0438\u0437\u0430\u0439\u043D",
+  "default.tag.integration": "\u0418\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044F",
+  "default.tag.urgent": "\u0421\u0440\u043E\u0447\u043D\u043E",
+  "default.tag.progress": "\u0412 \u0440\u0430\u0431\u043E\u0442\u0435",
+  "default.tag.longterm": "\u0414\u043E\u043B\u0433\u043E\u0441\u0440\u043E\u0447\u043D\u044B\u0439",
+  "default.tag.review": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430",
+  "default.tag.docs": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430\u0446\u0438\u044F",
+  "default.tag.bug": "\u0411\u0430\u0433",
+  "default.tag.release": "\u0420\u0435\u043B\u0438\u0437",
+  "default.tag.blocked": "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+  "default.tag.shipped": "\u0413\u043E\u0442\u043E\u0432\u043E",
+  "default.icon.star": "\u0417\u0432\u0435\u0437\u0434\u0430",
+  "default.icon.briefcase": "\u041F\u043E\u0440\u0442\u0444\u0435\u043B\u044C",
+  "default.icon.book": "\u041A\u043D\u0438\u0433\u0430",
+  "default.icon.code": "\u041A\u043E\u0434",
+  "default.icon.flask": "\u041A\u043E\u043B\u0431\u0430",
+  "default.icon.palette": "\u041F\u0430\u043B\u0438\u0442\u0440\u0430",
+  "default.icon.rocket": "\u0420\u0430\u043A\u0435\u0442\u0430",
+  "default.icon.flag": "\u0424\u043B\u0430\u0433",
+  "default.icon.heart": "\u0421\u0435\u0440\u0434\u0446\u0435",
+  "default.icon.sparkles": "\u0418\u0441\u043A\u0440\u044B"
+};
+
+// src/client/i18n/zh.ts
+var zh = {
+  "settings.title": "\u5DE5\u4F5C\u533A\u89C6\u56FE\u5DE5\u5177",
+  "settings.lead": "\u6309\u5F52\u6863\u72B6\u6001\u663E\u793A\u7684\u6587\u4EF6\u5939\u3001\u7F6E\u9876\u3001\u72B6\u6001\u70B9\u3001\u989C\u8272\u3001\u56FE\u6807\u3001\u6807\u7B7E\uFF0C\u4EE5\u53CA\u6BCF\u4E2A\u5DE5\u4F5C\u533A\u4E00\u6761\u672C\u5730\u6CE8\u91CA\u3002\u63D2\u4EF6\u8BBE\u7F6E\u4E0E\u5143\u6570\u636E\u4FDD\u5B58\u5728\u914D\u7F6E\u6863\u7684 Host \u72B6\u6001\u4E2D\uFF1B\u539F\u751F\u5DE5\u4F5C\u533A\u4E0E\u4F1A\u8BDD\u6570\u636E\u4FDD\u6301\u53EA\u8BFB\u3002",
+  "settings.summary": "\u5F52\u6863\u611F\u77E5\u6587\u4EF6\u5939\u3001\u7F6E\u9876\u3001\u72B6\u6001\u70B9\u3001\u989C\u8272\u3001\u6807\u7B7E\u548C\u6CE8\u91CA\u3002",
+  "settings.support": "\u652F\u6301",
+  "settings.running": "DSH {version}",
+  "settings.unknown": "\u6B63\u5728\u8FD0\u884C\u7684 DSH \u7248\u672C\u672A\u77E5\u3002",
+  "settings.contractOk": "\u5DE5\u4F5C\u533A\u884C\uFF1A\u5DF2\u8FDE\u63A5",
+  "settings.contractFailed": "\u5DE5\u4F5C\u533A\u884C\u4E0D\u53EF\u7528\uFF1B\u529F\u80FD\u5DF2\u5173\u95ED\u3002",
+  "settings.contractPending": "\u5DE5\u4F5C\u533A\u884C\uFF1A\u7B49\u5F85\u4FA7\u8FB9\u680F\u3002",
+  "settings.flat": "\u5E73\u94FA\u89C6\u56FE\u6CA1\u6709\u5DE5\u4F5C\u533A\u884C\uFF1B\u6B64\u89C6\u56FE\u4E2D\u65E0\u6CD5\u4F7F\u7528\u88C5\u9970\u3002",
+  "settings.features": "\u529F\u80FD",
+  "settings.pins": "\u7F6E\u9876",
+  "settings.pinsHint": "\u60AC\u505C\u65F6\u663E\u793A\u7F6E\u9876\u6309\u94AE\uFF0C\u5E76\u5C06\u7F6E\u9876\u9879\u6392\u5728\u524D\u9762",
+  "settings.indicators": "\u6587\u4EF6\u5939\u6307\u793A\u5668",
+  "settings.indicatorsHint": "\u4F1A\u8BDD\u72B6\u6001\u70B9\u4E0E\u72B6\u6001\u8BE6\u60C5",
+  "settings.rootIndicator": "\u6839\u5DE5\u4F5C\u533A\u6307\u793A\u5668",
+  "settings.rootIndicatorHint": "\u5728\u9876\u5C42\u6587\u4EF6\u5939\u4E0A\u663E\u793A\u72B6\u6001\u70B9",
+  "settings.rootIndicatorTreeOnly": "\u4EC5\u9002\u7528\u4E8E\u6811\u5F62\u89C6\u56FE\u3002",
+  "settings.subagentActivity": "\u5B50\u4EE3\u7406\u6D3B\u52A8",
+  "settings.subagentActivityHint": "\u5728\u5DE5\u4F5C\u533A\u72B6\u6001\u4E2D\u7EDF\u8BA1\u6B63\u5728\u8FD0\u884C\u7684\u5B50\u4EE3\u7406",
+  "settings.colors": "\u6587\u4EF6\u5939\u989C\u8272",
+  "settings.colorsHint": "\u4E3A\u6587\u4EF6\u5939\u56FE\u6807\u548C\u6807\u9898\u7740\u8272",
+  "settings.colorTitle": "\u4E3A\u5DE5\u4F5C\u533A\u6807\u9898\u7740\u8272",
+  "settings.colorTitleHint": "\u5C06\u6587\u4EF6\u5939\u989C\u8272\u5E94\u7528\u4E8E\u5DE5\u4F5C\u533A\u6807\u9898",
+  "settings.tags": "\u6807\u7B7E",
+  "settings.tagsHint": "\u6BCF\u4E2A\u5DE5\u4F5C\u533A\u4E00\u4E2A\u8868\u60C5\u7B26\u53F7\u6807\u7B7E",
+  "settings.comments": "\u6CE8\u91CA",
+  "settings.commentsHint": "\u6BCF\u4E2A\u5DE5\u4F5C\u533A\u4E00\u6761\u672C\u5730\u6CE8\u91CA",
+  "settings.icons": "\u6587\u4EF6\u5939\u56FE\u6807",
+  "settings.iconsHint": "\u7528\u5185\u7F6E\u56FE\u6807\u66FF\u4EE3\u9ED8\u8BA4\u6587\u4EF6\u5939\u56FE\u6807",
+  "settings.folderIconColor": "\u6587\u4EF6\u5939\u56FE\u6807\u7740\u8272",
+  "settings.folderIconColorHint": "\u5C06\u6587\u4EF6\u5939\u989C\u8272\u5E94\u7528\u4E8E\u6587\u4EF6\u5939\u56FE\u6807",
+  "settings.commentSyntaxHighlight": "\u8BED\u6CD5\u9AD8\u4EAE",
+  "settings.commentSyntaxHighlightHint": "\u7F16\u8F91\u6CE8\u91CA\u65F6\u9AD8\u4EAE Markdown \u8BED\u6CD5",
+  "settings.commentRightClickEdit": "\u53F3\u952E\u7F16\u8F91",
+  "settings.commentRightClickEditHint": "\u53F3\u952E\u70B9\u51FB\u6CE8\u91CA\u56FE\u6807\u6216\u6D6E\u5C42\u53EF\u6253\u5F00\u7F16\u8F91\u5668",
+  "settings.commentMarkdown": "\u6E32\u67D3 Markdown",
+  "settings.commentMarkdownHint": "\u5728\u9605\u8BFB\u89C6\u56FE\u4E2D\u5C06\u6CE8\u91CA\u6E32\u67D3\u4E3A Markdown",
+  "settings.commentDisplay": "\u6CE8\u91CA\u663E\u793A\u65B9\u5F0F",
+  "settings.commentDisplayHint": "\u9009\u62E9\u4ECE\u4FA7\u8FB9\u680F\u6253\u5F00\u5DF2\u4FDD\u5B58\u6CE8\u91CA\u65F6\u663E\u793A\u5728\u54EA\u91CC",
+  "settings.commentDisplayDialog": "\u5BF9\u8BDD\u6846",
+  "settings.commentDisplayPopover": "\u6D6E\u5C42",
+  "settings.commentMaxChars": "\u6CE8\u91CA\u957F\u5EA6\u4E0A\u9650",
+  "settings.commentMaxCharsHint": "\u7F16\u5199\u6CE8\u91CA\u65F6\u5141\u8BB8\u7684\u6700\u5927\u5B57\u7B26\u6570",
+  "settings.commentMaxCharsRange": "\u5141\u8BB8\u8303\u56F4\uFF1A{min}\u2013{max} \u4E2A\u5B57\u7B26\u3002",
+  "settings.commentMaxCharsInvalid": "\u8BF7\u8F93\u5165 {min} \u5230 {max} \u4E4B\u95F4\u7684\u6574\u6570\u3002",
+  "settings.statusDisplay": "\u72B6\u6001\u8BE6\u60C5\u663E\u793A\u65B9\u5F0F",
+  "settings.statusDisplayHint": "\u9009\u62E9\u4ECE\u5DE5\u4F5C\u533A\u6253\u5F00\u72B6\u6001\u8BE6\u60C5\u65F6\u663E\u793A\u5728\u54EA\u91CC",
+  "settings.statusDisplayDialog": "\u5BF9\u8BDD\u6846",
+  "settings.statusDisplayPopover": "\u6D6E\u5C42",
+  "settings.statusCollapse": "\u9ED8\u8BA4\u6298\u53E0",
+  "settings.statusCollapseHint": "\u72B6\u6001\u8BE6\u60C5\u6253\u5F00\u65F6\u54EA\u4E9B\u7EC4\u9ED8\u8BA4\u6298\u53E0",
+  "settings.statusCollapseAll": "\u5168\u90E8",
+  "settings.statusCollapseTopFolders": "\u9876\u5C42\u6587\u4EF6\u5939",
+  "settings.statusCollapseSubagents": "\u5B50\u4EE3\u7406\u4F1A\u8BDD",
+  "settings.options": "\u663E\u793A {label} \u7684\u9009\u9879",
+  "settings.optionsCollapse": "\u9690\u85CF {label} \u7684\u9009\u9879",
+  "settings.archive": "\u5F52\u6863\u611F\u77E5\u6587\u4EF6\u5939",
+  "settings.archiveHint": "\u9690\u85CF\u5E76\u6DE1\u5316\u5B8C\u5168\u5F52\u6863\u7684\u6587\u4EF6\u5939",
+  "settings.appearance": "\u5916\u89C2",
+  "settings.palette": "\u8C03\u8272\u677F\uFF08{count}\uFF09",
+  "settings.tagsList": "\u6807\u7B7E\uFF08{count}\uFF09",
+  "settings.reset": "\u91CD\u7F6E\u4E3A\u9ED8\u8BA4",
+  "settings.add": "\u6DFB\u52A0",
+  "settings.remove": "\u79FB\u9664",
+  "settings.label": "\u540D\u79F0",
+  "settings.light": "\u6D45\u8272",
+  "settings.hex": "\u5341\u516D\u8FDB\u5236\u503C",
+  "settings.pickColor": "\u9009\u62E9\u989C\u8272",
+  "settings.contrast": "\u4FA7\u8FB9\u680F\u9884\u89C8\uFF1A",
+  "settings.dark": "\u6DF1\u8272",
+  "settings.emoji": "\u8868\u60C5\u7B26\u53F7",
+  "settings.newColor": "\u65B0\u989C\u8272",
+  "settings.editColor": "\u7F16\u8F91\u989C\u8272 {label}",
+  "settings.newTag": "\u65B0\u6807\u7B7E",
+  "settings.discard": "\u653E\u5F03",
+  "settings.save": "\u4FDD\u5B58\u66F4\u6539",
+  "settings.saving": "\u6B63\u5728\u4FDD\u5B58\u2026",
+  "settings.saved": "\u5DF2\u4FDD\u5B58",
+  "settings.tabs": "\u5DE5\u4F5C\u533A\u89C6\u56FE\u5DE5\u5177\u5206\u533A",
+  "settings.tabSettings": "\u8BBE\u7F6E",
+  "settings.tabPreview": "\u4EA4\u4E92\u9884\u89C8",
+  "settings.sandbox": "\u4EA4\u4E92\u9884\u89C8",
+  "settings.sandboxHint": "\u66F4\u5927\u7684\u5408\u6210\u5DE5\u4F5C\u533A\u6811\u3002\u70B9\u51FB\u6587\u4EF6\u5939\u53EF\u6298\u53E0\u6216\u5C55\u5F00\uFF1B\u5728\u4FA7\u8FB9\u680F\u7684\u9009\u9879\u83DC\u5355\u4E2D\u66F4\u6539\u5206\u7EC4\u65B9\u5F0F\u548C\u5F52\u6863\u4F1A\u8BDD\u7B5B\u9009\uFF0C\u5E76\u4F7F\u7528\u884C\u83DC\u5355\u548C\u56FE\u6807\u6D4B\u8BD5\u7F6E\u9876\u3001\u989C\u8272\u3001\u6807\u7B7E\u3001\u6CE8\u91CA\u548C\u72B6\u6001\u8BE6\u60C5\u3002",
+  "settings.sandboxTip": "\u9009\u62E9\u4F1A\u8BDD\u53EF\u5207\u6362\u5176\u72B6\u6001\u6216\u5F52\u6863\u72B6\u6001\uFF1B\u5F52\u6863\u4F1A\u8BDD\u7B5B\u9009\u4F4D\u4E8E\u4FA7\u8FB9\u680F\u7684\u9009\u9879\u83DC\u5355\u4E2D\u3002\u8BBE\u7F6E\u8349\u7A3F\u4F1A\u5B9E\u65F6\u66F4\u65B0\u6B64\u9884\u89C8\u3002",
+  "settings.sandboxAria": "\u4EA4\u4E92\u5F0F\u5408\u6210\u5DE5\u4F5C\u533A\u9884\u89C8",
+  "settings.sandboxDisable": "\u7981\u7528\u6240\u6709\u529F\u80FD",
+  "settings.sandboxEnable": "\u542F\u7528\u6240\u6709\u529F\u80FD",
+  "settings.sandboxDisabledHint": "\u6240\u6709\u63D2\u4EF6\u529F\u80FD\u4EC5\u5728\u6B64\u9884\u89C8\u4E2D\u5173\u95ED\u3002",
+  "settings.sandboxReset": "\u91CD\u7F6E\u6F14\u793A",
+  "settings.sandboxCycleStatus": "\u5207\u6362\u72B6\u6001\uFF1A{title}",
+  "settings.sandboxArchive": "\u5F52\u6863\u4F1A\u8BDD",
+  "settings.sandboxRestore": "\u6062\u590D\u4F1A\u8BDD",
+  "settings.unsaved": "\u6709\u672A\u4FDD\u5B58\u7684\u66F4\u6539",
+  "settings.invalid": "\u4FDD\u5B58\u524D\u8BF7\u4FEE\u6B63\u9AD8\u4EAE\u7684\u6761\u76EE\u3002",
+  "settings.conflict": "\u8BBE\u7F6E\u5DF2\u5728\u5176\u4ED6\u5730\u65B9\u66F4\u6539\u3002\u8868\u5355\u5DF2\u91CD\u65B0\u52A0\u8F7D\uFF1B\u8BF7\u68C0\u67E5\u540E\u518D\u6B21\u4FDD\u5B58\u3002",
+  "settings.failure": "\u63D2\u4EF6\u56E0\u9519\u8BEF\u505C\u6B62\uFF1A{message}",
+  "settings.unavailable": "\u8BBE\u7F6E\u5C1A\u4E0D\u53EF\u7528\u3002\u8BF7\u5728\u63D2\u4EF6\u884C\u8FD0\u884C\u540E\u91CD\u65B0\u6253\u5F00\u6B64\u9875\u9762\u3002",
+  "settings.groupSidebar": "\u4FA7\u8FB9\u680F\u884C",
+  "settings.groupSidebarHint": "\u9009\u62E9\u5DE5\u4F5C\u533A\u4FA7\u8FB9\u680F\u663E\u793A\u7684\u5185\u5BB9\u4EE5\u53CA\u72B6\u6001\u8BE6\u60C5\u7684\u884C\u4E3A\u3002",
+  "settings.groupAppearance": "\u5916\u89C2",
+  "settings.groupAppearanceHint": "\u5206\u914D\u7ED9\u5DE5\u4F5C\u533A\u7684\u989C\u8272\u3001\u6587\u4EF6\u5939\u56FE\u6807\u548C\u6807\u7B7E\u3002",
+  "settings.groupComments": "\u6CE8\u91CA",
+  "settings.groupCommentsHint": "\u5DE5\u4F5C\u533A\u672C\u5730\u6CE8\u91CA\u7684\u7F16\u8F91\u3001\u957F\u5EA6\u9650\u5236\u548C\u663E\u793A\u65B9\u5F0F\u3002",
+  "settings.groupData": "\u6570\u636E\u4E0E\u9AD8\u7EA7",
+  "settings.groupDataHint": "Host \u72B6\u6001\u3001\u5907\u4EFD\u3001\u539F\u59CB JSON \u548C\u8BCA\u65AD\u3002",
+  "settings.preview": "\u9884\u89C8",
+  "settings.reorderHandle": "\u91CD\u65B0\u6392\u5E8F {label}",
+  "settings.moveUp": "\u4E0A\u79FB {label}",
+  "settings.moveDown": "\u4E0B\u79FB {label}",
+  "settings.moved": "{label} \u5DF2\u79FB\u52A8\u5230\u7B2C {position} \u4F4D\uFF0C\u5171 {total} \u4F4D",
+  "settings.customEmoji": "\u81EA\u5B9A\u4E49\u8868\u60C5\u7B26\u53F7",
+  "settings.customEmojiPlaceholder": "\u7C98\u8D34\u4E00\u4E2A\u8868\u60C5\u7B26\u53F7",
+  "settings.emojiUse": "\u4F7F\u7528\u8868\u60C5\u7B26\u53F7",
+  "settings.emojiInvalid": "\u8BF7\u8F93\u5165\u6070\u597D\u4E00\u4E2A\u8868\u60C5\u7B26\u53F7\u5B57\u7B26\u3002",
+  "settings.iconPickerTitle": "\u9009\u62E9\u6587\u4EF6\u5939\u56FE\u6807\u5B57\u5F62",
+  "settings.iconGlyphAria": "\u4E3A {label} \u9009\u62E9\u5B57\u5F62",
+  "settings.newIcon": "\u65B0\u56FE\u6807",
+  "settings.iconsDisabled": "\u5F00\u542F\u201C\u6587\u4EF6\u5939\u56FE\u6807\u201D\u4EE5\u7F16\u8F91\u56FE\u6807\u5E93\u3002",
+  "settings.emptyIcons": "\u672A\u914D\u7F6E\u6587\u4EF6\u5939\u56FE\u6807\u3002",
+  "settings.commentPreview": "\u6CE8\u91CA\u6D6E\u5C42\u9884\u89C8",
+  "settings.previews": "\u8BBE\u7F6E\u9884\u89C8",
+  "settings.previewsHint": "\u5728\u8BBE\u7F6E\u4E0A\u65B9\u663E\u793A\u56FA\u5B9A\u9884\u89C8\uFF0C\u5E76\u8DDF\u968F\u60AC\u505C\u7684\u8BBE\u7F6E",
+  "settings.jsonEdit": "\u7F16\u8F91\u8BBE\u7F6E JSON\u2026",
+  "settings.jsonTitle": "\u8BBE\u7F6E JSON",
+  "settings.jsonLead": "\u4EE5 JSON \u7F16\u8F91\u8BBE\u7F6E\u5206\u533A\u3002\u6B64\u5904\u4E0D\u4F1A\u66F4\u6539\u5DE5\u4F5C\u533A\u5143\u6570\u636E\u548C\u6CE8\u91CA\u3002",
+  "settings.jsonChanges": "\u5DF2\u66F4\u6539 {count} \u9879\u8BBE\u7F6E",
+  "settings.jsonNoChanges": "\u4E0E\u5F53\u524D\u8349\u7A3F\u76F8\u6BD4\u6CA1\u6709\u53D8\u5316\u3002",
+  "settings.jsonPruneWarning": "\u79FB\u9664\u5E93\u6761\u76EE\u4F1A\u5728\u4FDD\u5B58\u65F6\u6E05\u9664 {count} \u4E2A\u5DE5\u4F5C\u533A\u5173\u8054\u3002",
+  "settings.jsonParseError": "\u65E0\u6548\u7684 JSON\uFF1A{message}",
+  "settings.jsonLine": "\u7B2C {line} \u884C",
+  "settings.jsonInvalid": "\u8BBE\u7F6E\u4E0D\u7B26\u5408\u67B6\u6784\u3002",
+  "settings.jsonCannotFormat": "\u683C\u5F0F\u5316\u524D\u8BF7\u5148\u4FEE\u590D JSON\u3002",
+  "settings.jsonReset": "\u4ECE\u8349\u7A3F\u91CD\u7F6E",
+  "settings.jsonFormat": "\u683C\u5F0F\u5316",
+  "settings.jsonApply": "\u5E94\u7528\u5230\u8349\u7A3F",
+  "settings.copied": "\u5DF2\u590D\u5236",
+  "settings.copyFailed": "\u65E0\u6CD5\u590D\u5236",
+  "settings.copy": "\u590D\u5236",
+  "settings.savedPruned": "\u5DF2\u4FDD\u5B58\uFF1B\u6E05\u9664\u4E86 {count} \u4E2A\u60AC\u7A7A\u5DE5\u4F5C\u533A\u5173\u8054",
+  "settings.exportState": "\u5BFC\u51FA\u72B6\u6001 JSON",
+  "settings.importState": "\u5BFC\u5165\u72B6\u6001 JSON",
+  "settings.resetSettings": "\u5C06\u8BBE\u7F6E\u91CD\u7F6E\u4E3A\u9ED8\u8BA4",
+  "settings.importConfirm": "\u7528\u6B64\u6587\u4EF6\u66FF\u6362\u6240\u6709\u63D2\u4EF6\u72B6\u6001\uFF1F",
+  "settings.importBackupHint": "\u5BFC\u5165\u4F1A\u66FF\u6362\u8BBE\u7F6E\u3001\u7F6E\u9876\u548C\u5DE5\u4F5C\u533A\u5143\u6570\u636E\u3002\u8BF7\u5148\u5BFC\u51FA\u5907\u4EFD\u3002",
+  "settings.importReplace": "\u5BFC\u5165\u5E76\u66FF\u6362",
+  "settings.importSaved": "\u72B6\u6001\u5DF2\u5BFC\u5165",
+  "settings.importInvalid": "\u8BE5\u6587\u4EF6\u4E0D\u662F\u6709\u6548\u7684\u63D2\u4EF6\u72B6\u6001\u6587\u6863\u3002",
+  "settings.importUnavailable": "Host \u5B58\u50A8\u79BB\u7EBF\u65F6\u65E0\u6CD5\u5BFC\u5165\u3002",
+  "settings.importReadFailed": "\u65E0\u6CD5\u8BFB\u53D6\u6240\u9009\u6587\u4EF6\u3002",
+  "settings.diagnostics": "\u8BCA\u65AD",
+  "settings.stateStatus": "Host \u72B6\u6001",
+  "settings.stateRevision": "\u4FEE\u8BA2\u53F7",
+  "settings.writable": "\u53EF\u5199",
+  "settings.stateMessage": "\u72B6\u6001\u6D88\u606F",
+  "settings.runningLabel": "DSH \u7248\u672C",
+  "settings.contract": "\u4FA7\u8FB9\u680F\u5951\u7EA6",
+  "settings.viewMode": "\u89C6\u56FE\u6A21\u5F0F",
+  "settings.failureLabel": "\u5951\u7EA6\u9519\u8BEF",
+  "common.yes": "\u662F",
+  "common.no": "\u5426",
+  "common.cancel": "\u53D6\u6D88",
+  "settings.limit": "\u5DF2\u8FBE\u5230 {count} \u6761\u76EE\u7684\u4E0A\u9650\u3002",
+  "settings.limits": "\u6700\u591A {palette} \u79CD\u989C\u8272\u548C {tags} \u4E2A\u6807\u7B7E\u3002",
+  "settings.limitsColors": "\u6700\u591A {max} \u79CD\u989C\u8272\u3002",
+  "settings.limitsIcons": "\u6700\u591A {max} \u4E2A\u6587\u4EF6\u5939\u56FE\u6807\u3002",
+  "settings.iconsList": "\u6587\u4EF6\u5939\u56FE\u6807\uFF08{count}\uFF09",
+  "settings.limitsTags": "\u6700\u591A {max} \u4E2A\u6807\u7B7E\u3002",
+  "settings.previewAria": "{label} \u9884\u89C8",
+  "settings.colorsDisabled": "\u5F00\u542F\u201C\u6587\u4EF6\u5939\u989C\u8272\u201D\u4EE5\u7F16\u8F91\u8C03\u8272\u677F\u3002",
+  "settings.tagsDisabled": "\u5F00\u542F\u201C\u6807\u7B7E\u201D\u4EE5\u7F16\u8F91\u6807\u7B7E\u5217\u8868\u3002",
+  "settings.emptyPalette": "\u672A\u5B9A\u4E49\u989C\u8272\u3002",
+  "settings.emptyTags": "\u672A\u5B9A\u4E49\u6807\u7B7E\u3002",
+  "settings.idFrozen": "\u6761\u76EE\u521B\u5EFA\u540E\u5176 id \u56FA\u5B9A\u4E0D\u53D8\u3002",
+  "menu.pin": "\u7F6E\u9876\u5DE5\u4F5C\u533A",
+  "menu.unpin": "\u53D6\u6D88\u7F6E\u9876\u5DE5\u4F5C\u533A",
+  "menu.color": "\u6587\u4EF6\u5939\u989C\u8272",
+  "menu.colorNone": "\u65E0\u989C\u8272",
+  "menu.tag": "\u6807\u7B7E",
+  "menu.tagNone": "\u65E0\u6807\u7B7E",
+  "menu.comment": "\u6CE8\u91CA\u2026",
+  "menu.commentOpen": "\u6253\u5F00\u6CE8\u91CA\u2026",
+  "menu.status": "\u72B6\u6001\u8BE6\u60C5",
+  "menu.icon": "\u6587\u4EF6\u5939\u56FE\u6807",
+  "menu.commentEdit": "\u7F16\u8F91\u6CE8\u91CA\u2026",
+  "row.pinned": "\u5DF2\u7F6E\u9876\u5DE5\u4F5C\u533A",
+  "row.tag": "\u6807\u7B7E\uFF1A{label}",
+  "row.tagAdd": "\u6DFB\u52A0\u6807\u7B7E",
+  "row.tagChange": "\u6807\u7B7E\uFF1A{label}\u3002\u66F4\u6539\u6807\u7B7E",
+  "row.comment": "\u6253\u5F00\u6CE8\u91CA",
+  "row.commentExcerpt": "\u6253\u5F00\u6CE8\u91CA\uFF1A{excerpt}",
+  "row.status": "\u5DE5\u4F5C\u533A\u72B6\u6001\uFF1A{summary}",
+  "status.waiting": "\u7B49\u5F85\u4E2D",
+  "status.failed": "\u5931\u8D25",
+  "status.unread": "\u672A\u8BFB",
+  "status.running": "\u8FD0\u884C\u4E2D",
+  "status.subagentOne": "1 \u4E2A\u5B50\u4EE3\u7406\u8FD0\u884C\u4E2D",
+  "status.subagents": "{count} \u4E2A\u5B50\u4EE3\u7406\u8FD0\u884C\u4E2D",
+  "status.idle": "\u7A7A\u95F2",
+  "status.details": "\u72B6\u6001\u8BE6\u60C5",
+  "status.expand": "\u5C55\u5F00\u5DE5\u4F5C\u533A",
+  "status.collapse": "\u6298\u53E0\u5DE5\u4F5C\u533A",
+  "status.hint": "\u70B9\u51FB\u5DE5\u4F5C\u533A\u53EF\u5728\u4FA7\u8FB9\u680F\u4E2D\u6253\u5F00\uFF1B\u70B9\u51FB\u4F1A\u8BDD\u53EF\u6253\u5F00\u4F1A\u8BDD\u3002",
+  "status.expandChildren": "\u5C55\u5F00\u5B50\u4EE3\u7406\u4F1A\u8BDD",
+  "status.collapseChildren": "\u6298\u53E0\u5B50\u4EE3\u7406\u4F1A\u8BDD",
+  "status.markAllReadWithCount": "\u5168\u90E8\u6807\u4E3A\u5DF2\u8BFB\uFF08{count}\uFF09",
+  "status.markingRead": "\u6B63\u5728\u6807\u8BB0\u4E3A\u5DF2\u8BFB\u2026",
+  "status.markReadFailed": "\u65E0\u6CD5\u5C06\u6240\u6709\u4F1A\u8BDD\u6807\u4E3A\u5DF2\u8BFB\u3002\u8BF7\u91CD\u8BD5\u3002",
+  "status.nested": "\u5D4C\u5957\u5DE5\u4F5C\u533A",
+  "status.sessions": "\u4F1A\u8BDD",
+  "status.empty": "\u6CA1\u6709\u6D3B\u52A8\u72B6\u6001",
+  "note.title": "\u6CE8\u91CA",
+  "note.placeholder": "\u4E3A\u6B64\u5DE5\u4F5C\u533A\u5199\u4E00\u6761\u6CE8\u91CA\u2026",
+  "note.save": "\u4FDD\u5B58",
+  "note.cancel": "\u53D6\u6D88",
+  "note.edit": "\u7F16\u8F91",
+  "note.delete": "\u5220\u9664",
+  "note.edited": "\u7F16\u8F91\u4E8E {date}",
+  "note.markdownOn": "Markdown \u5DF2\u5F00\u542F\uFF1B\u5DF2\u4FDD\u5B58\u7684\u6CE8\u91CA\u4F1A\u6309\u683C\u5F0F\u6E32\u67D3\u3002",
+  "note.counter": "{count}/{max}",
+  "note.overLimit": "\u4FDD\u5B58\u524D\u8BF7\u5C06\u6CE8\u91CA\u7F29\u77ED\u5230 {max} \u4E2A\u5B57\u7B26\u4EE5\u5185\u3002",
+  "note.deleteConfirm": "\u5220\u9664\u6B64\u6CE8\u91CA\uFF1F",
+  "note.saveFailed": "\u65E0\u6CD5\u4FDD\u5B58\u6CE8\u91CA\u3002\u8349\u7A3F\u5DF2\u4FDD\u7559\uFF0C\u8BF7\u91CD\u8BD5\u3002",
+  "note.deleteFailed": "\u65E0\u6CD5\u5220\u9664\u6CE8\u91CA\u3002\u8BF7\u91CD\u8BD5\u3002",
+  "note.download": "\u4E0B\u8F7D",
+  "note.upload": "\u4E0A\u4F20",
+  "note.replace": "\u66FF\u6362",
+  "note.toolbar": "\u6CE8\u91CA\u683C\u5F0F",
+  "note.editorLabel": "\u6CE8\u91CA\u6587\u672C",
+  "note.formatHeading": "\u6807\u9898",
+  "note.formatParagraph": "\u6B63\u6587",
+  "note.formatHeading1": "\u6807\u9898 1",
+  "note.formatHeading2": "\u6807\u9898 2",
+  "note.formatHeading3": "\u6807\u9898 3",
+  "note.formatBold": "\u7C97\u4F53",
+  "note.formatItalic": "\u659C\u4F53",
+  "note.formatInlineCode": "\u884C\u5185\u4EE3\u7801",
+  "note.formatCodeBlock": "\u4EE3\u7801\u5757",
+  "note.formatLink": "\u94FE\u63A5",
+  "note.formatQuote": "\u5F15\u7528",
+  "note.formatBulletList": "\u9879\u76EE\u7B26\u53F7\u5217\u8868",
+  "note.dropHint": "\u62D6\u653E Markdown \u6587\u4EF6\u4EE5\u66FF\u6362\u8349\u7A3F",
+  "note.fileConfirm": "\u7528 {name} \u66FF\u6362\u5F53\u524D\u8349\u7A3F\uFF1F",
+  "note.fileType": "\u8BF7\u9009\u62E9 Markdown\uFF08.md\u3001.markdown\uFF09\u6216\u6587\u672C\uFF08.txt\uFF09\u6587\u4EF6\u3002",
+  "note.fileMultiple": "\u4E00\u6B21\u53EA\u80FD\u62D6\u653E\u4E00\u4E2A\u6587\u4EF6\u3002",
+  "note.fileSize": "\u6587\u4EF6\u5927\u4E8E\u6CE8\u91CA\u4E0A\u9650\u6240\u5141\u8BB8\u7684\u5927\u5C0F\u3002",
+  "note.fileEncoding": "\u6587\u4EF6\u4E0D\u662F\u6709\u6548\u7684 UTF-8 \u6587\u672C\u3002",
+  "note.fileEmpty": "\u6587\u4EF6\u4E0D\u5305\u542B\u6CE8\u91CA\u6587\u672C\u3002",
+  "note.fileOverLimit": "\u6587\u4EF6\u8D85\u8FC7\u4E86 {max} \u4E2A\u5B57\u7B26\u7684\u6CE8\u91CA\u957F\u5EA6\u4E0A\u9650\u3002",
+  "note.fileControl": "\u6587\u4EF6\u5305\u542B\u4E0D\u652F\u6301\u7684\u63A7\u5236\u5B57\u7B26\u3002",
+  "note.fileLoaded": "\u5DF2\u7528 {name} \u66FF\u6362\u8349\u7A3F\u3002",
+  "note.invalidControl": "\u4FDD\u5B58\u524D\u8BF7\u79FB\u9664\u4E0D\u652F\u6301\u7684\u63A7\u5236\u5B57\u7B26\u3002",
+  "icon.none": "\u9ED8\u8BA4\u56FE\u6807",
+  "icon.select": "\u9009\u62E9\u6587\u4EF6\u5939\u56FE\u6807",
+  "tag.none": "\u65E0\u6807\u7B7E",
+  "tag.select": "\u9009\u62E9\u6807\u7B7E",
+  "common.close": "\u5173\u95ED",
+  "common.resize": "\u8C03\u6574\u5927\u5C0F",
+  "preview.heading": "\u5DE5\u4F5C\u533A",
+  "preview.headingSessions": "\u4F1A\u8BDD",
+  "preview.view": "\u4FA7\u8FB9\u680F\u89C6\u56FE\u9009\u9879",
+  "preview.groupBy": "\u5206\u7EC4\u65B9\u5F0F",
+  "preview.groupWorkspaceTree": "\u5DE5\u4F5C\u533A\u6811",
+  "preview.groupWorkspace": "\u5DE5\u4F5C\u533A",
+  "preview.groupFlat": "\u5355\u4E2A\u5217\u8868",
+  "preview.filterSessions": "\u7B5B\u9009\u4F1A\u8BDD",
+  "preview.filterHideArchived": "\u9690\u85CF\u5DF2\u5F52\u6863",
+  "preview.filterShowArchived": "\u6240\u6709\u5BF9\u8BDD\uFF08\u663E\u793A\u5DF2\u5F52\u6863\uFF09",
+  "preview.filterOnlyArchived": "\u4EC5\u5DF2\u5F52\u6863",
+  "preview.actions": "\u5DE5\u4F5C\u533A\u64CD\u4F5C",
+  "preview.collapse": "\u6298\u53E0 {title}",
+  "preview.expand": "\u5C55\u5F00 {title}",
+  "preview.row.projects": "\u9879\u76EE",
+  "preview.row.design": "\u8BBE\u8BA1\u7CFB\u7EDF",
+  "preview.row.research": "\u7814\u7A76\u7B14\u8BB0",
+  "preview.row.archived": "\u65E7\u539F\u578B",
+  "preview.row.website": "\u7F51\u7AD9",
+  "preview.row.mobile": "\u79FB\u52A8\u5E94\u7528",
+  "preview.row.docs": "\u6587\u6863",
+  "preview.row.lab": "\u5B9E\u9A8C",
+  "preview.session.polish": "\u6253\u78E8\u8BBE\u7F6E\u5361\u7247",
+  "preview.session.review": "\u68C0\u67E5\u65B0\u624B\u5F15\u5BFC\u6D41\u7A0B",
+  "preview.session.plan": "\u8D77\u8349\u53D1\u5E03\u8BA1\u5212",
+  "preview.session.prototype": "\u539F\u578B\u63A2\u7D22",
+  "preview.session.interviews": "\u6C47\u603B\u8BBF\u8C08",
+  "preview.session.landing": "\u6784\u5EFA\u843D\u5730\u9875",
+  "preview.session.accessibility": "\u68C0\u67E5\u65E0\u969C\u788D\u652F\u6301",
+  "preview.session.navigation": "\u539F\u578B\u5BFC\u822A",
+  "preview.session.apiGuide": "\u7F16\u5199 API \u6307\u5357",
+  "preview.session.benchmark": "\u57FA\u51C6\u6D4B\u8BD5\u5DE5\u4F5C\u533A\u52A0\u8F7D",
+  "preview.session.spike": "\u8BD5\u9A8C\u884C\u7EC4\u4EF6",
+  "preview.subagent.one": "\u5BA1\u67E5\u5B50\u4EE3\u7406 1",
+  "preview.subagent.two": "\u5BA1\u67E5\u5B50\u4EE3\u7406 2",
+  "preview.subagent.nested": "\u5D4C\u5957\u5BA1\u67E5\u9879",
+  "preview.subagent.three": "\u5BA1\u67E5\u7ED3\u8BBA",
+  "preview.archived": "\u5DF2\u5F52\u6863",
+  "preview.note.title": "\u4E0B\u6B21\u5BA1\u67E5",
+  "preview.note.body": "\u5468\u56DB 14:00",
+  "preview.note.raw": "**\u4E0B\u6B21\u5BA1\u67E5** \u5468\u56DB 14:00",
+  "default.color.rose": "\u73AB\u7EA2",
+  "default.color.copper": "\u94DC\u8272",
+  "default.color.amber": "\u7425\u73C0",
+  "default.color.yellow": "\u9EC4\u8272",
+  "default.color.lime": "\u9752\u67E0",
+  "default.color.green": "\u7EFF\u8272",
+  "default.color.teal": "\u84DD\u7EFF",
+  "default.color.cyan": "\u9752\u8272",
+  "default.color.sky": "\u5929\u84DD",
+  "default.color.indigo": "\u975B\u84DD",
+  "default.color.violet": "\u7D2B\u7F57\u5170",
+  "default.color.magenta": "\u54C1\u7EA2",
+  "default.color.stone": "\u77F3\u8272",
+  "default.color.slate": "\u677F\u5CA9",
+  "default.tag.focus": "\u4E13\u6CE8",
+  "default.tag.experiment": "\u5B9E\u9A8C",
+  "default.tag.research": "\u7814\u7A76",
+  "default.tag.idea": "\u60F3\u6CD5",
+  "default.tag.build": "\u6784\u5EFA",
+  "default.tag.design": "\u8BBE\u8BA1",
+  "default.tag.integration": "\u96C6\u6210",
+  "default.tag.urgent": "\u7D27\u6025",
+  "default.tag.progress": "\u8FDB\u884C\u4E2D",
+  "default.tag.longterm": "\u957F\u671F",
+  "default.tag.review": "\u5BA1\u67E5",
+  "default.tag.docs": "\u6587\u6863",
+  "default.tag.bug": "\u7F3A\u9677",
+  "default.tag.release": "\u53D1\u5E03",
+  "default.tag.blocked": "\u963B\u585E",
+  "default.tag.shipped": "\u5DF2\u4EA4\u4ED8",
+  "default.icon.star": "\u661F\u6807",
+  "default.icon.briefcase": "\u516C\u6587\u5305",
+  "default.icon.book": "\u4E66",
+  "default.icon.code": "\u4EE3\u7801",
+  "default.icon.flask": "\u70E7\u74F6",
+  "default.icon.palette": "\u8C03\u8272\u677F",
+  "default.icon.rocket": "\u706B\u7BAD",
+  "default.icon.flag": "\u65D7\u5E1C",
+  "default.icon.heart": "\u7231\u5FC3",
+  "default.icon.sparkles": "\u95EA\u5149"
 };
 
 // src/client/domain/view-policy.ts
@@ -619,6 +2050,7 @@ function projectRows(input) {
   const policy = viewPolicy(tree.view.groupBy);
   const paletteById = new Map(settings.palette.map((entry) => [entry.id, entry]));
   const tagById = new Map(settings.tagPalette.map((entry) => [entry.id, entry]));
+  const iconById = new Map(settings.iconPalette.map((entry) => [entry.id, entry]));
   const rows = /* @__PURE__ */ new Map();
   const archive = active && policy.decorate && settings.featureArchiveHiding ? projectArchive(tree, graph, policy) : { hidden: /* @__PURE__ */ new Set(), dim: /* @__PURE__ */ new Set() };
   const order = projectOrder(
@@ -645,6 +2077,8 @@ function projectRows(input) {
     const pinned = active && policy.decorate && settings.featurePins && pinnedSet.has(id);
     const colorId = active && policy.decorate && settings.featureFolderColors ? preferences.colors[id] : void 0;
     const tagId = active && settings.featureTags ? preferences.tags[id] : void 0;
+    const iconId = active && policy.decorate && settings.featureFolderIcons ? preferences.icons?.[id] : void 0;
+    const iconEntry = iconId === void 0 ? void 0 : iconById.get(iconId);
     const archiveHidden = archive.hidden.has(id);
     const protectedByPin = pinned || policy.archiveAncestors && pinnedAncestorIds.has(id);
     const hidden = active && policy.decorate ? archiveHidden && !protectedByPin : false;
@@ -662,10 +2096,11 @@ function projectRows(input) {
       pinned,
       ...colorValid ? {
         colorId,
-        colorGlyph: settings.folderColorGlyph,
-        colorTitle: settings.folderColorTitle
+        colorTitle: settings.folderColorTitle,
+        iconColor: settings.folderIconColor === true
       } : {},
       ...tagId !== void 0 && tagById.has(tagId) ? { tagId } : {},
+      ...iconId !== void 0 && iconEntry !== void 0 ? { iconId, iconKey: iconEntry.icon } : {},
       ...active && settings.featureComments && preferences.notes[id] !== void 0 ? { note: preferences.notes[id] } : {},
       ...entry === void 0 ? {} : { status: entry },
       hidden,
@@ -1082,6 +2517,25 @@ function Tooltip(props) {
   ) : null);
 }
 
+// src/client/application/default-labels.ts
+function lookup(defaultLabel, key, storedLabel, t) {
+  if (storedLabel !== defaultLabel) return storedLabel;
+  const translated = t(key);
+  return translated === key ? storedLabel : translated;
+}
+function colorLabel(entry, t) {
+  const builtIn = DEFAULT_PALETTE.find((candidate) => candidate.id === entry.id);
+  return builtIn === void 0 ? entry.label : lookup(builtIn.label, "default.color." + entry.id, entry.label, t);
+}
+function tagLabel(entry, t) {
+  const builtIn = DEFAULT_TAGS.find((candidate) => candidate.id === entry.id);
+  return builtIn === void 0 ? entry.label : lookup(builtIn.label, "default.tag." + entry.id, entry.label, t);
+}
+function iconLabel(entry, t) {
+  const builtIn = DEFAULT_ICONS.find((candidate) => candidate.id === entry.id);
+  return builtIn === void 0 ? entry.label : lookup(builtIn.label, "default.icon." + entry.id, entry.label, t);
+}
+
 // src/client/ui/workspace/row-widgets.tsx
 function StatusWidget(props) {
   const { row, settings, t, actions } = props;
@@ -1100,6 +2554,11 @@ function StatusWidget(props) {
       "data-wvt-anchor": "status",
       "data-state": state,
       "aria-label": description,
+      onContextMenu: (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        actions.editNote(row.id, event.currentTarget);
+      },
       onClick: (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -1114,7 +2573,7 @@ function TagWidget(props) {
   if (!settings.featureTags) return null;
   const tag = row.tagId === void 0 ? void 0 : settings.tagPalette.find((entry) => entry.id === row.tagId);
   if (tag === void 0) return null;
-  const description = t("row.tagChange", { label: tag.label });
+  const description = t("row.tagChange", { label: tagLabel(tag, t) });
   return /* @__PURE__ */ import_react6.default.createElement(Tooltip, { label: description }, /* @__PURE__ */ import_react6.default.createElement(
     "button",
     {
@@ -1148,6 +2607,11 @@ function CommentWidget(props) {
       "data-wvt-slot": "comment",
       "data-wvt-anchor": "comment",
       "aria-label": description,
+      onContextMenu: settings.commentRightClickEdit === false ? void 0 : (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        actions.editNote(row.id, event.currentTarget);
+      },
       onClick: (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -1275,7 +2739,7 @@ var folderColorsModule = {
           },
           ...palette.map((entry, index) => ({
             id: entry.id,
-            label: current === entry.id ? `${entry.label} \u2713` : entry.label,
+            label: current === entry.id ? `${colorLabel(entry, t)} \u2713` : colorLabel(entry, t),
             icon: { key: `workspace-view.color.${entry.id}` },
             ...index === 0 ? { separatorBefore: true } : {},
             run: () => actions.setColor(target.workspaceId, entry.id)
@@ -1299,16 +2763,122 @@ var folderColorsModule = {
   }
 };
 
-// src/client/features/tags.tsx
+// src/client/features/folder-icons.tsx
+var import_react12 = __toESM(require("react"), 1);
+
+// src/client/ui/FolderIconGlyph.tsx
 var import_react10 = __toESM(require("react"), 1);
+function FolderIconGlyph(props) {
+  const definition = props.icon === void 0 ? void 0 : iconDefinition(props.icon);
+  if (definition === void 0) return null;
+  const size = props.size ?? 16;
+  return /* @__PURE__ */ import_react10.default.createElement(
+    "svg",
+    {
+      className: props.className === void 0 ? "wvt-folder-glyph" : "wvt-folder-glyph " + props.className,
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.6",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": "true",
+      "data-wvt-icon-glyph": definition.id
+    },
+    definition.paths.map((d, index) => /* @__PURE__ */ import_react10.default.createElement("path", { key: index, d }))
+  );
+}
+
+// src/client/ui/stock/workspace-icons.tsx
+var import_react11 = __toESM(require("react"), 1);
+function FolderCloseIcon(props) {
+  const size = props.size ?? 16;
+  return /* @__PURE__ */ import_react11.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("path", { d: "M1.50439 3.11059C1.50439 2.55831 1.95211 2.1106 2.50439 2.1106H5.43389C5.67773 2.1106 5.91318 2.19969 6.09593 2.36113L7.71649 3.79265C7.89924 3.95409 8.1347 4.04319 8.3785 4.04319H13.4958C14.0481 4.04319 14.4958 4.4909 14.4958 5.04319V12.8894C14.4958 13.4417 14.0481 13.8894 13.4958 13.8894H2.50439C1.95211 13.8894 1.50439 13.4417 1.50439 12.8894V4.04319V3.11059Z", stroke: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("path", { d: "M3.63501 7.66614H12.3647", stroke: "currentColor" }));
+}
+function FolderOpenIcon(props) {
+  const size = props.size ?? 16;
+  return /* @__PURE__ */ import_react11.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("path", { d: "M2.55912 7.93683C2.67584 7.49906 3.0723 7.19446 3.52536 7.19446H13.6491C14.3061 7.19446 14.7846 7.81725 14.6153 8.45209L13.4411 12.856C13.3244 13.2938 12.9279 13.5984 12.4748 13.5984H2.35113C1.69411 13.5984 1.21562 12.9756 1.38489 12.3407L2.55912 7.93683Z", fill: "currentColor", opacity: 0.16 }), /* @__PURE__ */ import_react11.default.createElement("path", { d: "M13.6491 6.69446C14.6346 6.69453 15.3522 7.62895 15.0983 8.58118L13.9245 12.9845C13.7494 13.6412 13.1539 14.0988 12.4743 14.0988H2.35126C1.36574 14.0988 0.648153 13.1643 0.902044 12.212L2.07587 7.80774C2.25102 7.15128 2.84567 6.69455 3.52509 6.69446H13.6491ZM3.52509 7.69446C3.29865 7.69455 3.10004 7.84674 3.04169 8.06555L1.86786 12.4698C1.78345 12.7872 2.02285 13.0988 2.35126 13.0988H12.4743C12.7007 13.0988 12.8992 12.9463 12.9577 12.7277L14.1325 8.32336C14.2171 8.00598 13.9776 7.69453 13.6491 7.69446H3.52509Z", fill: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("path", { d: "M4.7666 1.90137C5.13227 1.90144 5.48571 2.03525 5.75977 2.27734L7.27246 3.61328C7.36379 3.69382 7.48174 3.73828 7.60352 3.73828H12.3994C13.2276 3.73841 13.8993 4.41005 13.8994 5.23828V6.7168C13.8183 6.70327 13.735 6.69436 13.6494 6.69434H12.8994V5.23828C12.8993 4.96233 12.6754 4.73841 12.3994 4.73828H7.60352C7.23781 4.73828 6.88446 4.60438 6.61035 4.3623L5.09766 3.02637C5.00636 2.94576 4.88838 2.90144 4.7666 2.90137H2.0498C1.77366 2.90137 1.5498 3.12523 1.5498 3.40137V9.78223L0.902344 12.2119C0.648452 13.1642 1.36604 14.0986 2.35156 14.0986H2.0498C1.2214 14.0986 0.549838 13.427 0.549805 12.5986V3.40137C0.549805 2.57294 1.22138 1.90137 2.0498 1.90137H4.7666Z", fill: "currentColor" }));
+}
+function ChevronRightIcon(props) {
+  const size = props.size ?? 14;
+  return /* @__PURE__ */ import_react11.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("path", { d: "M5.5 4.5C5.5 4.40714 5.52586 4.31612 5.57467 4.23713C5.62349 4.15815 5.69334 4.09431 5.77639 4.05279C5.85945 4.01126 5.95242 3.99368 6.0449 4.00202C6.13738 4.01036 6.22572 4.04429 6.3 4.1L10.967 7.6C11.0291 7.64657 11.0795 7.70697 11.1142 7.77639C11.1489 7.84582 11.167 7.92238 11.167 8C11.167 8.07762 11.1489 8.15418 11.1142 8.22361C11.0795 8.29303 11.0291 8.35343 10.967 8.4L6.3 11.9C6.22572 11.9557 6.13738 11.9896 6.0449 11.998C5.95242 12.0063 5.85945 11.9887 5.77639 11.9472C5.69334 11.9057 5.62349 11.8419 5.57467 11.7629C5.52586 11.6839 5.5 11.5929 5.5 11.5V4.5Z", fill: "currentColor" }));
+}
+function SearchIcon(props) {
+  const size = props.size ?? 14;
+  return /* @__PURE__ */ import_react11.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("path", { d: "M6.58727 11.8586C9.55061 11.8586 11.9529 9.45637 11.9529 6.49304C11.9529 3.5297 9.55061 1.12744 6.58727 1.12744C3.62394 1.12744 1.22168 3.5297 1.22168 6.49304C1.22168 9.45637 3.62394 11.8586 6.58727 11.8586Z", stroke: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("path", { d: "M10.2991 10.3933L14.7783 14.8725", stroke: "currentColor" }));
+}
+function SlidersIcon(props) {
+  const size = props.size ?? 16;
+  return /* @__PURE__ */ import_react11.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("path", { d: "M1.5 5H8.5M11.5 5H14.5M1.5 11H4.5M7.5 11H14.5", stroke: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("circle", { cx: "10", cy: "5", r: "1.5", stroke: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("circle", { cx: "6", cy: "11", r: "1.5", stroke: "currentColor" }));
+}
+function ProjectAddIcon(props) {
+  const size = props.size ?? 16;
+  return /* @__PURE__ */ import_react11.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("path", { d: "M5.54492 2.06738C5.91034 2.06754 6.26318 2.20149 6.53711 2.44336L7.94043 3.68164V4.7998C7.71462 4.74105 7.50367 4.63139 7.32617 4.47461L5.87598 3.19238C5.78477 3.11185 5.66658 3.06754 5.54492 3.06738H2.94922C2.67322 3.06738 2.44946 3.29145 2.44922 3.56738V12.4326C2.44927 12.7087 2.67311 12.9326 2.94922 12.9326H12.9326C13.2086 12.9325 13.4326 12.7086 13.4326 12.4326V8.53613H14.4326V12.4326C14.4326 13.2609 13.7609 13.9325 12.9326 13.9326H2.94922C2.12083 13.9326 1.44927 13.261 1.44922 12.4326V3.56738C1.44946 2.73916 2.12094 2.06738 2.94922 2.06738H5.54492Z", fill: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("path", { d: "M9.75977 4.50208H14.5509", stroke: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("path", { d: "M12.1492 6.89758L12.1492 2.10642", stroke: "currentColor" }));
+}
+function MoreIcon(props) {
+  const size = props.size ?? 16;
+  return /* @__PURE__ */ import_react11.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react11.default.createElement("circle", { cx: "3.5", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("circle", { cx: "8", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react11.default.createElement("circle", { cx: "12.5", cy: "8", r: "1.1", fill: "currentColor" }));
+}
+
+// src/client/features/folder-icons.tsx
+var folderIconsModule = {
+  id: "folder-icons",
+  apply(context) {
+    const { t, menus, actions } = context;
+    const icons = context.settings.iconPalette;
+    const iconOffs = icons.map((entry) => menus.addIcon(`workspace-view.icon.${entry.id}`, () => /* @__PURE__ */ import_react12.default.createElement(FolderIconGlyph, { icon: entry.icon })));
+    const defaultIcon = menus.addIcon("workspace-view.icon.default", () => /* @__PURE__ */ import_react12.default.createElement(FolderCloseIcon, null));
+    const offMenu = menus.add({
+      id: "workspace-view.icon",
+      order: 54,
+      resolve: (target) => {
+        const row = context.getRow(target.workspaceId);
+        const current = row?.iconId;
+        const children = [
+          {
+            id: "none",
+            label: current === void 0 ? `${t("icon.none")} \u2713` : t("icon.none"),
+            icon: { key: "workspace-view.icon.default" },
+            run: () => actions.setIcon(target.workspaceId, void 0)
+          },
+          ...icons.map((entry, index) => ({
+            id: entry.id,
+            label: current === entry.id ? `${iconLabel(entry, t)} \u2713` : iconLabel(entry, t),
+            icon: { key: `workspace-view.icon.${entry.id}` },
+            ...index === 0 ? { separatorBefore: true } : {},
+            run: () => actions.setIcon(target.workspaceId, entry.id)
+          }))
+        ];
+        return [{
+          id: "folder-icon",
+          label: t("menu.icon"),
+          icon: { key: current === void 0 ? "workspace-view.icon.default" : `workspace-view.icon.${current}` },
+          children,
+          run: () => {
+          }
+        }];
+      }
+    });
+    return () => {
+      offMenu();
+      defaultIcon();
+      for (const off of iconOffs) off();
+    };
+  }
+};
+
+// src/client/features/tags.tsx
+var import_react13 = __toESM(require("react"), 1);
 var tagsModule = {
   id: "tags",
   apply(context) {
     const { t, slots, menus, actions } = context;
     const tags = context.settings.tagPalette;
-    const icons = tags.map((tag) => menus.addIcon(`workspace-view.tag.${tag.id}`, () => /* @__PURE__ */ import_react10.default.createElement(EmojiGlyph, { emoji: tag.emoji })));
+    const icons = tags.map((tag) => menus.addIcon(`workspace-view.tag.${tag.id}`, () => /* @__PURE__ */ import_react13.default.createElement(EmojiGlyph, { emoji: tag.emoji })));
     const defaultIcon = menus.addIcon("workspace-view.tag.default", TagIcon);
-    const offSlot = slots.register("resting.tag", (props) => /* @__PURE__ */ import_react10.default.createElement(TagWidget, { ...props }));
+    const offSlot = slots.register("resting.tag", (props) => /* @__PURE__ */ import_react13.default.createElement(TagWidget, { ...props }));
     const offMenu = menus.add({
       id: "workspace-view.tag",
       order: 56,
@@ -1324,7 +2894,7 @@ var tagsModule = {
           },
           ...tags.map((tag, index) => ({
             id: tag.id,
-            label: current === tag.id ? `${tag.label} \u2713` : tag.label,
+            label: current === tag.id ? `${tagLabel(tag, t)} \u2713` : tagLabel(tag, t),
             icon: { key: `workspace-view.tag.${tag.id}` },
             ...index === 0 ? { separatorBefore: true } : {},
             run: () => actions.setTag(target.workspaceId, tag.id)
@@ -1350,22 +2920,30 @@ var tagsModule = {
 };
 
 // src/client/features/comments.tsx
-var import_react11 = __toESM(require("react"), 1);
+var import_react14 = __toESM(require("react"), 1);
 var commentsModule = {
   id: "comments",
   apply(context) {
     const { t, slots, menus, actions } = context;
     const offs = [
-      slots.register("resting.comment", (props) => /* @__PURE__ */ import_react11.default.createElement(CommentWidget, { ...props })),
+      slots.register("resting.comment", (props) => /* @__PURE__ */ import_react14.default.createElement(CommentWidget, { ...props })),
       menus.add({
         id: "workspace-view.comment",
         order: 57,
         resolve: (target) => {
           const row = context.getRow(target.workspaceId);
           if (row === void 0) return [];
+          if (row.note === void 0) {
+            return [{
+              id: "edit",
+              label: t("menu.comment"),
+              icon: { key: "workspace-view.comment" },
+              run: () => actions.editNote(target.workspaceId)
+            }];
+          }
           return [{
-            id: "edit",
-            label: row.note === void 0 ? t("menu.comment") : t("menu.commentOpen"),
+            id: "open",
+            label: t("menu.commentOpen"),
             icon: { key: "workspace-view.comment" },
             run: () => actions.openNote(target.workspaceId)
           }];
@@ -1393,6 +2971,7 @@ var FEATURE_MODULES = [
   pinsModule,
   indicatorsModule,
   folderColorsModule,
+  folderIconsModule,
   tagsModule,
   commentsModule,
   archiveHidingModule
@@ -1403,6 +2982,7 @@ var FEATURES = Object.freeze([
   { id: "pins", toggle: "featurePins", labelKey: "settings.pins", descriptionKey: "settings.pinsHint" },
   { id: "indicators", toggle: "featureIndicators", labelKey: "settings.indicators", descriptionKey: "settings.indicatorsHint" },
   { id: "folder-colors", toggle: "featureFolderColors", labelKey: "settings.colors", descriptionKey: "settings.colorsHint" },
+  { id: "folder-icons", toggle: "featureFolderIcons", labelKey: "settings.icons", descriptionKey: "settings.iconsHint" },
   { id: "tags", toggle: "featureTags", labelKey: "settings.tags", descriptionKey: "settings.tagsHint" },
   { id: "comments", toggle: "featureComments", labelKey: "settings.comments", descriptionKey: "settings.commentsHint" },
   { id: "archive-hiding", toggle: "featureArchiveHiding", labelKey: "settings.archive", descriptionKey: "settings.archiveHint" }
@@ -1470,123 +3050,12 @@ var FeatureHost = class {
   }
 };
 
-// src/shared/ids.ts
-var ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
-var HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
-function isValidId(value) {
-  return ID_PATTERN.test(value);
-}
-function isHexColor(value) {
-  return HEX_PATTERN.test(value);
-}
-function slugify(label) {
-  return label.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
-}
-function uniqueId(label, taken) {
-  const base = slugify(label) || "entry";
-  if (!taken.has(base)) return base;
-  for (let index = 2; index < 1e3; index += 1) {
-    const candidate = `${base.slice(0, 32 - String(index).length - 1)}-${index}`;
-    if (!taken.has(candidate)) return candidate;
-  }
-  return base.slice(0, 28) + "-" + Date.now().toString(36).slice(-3);
-}
-
-// src/client/domain/settings-model.ts
-var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
-var commentDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
-var statusDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
-var statusCollapse = (value, fallback) => value === "all" || value === "top-folders" || value === "subagents" ? value : fallback;
-var commentMaxChars = (value) => normalizeCompatValue("commentMaxChars", value) ?? DEFAULT_SETTINGS.commentMaxChars;
-function normalizePaletteEntry(raw) {
-  if (!isRecord(raw)) return void 0;
-  const { id, label, light, dark } = raw;
-  if (typeof id !== "string" || !isValidId(id)) return void 0;
-  if (typeof label !== "string") return void 0;
-  const trimmed = label.trim();
-  if (trimmed.length === 0 || trimmed.length > LIMITS.labelChars) return void 0;
-  if (typeof light !== "string" || !isHexColor(light)) return void 0;
-  if (typeof dark !== "string" || !isHexColor(dark)) return void 0;
-  return { id, label: trimmed, light: light.toLowerCase(), dark: dark.toLowerCase() };
-}
-function normalizeTagEntry(raw) {
-  if (!isRecord(raw)) return void 0;
-  const { id, label, emoji } = raw;
-  if (typeof id !== "string" || !isValidId(id)) return void 0;
-  if (typeof label !== "string") return void 0;
-  const trimmed = label.trim();
-  if (trimmed.length === 0 || trimmed.length > LIMITS.labelChars) return void 0;
-  if (typeof emoji !== "string") return void 0;
-  const glyph = emoji.trim();
-  const codepoints = [...glyph];
-  if (codepoints.length === 0 || codepoints.length > 8 || /\s/.test(glyph)) return void 0;
-  return { id, label: trimmed, emoji: glyph };
-}
-function normalizeList(raw, normalize, limit, fallback, keepEmpty) {
-  if (!Array.isArray(raw)) return fallback;
-  const seen = /* @__PURE__ */ new Set();
-  const entries = [];
-  for (const value of raw) {
-    const entry = normalize(value);
-    if (entry === void 0) continue;
-    const id = entry.id;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    entries.push(entry);
-    if (entries.length >= limit) break;
-  }
-  if (entries.length === 0 && !keepEmpty && raw.length > 0) return fallback;
-  return entries;
-}
-function normalizeSettings(raw) {
-  const source = isRecord(raw) ? raw : {};
-  const palette = normalizeList(source.palette, normalizePaletteEntry, LIMITS.paletteEntries, DEFAULT_SETTINGS.palette, false);
-  const tagPalette = normalizeList(source.tagPalette, normalizeTagEntry, LIMITS.tagEntries, DEFAULT_SETTINGS.tagPalette, true);
-  return {
-    featurePins: bool(source.featurePins, DEFAULT_SETTINGS.featurePins),
-    featureArchiveHiding: bool(source.featureArchiveHiding, DEFAULT_SETTINGS.featureArchiveHiding),
-    featureIndicators: bool(source.featureIndicators, DEFAULT_SETTINGS.featureIndicators),
-    featureRootIndicator: bool(source.featureRootIndicator, DEFAULT_SETTINGS.featureRootIndicator),
-    featureSubagentActivity: bool(source.featureSubagentActivity, DEFAULT_SETTINGS.featureSubagentActivity),
-    featureFolderColors: bool(source.featureFolderColors, DEFAULT_SETTINGS.featureFolderColors),
-    folderColorGlyph: bool(source.folderColorGlyph, DEFAULT_SETTINGS.folderColorGlyph),
-    folderColorTitle: bool(source.folderColorTitle, DEFAULT_SETTINGS.folderColorTitle),
-    featureTags: bool(source.featureTags, DEFAULT_SETTINGS.featureTags),
-    featureComments: bool(source.featureComments, DEFAULT_SETTINGS.featureComments),
-    commentMarkdown: bool(source.commentMarkdown, DEFAULT_SETTINGS.commentMarkdown),
-    commentDisplay: commentDisplay(source.commentDisplay, DEFAULT_SETTINGS.commentDisplay),
-    commentMaxChars: commentMaxChars(source.commentMaxChars),
-    statusDisplay: statusDisplay(source.statusDisplay, DEFAULT_SETTINGS.statusDisplay),
-    statusCollapse: statusCollapse(source.statusCollapse, DEFAULT_SETTINGS.statusCollapse),
-    palette,
-    tagPalette
-  };
-}
-function isValidCommentMaxChars(value) {
-  return Number.isInteger(value) && value >= NOTE_LIMITS.min && value <= NOTE_LIMITS.max;
-}
-function validatePaletteDraft(entry, others) {
-  const errors = {};
-  const label = entry.label.trim();
-  if (label.length === 0 || label.length > LIMITS.labelChars) errors.label = "label";
-  if (!isValidId(entry.id) || others.includes(entry.id)) errors.label = "id";
-  if (!isHexColor(entry.light)) errors.light = "hex";
-  if (!isHexColor(entry.dark)) errors.dark = "hex";
-  return errors;
-}
-function validateTagDraft(entry, others) {
-  const errors = {};
-  const label = entry.label.trim();
-  if (label.length === 0 || label.length > LIMITS.labelChars) errors.label = "label";
-  if (!isValidId(entry.id) || others.includes(entry.id)) errors.label = "id";
-  const glyph = entry.emoji.trim();
-  if ([...glyph].length === 0 || [...glyph].length > 8 || /\s/.test(glyph)) errors.emoji = "emoji";
-  return errors;
-}
-
-// src/client/application/settings-service.ts
-var SettingsService = class {
+// src/client/application/state-service.ts
+var WorkspaceStateService = class {
+  listeners = /* @__PURE__ */ new Set();
+  view;
+  off;
+  port;
   constructor(port) {
     this.port = port;
     this.view = this.project();
@@ -1595,9 +3064,6 @@ var SettingsService = class {
       for (const listener of this.listeners) listener();
     });
   }
-  listeners = /* @__PURE__ */ new Set();
-  view;
-  off;
   getSnapshot() {
     return this.view;
   }
@@ -1607,14 +3073,24 @@ var SettingsService = class {
       this.listeners.delete(listener);
     };
   }
-  /** Write every field with one revision fence. */
-  async write(settings, revision) {
-    const ops = SETTINGS_FIELDS.map((field) => ({
-      op: "set",
-      path: [field],
-      value: settings[field]
-    }));
-    return this.port.write(ops, revision);
+  writeSettings(settings, baseRevision) {
+    return this.port.mutate({ kind: "settings.replace", settings }, baseRevision);
+  }
+  /** Legacy-shaped convenience used until the settings page is migrated to outcomes. */
+  async write(settings, baseRevision) {
+    return (await this.writeSettings(settings, baseRevision)).ok;
+  }
+  patchWorkspace(workspaceId, patch) {
+    return this.port.mutate({ kind: "workspace.patch", workspaceId, patch });
+  }
+  replacePins(pins) {
+    return this.port.mutate({ kind: "pins.replace", pins });
+  }
+  importState(state) {
+    return this.port.mutate({ kind: "state.import", state });
+  }
+  refresh() {
+    return this.port.refresh(true);
   }
   dispose() {
     this.off();
@@ -1622,222 +3098,21 @@ var SettingsService = class {
   }
   project() {
     const snapshot = this.port.getSnapshot();
+    const state = snapshot.state;
     return {
       status: snapshot.status,
-      settings: normalizeSettings(snapshot.value),
-      ...snapshot.revision === void 0 ? {} : { revision: snapshot.revision },
-      writable: snapshot.writable,
-      available: snapshot.status === "ready"
+      ...state === void 0 ? {} : { state },
+      settings: state === void 0 ? DEFAULT_SETTINGS : normalizeSettings(state.settings),
+      ...state === void 0 ? {} : { revision: state.revision },
+      writable: snapshot.status === "ready",
+      available: snapshot.status === "ready" && state !== void 0,
+      ...snapshot.message === void 0 ? {} : { message: snapshot.message }
     };
   }
 };
 
-// src/client/application/preference-service.ts
-var PreferenceService = class {
-  constructor(port) {
-    this.port = port;
-    this.cache = port.read();
-    this.off = port.subscribe(() => {
-      this.cache = port.read();
-      for (const listener of this.listeners) listener();
-    });
-  }
-  cache;
-  listeners = /* @__PURE__ */ new Set();
-  off;
-  getSnapshot() {
-    return this.cache;
-  }
-  subscribe(listener) {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  }
-  update(mutator) {
-    this.port.update(mutator);
-  }
-  dispose() {
-    this.off();
-    this.listeners.clear();
-  }
-};
-
-// src/client/adapters/config-forms.ts
-var SENTINEL_FIELD = "featurePins";
-function discoverNamespace(ctx) {
-  try {
-    const view = ctx.configForms.describe().getSnapshot().view;
-    for (const namespace of view?.namespaces ?? []) {
-      if (JSON.stringify(namespace.schema).includes(SENTINEL_FIELD)) return namespace.ns;
-    }
-  } catch {
-  }
-  return ROW_ID;
-}
-function schemaHasField(schema, field) {
-  if (schema === null || typeof schema !== "object") return false;
-  const node = schema;
-  if (node.dict !== void 0 && Object.hasOwn(node.dict, field)) return true;
-  const root = node.uid === void 0 ? void 0 : node.refs?.[String(node.uid)];
-  if (root === null || typeof root !== "object") return false;
-  const dict = root.dict;
-  return dict !== void 0 && Object.hasOwn(dict, field);
-}
+// src/client/adapters/legacy-local-state.ts
 function readJson(storage, key) {
-  try {
-    const raw = storage.getItem(key);
-    if (raw === null) return void 0;
-    return JSON.parse(raw);
-  } catch {
-    return void 0;
-  }
-}
-function readLegacyCommentDisplay(storage) {
-  const parsed = readJson(storage, STORAGE_KEYS.commentDisplay);
-  if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-    return parsed.value;
-  }
-  return parsed;
-}
-function readCompatValues(storage) {
-  const parsed = readJson(storage, STORAGE_KEYS.settingsCompat);
-  const values = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed.values : void 0;
-  const result = {};
-  if (values !== null && typeof values === "object" && !Array.isArray(values)) {
-    for (const field of COMPAT_SETTINGS) {
-      const value = normalizeCompatValue(field, values[field]);
-      if (value !== void 0) result[field] = value;
-    }
-  }
-  if (result.commentDisplay === void 0) {
-    const legacy = normalizeCompatValue("commentDisplay", readLegacyCommentDisplay(storage));
-    if (legacy !== void 0) result.commentDisplay = legacy;
-  }
-  return result;
-}
-function writeCompatValues(storage, values) {
-  try {
-    storage.setItem(STORAGE_KEYS.settingsCompat, JSON.stringify({ version: 1, values }));
-  } catch {
-  }
-}
-function writeLegacyCommentDisplay(storage, value) {
-  try {
-    storage.setItem(STORAGE_KEYS.commentDisplay, JSON.stringify({ version: 1, value }));
-  } catch {
-  }
-}
-var ConfigFormSettingsPort = class {
-  constructor(ctx, storage = localStorage) {
-    this.ctx = ctx;
-    this.storage = storage;
-    this.namespace = discoverNamespace(ctx);
-    this.form = ctx.configForms.get(this.namespace);
-    this.offForm = this.form.subscribe(() => this.emit());
-    this.offDescribe = ctx.configForms.describe().subscribe(() => this.rebind());
-    if (typeof window !== "undefined") window.addEventListener("storage", this.onStorage);
-    void ctx.configForms.describe().ensure?.();
-  }
-  listeners = /* @__PURE__ */ new Set();
-  storage;
-  namespace;
-  form;
-  offForm;
-  offDescribe;
-  onStorage = (event) => {
-    if (event.key === STORAGE_KEYS.commentDisplay || event.key === STORAGE_KEYS.settingsCompat || event.key === null) this.emit();
-  };
-  /** Namespace currently read; the settings page shows it in diagnostics. */
-  get namespaceId() {
-    return this.namespace;
-  }
-  getSnapshot() {
-    const snapshot = this.form.getSnapshot();
-    const value = snapshot.value;
-    const fallback = snapshot.status === "ready" && value !== null && typeof value === "object" && !Array.isArray(value) ? readCompatValues(this.storage) : {};
-    const merged = {};
-    for (const field of COMPAT_SETTINGS) {
-      if (this.hostSupportsField(field) || fallback[field] === void 0) continue;
-      merged[field] = fallback[field];
-    }
-    return {
-      status: snapshot.status,
-      ...value === void 0 ? {} : {
-        value: Object.keys(merged).length === 0 || value === null || typeof value !== "object" || Array.isArray(value) ? value : { ...value, ...merged }
-      },
-      ...snapshot.revision === void 0 ? {} : { revision: snapshot.revision },
-      writable: snapshot.writable
-    };
-  }
-  subscribe(listener) {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  }
-  async write(ops, revision) {
-    const localOps = ops.filter((op2) => op2.path.length === 1 && this.isUnsupportedCompatField(op2.path[0]));
-    const hostOps = ops.filter((op2) => !localOps.includes(op2));
-    if (hostOps.length > 0) {
-      const accepted = await this.form.mutate(hostOps, revision);
-      if (!accepted) return false;
-    }
-    let changed = false;
-    if (localOps.length > 0) {
-      const values = readCompatValues(this.storage);
-      for (const op2 of localOps) {
-        const field = op2.path[0];
-        const value = normalizeCompatValue(field, op2.value);
-        if (value === void 0) continue;
-        values[field] = value;
-        if (field === "commentDisplay") writeLegacyCommentDisplay(this.storage, value);
-        changed = true;
-      }
-      if (changed) writeCompatValues(this.storage, values);
-    }
-    if (changed) {
-      this.emit();
-    }
-    return hostOps.length > 0 || changed || localOps.length === 0;
-  }
-  dispose() {
-    this.offForm();
-    this.offDescribe();
-    if (typeof window !== "undefined") window.removeEventListener("storage", this.onStorage);
-    this.listeners.clear();
-  }
-  isUnsupportedCompatField(field) {
-    return typeof field === "string" && COMPAT_SETTINGS.includes(field) && !this.hostSupportsField(field);
-  }
-  hostSupportsField(field) {
-    try {
-      const namespaces = this.ctx.configForms.describe().getSnapshot().view?.namespaces ?? [];
-      const current = namespaces.find((entry) => entry.ns === this.namespace);
-      return current !== void 0 && schemaHasField(current.schema, field);
-    } catch {
-      return false;
-    }
-  }
-  rebind() {
-    const next = discoverNamespace(this.ctx);
-    if (next === this.namespace) {
-      this.emit();
-      return;
-    }
-    this.offForm();
-    this.namespace = next;
-    this.form = this.ctx.configForms.get(next);
-    this.offForm = this.form.subscribe(() => this.emit());
-    this.emit();
-  }
-  emit() {
-    for (const listener of this.listeners) listener();
-  }
-};
-
-// src/client/adapters/local-preferences.ts
-function readJson2(storage, key) {
   try {
     const raw = storage.getItem(key);
     return raw === null ? void 0 : JSON.parse(raw);
@@ -1845,107 +3120,131 @@ function readJson2(storage, key) {
     return void 0;
   }
 }
-function writeJson(storage, key, value) {
-  try {
-    storage.setItem(key, JSON.stringify(value));
-  } catch {
-  }
-}
 function readPins(storage) {
-  const raw = readJson2(storage, STORAGE_KEYS.pins);
-  if (raw === null || typeof raw !== "object") return [];
+  const raw = readJson(storage, STORAGE_KEYS.pins);
+  if (raw === null || typeof raw !== "object" || raw === void 0) return [];
   const order = raw.order;
   if (!Array.isArray(order)) return [];
   const seen = /* @__PURE__ */ new Set();
   const pins = [];
   for (const value of order) {
-    if (typeof value !== "string" || value === "" || seen.has(value)) continue;
+    if (typeof value !== "string" || value === "" || value.length > 256 || seen.has(value)) continue;
     seen.add(value);
     pins.push(value);
   }
   return pins;
 }
-function readColors(storage) {
-  const raw = readJson2(storage, STORAGE_KEYS.colors);
-  if (raw === null || typeof raw !== "object") return {};
-  const colors = raw.colors;
-  if (colors === null || typeof colors !== "object" || Array.isArray(colors)) return {};
+function readRecord(storage, key, field) {
+  const raw = readJson(storage, key);
+  if (raw === null || typeof raw !== "object" || raw === void 0) return {};
+  const entries = raw[field];
+  if (entries === null || typeof entries !== "object" || Array.isArray(entries) || entries === void 0) return {};
   const result = {};
-  for (const [workspaceId, colorId] of Object.entries(colors)) {
-    if (workspaceId === "" || typeof colorId !== "string" || colorId === "") continue;
-    result[workspaceId] = colorId;
-  }
-  return result;
-}
-function readTags(storage) {
-  const raw = readJson2(storage, STORAGE_KEYS.tags);
-  if (raw === null || typeof raw !== "object") return {};
-  const tags = raw.tags;
-  if (tags === null || typeof tags !== "object" || Array.isArray(tags)) return {};
-  const result = {};
-  for (const [workspaceId, tagId] of Object.entries(tags)) {
-    if (workspaceId === "" || typeof tagId !== "string" || tagId === "") continue;
-    result[workspaceId] = tagId;
+  for (const [workspaceId, value] of Object.entries(entries)) {
+    if (workspaceId === "" || workspaceId.length > 256 || typeof value !== "string" || value === "") continue;
+    result[workspaceId] = value;
   }
   return result;
 }
 function readNotes(storage) {
-  const raw = readJson2(storage, STORAGE_KEYS.notes);
-  if (raw === null || typeof raw !== "object") return {};
-  const notes = raw.notes;
-  if (notes === null || typeof notes !== "object" || Array.isArray(notes)) return {};
+  const raw = readJson(storage, STORAGE_KEYS.notes);
+  if (raw === null || typeof raw !== "object" || raw === void 0) return {};
+  const entries = raw.notes;
+  if (entries === null || typeof entries !== "object" || Array.isArray(entries) || entries === void 0) return {};
   const result = {};
-  for (const [workspaceId, value] of Object.entries(notes)) {
-    if (workspaceId === "" || value === null || typeof value !== "object") continue;
+  for (const [workspaceId, value] of Object.entries(entries)) {
+    if (workspaceId === "" || workspaceId.length > 256 || value === null || typeof value !== "object") continue;
     const note = value;
     if (typeof note.text !== "string") continue;
-    const text2 = note.text.trim();
-    if (text2 === "") continue;
+    const validation = validateCommentText(note.text, NOTE_LIMITS.max);
+    if (!validation.ok) continue;
     result[workspaceId] = {
-      text: text2.slice(0, NOTE_LIMITS.max),
-      updatedAt: typeof note.updatedAt === "number" && Number.isFinite(note.updatedAt) ? note.updatedAt : 0
+      text: validation.value,
+      updatedAt: typeof note.updatedAt === "number" && Number.isFinite(note.updatedAt) && note.updatedAt >= 0 ? Math.floor(note.updatedAt) : 0
     };
   }
   return result;
 }
-function sameJson(left, right) {
-  return JSON.stringify(left) === JSON.stringify(right);
-}
-var LocalPreferencePort = class {
-  listeners = /* @__PURE__ */ new Set();
-  storage;
-  cached;
-  onStorage = (event) => {
-    const key = event.key;
-    if (key === null) return;
-    if (key !== STORAGE_KEYS.pins && key !== STORAGE_KEYS.colors && key !== STORAGE_KEYS.tags && key !== STORAGE_KEYS.notes) return;
-    this.cached = void 0;
-    this.emit();
-  };
-  constructor(storage = localStorage) {
-    this.storage = storage;
-    window.addEventListener("storage", this.onStorage);
-  }
-  read() {
-    if (this.cached === void 0) {
-      this.cached = {
-        pins: readPins(this.storage),
-        colors: readColors(this.storage),
-        tags: readTags(this.storage),
-        notes: readNotes(this.storage)
-      };
+function readCompat(storage) {
+  const result = {};
+  const parsed = readJson(storage, STORAGE_KEYS.settingsCompat);
+  if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+    const values = parsed.values;
+    if (values !== null && typeof values === "object" && !Array.isArray(values)) {
+      for (const field of COMPAT_SETTINGS) {
+        const value = normalizeCompatValue(field, values[field]);
+        if (value !== void 0) result[field] = value;
+      }
     }
-    return this.cached;
   }
-  update(mutator) {
-    const current = this.read();
-    const next = mutator(current);
-    if (!sameJson(current.pins, next.pins)) writeJson(this.storage, STORAGE_KEYS.pins, { version: 1, order: next.pins });
-    if (!sameJson(current.colors, next.colors)) writeJson(this.storage, STORAGE_KEYS.colors, { version: 1, colors: next.colors });
-    if (!sameJson(current.tags, next.tags)) writeJson(this.storage, STORAGE_KEYS.tags, { version: 1, tags: next.tags });
-    if (!sameJson(current.notes, next.notes)) writeJson(this.storage, STORAGE_KEYS.notes, { version: 1, notes: next.notes });
-    this.cached = next;
-    this.emit();
+  if (result.commentDisplay === void 0) {
+    const legacy = readJson(storage, STORAGE_KEYS.commentDisplay);
+    const value = legacy !== null && typeof legacy === "object" && !Array.isArray(legacy) ? legacy.value : legacy;
+    const normalized = normalizeCompatValue("commentDisplay", value);
+    if (normalized !== void 0) result.commentDisplay = normalized;
+  }
+  return result;
+}
+function readLegacyImportPayload(storage) {
+  if (storage === void 0) return { pins: [], colors: {}, tags: {}, notes: {} };
+  try {
+    return {
+      pins: readPins(storage),
+      colors: readRecord(storage, STORAGE_KEYS.colors, "colors"),
+      tags: readRecord(storage, STORAGE_KEYS.tags, "tags"),
+      notes: readNotes(storage),
+      settingsCompat: readCompat(storage)
+    };
+  } catch {
+    return { pins: [], colors: {}, tags: {}, notes: {} };
+  }
+}
+
+// src/client/adapters/host-state.ts
+function isRecord3(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function parseState(value) {
+  const parsed = validateStateDocument(value);
+  return parsed.ok ? parsed.state : void 0;
+}
+function parseIssues(value) {
+  if (!Array.isArray(value)) return [];
+  const issues = [];
+  for (const item of value) {
+    if (isRecord3(item) && typeof item.path === "string" && typeof item.message === "string") {
+      issues.push({ path: item.path, message: item.message });
+    }
+  }
+  return issues;
+}
+var FetchHostStatePort = class {
+  url;
+  fetcher;
+  storage;
+  pollMs;
+  listeners = /* @__PURE__ */ new Set();
+  snapshot = { status: "loading" };
+  started = false;
+  disposed = false;
+  inFlight;
+  writeTail = Promise.resolve();
+  timer;
+  migrationChecked = false;
+  onFocus = () => {
+    void this.refresh();
+  };
+  onVisibility = () => {
+    if (typeof document === "undefined" || document.visibilityState !== "hidden") void this.refresh();
+  };
+  constructor(options = {}) {
+    this.url = options.url ?? "/api/workspace-view-tools/state";
+    this.fetcher = options.fetcher ?? ((input, init) => fetch(input, init));
+    this.storage = options.storage ?? (typeof localStorage === "undefined" ? void 0 : localStorage);
+    this.pollMs = options.pollMs ?? 2e3;
+  }
+  getSnapshot() {
+    return this.snapshot;
   }
   subscribe(listener) {
     this.listeners.add(listener);
@@ -1953,14 +3252,170 @@ var LocalPreferencePort = class {
       this.listeners.delete(listener);
     };
   }
+  start() {
+    if (this.started || this.disposed) return;
+    this.started = true;
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", this.onFocus);
+      window.addEventListener("pageshow", this.onFocus);
+    }
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", this.onVisibility);
+    this.timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      void this.refresh();
+    }, this.pollMs);
+    const timer = this.timer;
+    timer.unref?.();
+    void this.refresh(true);
+  }
+  refresh(force = false) {
+    if (this.disposed) return Promise.resolve();
+    if (this.inFlight !== void 0) return this.inFlight;
+    this.inFlight = this.loadOnce().finally(() => {
+      this.inFlight = void 0;
+    });
+    return this.inFlight;
+  }
+  async loadOnce() {
+    let response;
+    try {
+      response = await this.fetcher(this.url, {
+        method: "GET",
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+        cache: "no-store"
+      });
+    } catch (error) {
+      this.setUnavailable("Workspace state request failed: " + (error instanceof Error ? error.message : String(error)));
+      return;
+    }
+    const payload = await readWire(response);
+    if (!response.ok || !isRecord3(payload) || payload.ok !== true) {
+      const message = isRecord3(payload) && typeof payload.message === "string" ? payload.message : "Workspace state request failed with status " + response.status;
+      this.setUnavailable(message);
+      return;
+    }
+    let state = parseState(payload.state);
+    if (state === void 0) {
+      this.setUnavailable("The Host returned an invalid workspace state document.");
+      return;
+    }
+    if (!state.meta.legacyLocalStorageMigrated) {
+      const outcome = await this.postMutation({
+        baseRevision: state.revision,
+        mutation: { kind: "legacy.import", legacy: readLegacyImportPayload(this.storage) }
+      });
+      if (!outcome.ok) {
+        if (outcome.error === "conflict") state = outcome.state;
+        else {
+          this.setUnavailable(outcome.error === "invalid" ? "Legacy workspace state migration was rejected." : outcome.message);
+          return;
+        }
+      } else {
+        state = outcome.state;
+      }
+    }
+    this.migrationChecked = true;
+    this.applyState(state);
+  }
+  applyState(state) {
+    if (this.disposed) return;
+    const current = this.snapshot.state;
+    if (current !== void 0 && state.revision < current.revision) return;
+    const unchanged = current !== void 0 && JSON.stringify(current) === JSON.stringify(state);
+    this.snapshot = { status: "ready", state };
+    if (!unchanged) this.emit();
+  }
+  setUnavailable(message) {
+    if (this.disposed) return;
+    this.snapshot = { status: "unavailable", message };
+    this.emit();
+  }
+  mutate(mutation, baseRevision) {
+    const task = async () => {
+      if (this.disposed) return { ok: false, error: "unavailable", message: "Workspace state adapter is disposed" };
+      const latest = this.snapshot;
+      if (latest.status !== "ready" || latest.state === void 0) {
+        return { ok: false, error: "unavailable", message: latest.message ?? "Workspace state is unavailable" };
+      }
+      const base = baseRevision ?? latest.state.revision;
+      const outcome = await this.postMutation({ baseRevision: base, mutation });
+      if (outcome.ok) {
+        this.applyState(outcome.state);
+      } else if (outcome.error === "conflict") {
+        this.applyState(outcome.state);
+      } else if (outcome.error === "unavailable" || outcome.error === "network") {
+        this.setUnavailable(outcome.message);
+      } else if (outcome.error === "invalid") {
+        return outcome;
+      }
+      return outcome;
+    };
+    const next = this.writeTail.then(task, task);
+    this.writeTail = next.then(() => void 0, () => void 0);
+    return next;
+  }
+  async postMutation(body) {
+    let response;
+    try {
+      response = await this.fetcher(this.url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: JSON.stringify(body)
+      });
+    } catch (error) {
+      return { ok: false, error: "network", message: "Workspace state request failed: " + (error instanceof Error ? error.message : String(error)) };
+    }
+    const payload = await readWire(response);
+    const record = isRecord3(payload) ? payload : {};
+    if (response.ok && record.ok === true) {
+      const state = parseState(record.state);
+      if (state === void 0) return { ok: false, error: "unavailable", message: "The Host returned an invalid workspace state document." };
+      return {
+        ok: true,
+        state,
+        changed: record.changed !== false,
+        ...isRecord3(record.pruned) ? { pruned: record.pruned } : {}
+      };
+    }
+    if (response.status === 409) {
+      const state = parseState(record.state);
+      if (state !== void 0) return { ok: false, error: "conflict", state };
+      return { ok: false, error: "unavailable", message: "Workspace state conflict without a readable state document." };
+    }
+    if (response.status === 400) {
+      return { ok: false, error: "invalid", issues: parseIssues(record.issues) };
+    }
+    if (response.status === 503) {
+      return { ok: false, error: "unavailable", message: typeof record.message === "string" ? record.message : "Workspace state storage is unavailable." };
+    }
+    return { ok: false, error: "network", message: "Workspace state request failed with status " + response.status };
+  }
   dispose() {
-    window.removeEventListener("storage", this.onStorage);
+    this.disposed = true;
+    if (this.timer !== void 0) clearInterval(this.timer);
+    this.timer = void 0;
+    if (typeof window !== "undefined") {
+      window.removeEventListener("focus", this.onFocus);
+      window.removeEventListener("pageshow", this.onFocus);
+    }
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", this.onVisibility);
     this.listeners.clear();
   }
   emit() {
     for (const listener of this.listeners) listener();
   }
 };
+async function readWire(response) {
+  try {
+    const text2 = await response.text();
+    if (text2 === "") return void 0;
+    return JSON.parse(text2);
+  } catch {
+    return void 0;
+  }
+}
 
 // src/client/adapters/local-layout.ts
 var SURFACES = ["comment-popover", "comment-dialog", "status-popover", "status-dialog"];
@@ -2186,10 +3641,10 @@ var StoreTreePort = class {
 };
 
 // src/client/adapters/dsh/native-slots.tsx
-var import_react12 = __toESM(require("react"), 1);
+var import_react15 = __toESM(require("react"), 1);
 function createComponents(source) {
   function useRevision() {
-    (0, import_react12.useSyncExternalStore)(source.subscribe, source.revision);
+    (0, import_react15.useSyncExternalStore)(source.subscribe, source.revision);
   }
   function WorkspaceRowTrailing({ workspaceId }) {
     useRevision();
@@ -2208,7 +3663,7 @@ function createComponents(source) {
   }
   function ShellOverlay() {
     useRevision();
-    return /* @__PURE__ */ import_react12.default.createElement(import_react12.default.Fragment, null, /* @__PURE__ */ import_react12.default.createElement("style", { "data-wvt-style": "", dangerouslySetInnerHTML: { __html: source.getStyles() } }), source.renderOverlay());
+    return /* @__PURE__ */ import_react15.default.createElement(import_react15.default.Fragment, null, /* @__PURE__ */ import_react15.default.createElement("style", { "data-wvt-style": "", dangerouslySetInnerHTML: { __html: source.getStyles() } }), source.renderOverlay());
   }
   return { WorkspaceRowTrailing, WorkspaceRowActions, WorkspaceRowHover, ShellOverlay };
 }
@@ -2246,6 +3701,9 @@ var ATTR_ROW = "data-wvt-row";
 var ATTR_COLOR = "data-wvt-color";
 var ATTR_COLOR_GLYPH = "data-wvt-color-glyph";
 var ATTR_COLOR_TITLE = "data-wvt-color-title";
+var ATTR_ICON = "data-wvt-icon";
+var ATTR_LEADING = "data-wvt-leading";
+var ATTR_ICON_COLOR = "data-wvt-icon-color";
 var CLASS_HIDDEN = "wvt-hidden";
 var CLASS_DIM = "wvt-dim";
 var CLASS_ORDER = "wvt-order";
@@ -2284,6 +3742,10 @@ var BASE_CSS = `
   color: var(--wvt-accent);
 }
 [data-row-key^="workspace:"][${ATTR_COLOR}][${ATTR_COLOR_GLYPH}] > [class*="folder"] svg { color: var(--wvt-accent); }
+[data-row-key^="workspace:"][${ATTR_ICON}] > [class*="folder"] > svg { display: none; }
+[data-row-key^="workspace:"][${ATTR_COLOR}][${ATTR_ICON_COLOR}] > [class*="folder"] > [${ATTR_LEADING}] svg { color: var(--wvt-accent); }
+.wvt-leading { display: inline-flex; align-items: center; justify-content: center; color: inherit; }
+.wvt-leading svg { display: block; }
 
 .${CLASS_ORDER} { display: flex; flex-direction: column; }
 
@@ -2293,6 +3755,14 @@ var BASE_CSS = `
   gap: 2px;
   flex: none;
 }
+.wvt-resting {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-width: 0;
+}
+[data-wvt-hover-status] { display: contents; }
 [data-wvt-slot] { display: inline-flex; align-items: center; }
 
 .wvt-icon-button {
@@ -2852,12 +4322,14 @@ var BASE_CSS = `
 .wvt-card-title { margin: 0; padding-top: 16px; font-size: 13px; line-height: 22px; font-weight: 500; color: var(--dsw-alias-label-primary); }
 .wvt-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 12px 0 10px; }
 .wvt-card-head .wvt-card-title { flex: none; padding: 0; }
+.wvt-library-toggle { display: inline-flex; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wvt-library-toggle:hover .wvt-card-title { color: var(--dsw-alias-label-primary); }
+.wvt-library-toggle:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
 .wvt-card-body { padding-bottom: 16px; }
 .wvt-settings-count { color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
 .wvt-editor-card.is-disabled .wvt-card-title, .wvt-editor-card.is-disabled .wvt-settings-count { color: var(--dsw-alias-label-tertiary); }
 .wvt-editor-card.is-disabled .wvt-card-body { opacity: .45; }
-.wvt-settings-row { display: flex; align-items: flex-start; gap: 12px; padding: 16px 0; border-bottom: .5px solid var(--dsw-alias-border-l2); }
-.wvt-settings-row:last-child { border-bottom: 0; }
+.wvt-settings-row { display: flex; align-items: flex-start; gap: 12px; margin: 0 -10px; padding: 14px 10px 14px 16px; border-radius: 10px; }
 .wvt-feature-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 8px; align-items: start; }
 .wvt-settings-disclosure {
   flex: none;
@@ -2877,15 +4349,14 @@ var BASE_CSS = `
 .wvt-settings-disclosure:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); }
 .wvt-settings-disclosure:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
 .wvt-settings-disclosure-spacer { flex: none; width: 28px; height: 28px; margin-top: -3px; }
-.wvt-subpanel {
-  margin: 0 0 8px 60px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.wvt-subrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding: 12px 0; border-bottom: .5px solid var(--dsw-alias-border-l2); }
-.wvt-subrow:last-child { border-bottom: 0; }
+.wvt-feature-block { min-width: 0; }
+.wvt-feature-body { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0 -10px 8px; padding: 2px 10px 2px 34px; }
+.wvt-feature-body::before { content: ''; position: absolute; left: 16px; top: 0; bottom: 0; width: 0; border-left: .5px solid var(--dsw-alias-border-l2); pointer-events: none; }
+.wvt-feature-body.is-disabled { background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); border-radius: 8px; }
+.wvt-feature-body.is-disabled > * { opacity: .55; }
+.wvt-subpanel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wvt-subpanel .wvt-settings-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; margin: 0 -10px 0 -34px; padding: 10px 10px 10px 44px; border-bottom: 0; border-radius: 8px; }
+.wvt-subpanel .wvt-settings-row::before { content: ''; position: absolute; left: 16px; top: 20px; width: 14px; border-top: .5px solid var(--dsw-alias-border-l2); pointer-events: none; }
 .wvt-subrow .wvt-settings-label { font-size: 13px; line-height: 20px; }
 .wvt-subrow .wvt-settings-desc { font-size: 12px; line-height: 18px; }
 .wvt-settings-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -2940,8 +4411,6 @@ var BASE_CSS = `
 /* ---- Canonical Workspace preview (setting cards + Interactive preview) */
 .wvt-feature-preview { grid-column: 2 / -1; min-width: 0; margin-top: 10px; }
 .wvt-subrow-preview { grid-column: 1 / -1; min-width: 0; margin-top: 8px; }
-.wvt-editor-preview { margin: 0 0 12px; }
-
 .wvt-preview-frame {
   position: relative;
   box-sizing: border-box;
@@ -2953,10 +4422,10 @@ var BASE_CSS = `
 }
 .wvt-preview-frame.is-compact { align-items: flex-start; }
 .wvt-preview-frame.is-full { padding: 0; }
-.wvt-preview-frame.is-muted { opacity: .55; filter: saturate(.75); }
 .wvt-preview-frame-stage { width: min(100%, var(--wvt-wp-panel-width, 300px)); min-width: 0; }
-.wvt-preview-frame.is-compact .wvt-wp-body { max-height: 100px; overflow: hidden; }
-.wvt-preview-frame.is-compact.is-comment-preview .wvt-wp-body { max-height: 190px; }
+.wvt-preview-frame.is-compact .wvt-wp-body { max-height: 112px; overflow: hidden; }
+.wvt-preview-frame.is-compact.is-comment-preview .wvt-wp-body { max-height: 170px; }
+.wvt-preview-frame.is-compact.is-archive-preview .wvt-wp-body { max-height: 188px; }
 .wvt-preview-frame.is-full .wvt-wp-body { max-height: min(52vh, 480px); overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
 
 .wvt-wp {
@@ -3005,7 +4474,10 @@ var BASE_CSS = `
   color: var(--dsw-alias-label-secondary);
 }
 .wvt-wp-head-actions { flex: none; display: inline-flex; align-items: center; gap: 4px; }
-.wvt-wp-head-button { display: inline-flex; align-items: center; justify-content: center; width: var(--wvt-wp-header-button, 28px); height: var(--wvt-wp-header-button, 28px); border-radius: var(--dsw-radius-sm, 6px); color: var(--dsw-alias-label-secondary); }
+.wvt-wp-head-button { display: inline-flex; align-items: center; justify-content: center; width: var(--wvt-wp-header-button, 28px); height: var(--wvt-wp-header-button, 28px); padding: 0; border: 0; border-radius: var(--dsw-radius-sm, 6px); background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; }
+.wvt-wp-head-button-action { cursor: pointer; }
+.wvt-wp-head-button-action:hover, .wvt-wp-head-button-action[aria-expanded="true"] { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.wvt-wp-head-button-action:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: -2px; }
 .wvt-wp-head-button svg { display: block; }
 .wvt-wp-body { display: flex; flex-direction: column; gap: var(--wvt-wp-group-gap, 4px); min-width: 0; }
 .wvt-wp-group { display: flex; flex-direction: column; gap: var(--wvt-wp-row-gap, 2px); min-width: 0; }
@@ -3057,6 +4529,8 @@ var BASE_CSS = `
 .wvt-wp-projectText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .wvt-wp-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--wvt-wp-title-size, 14px); line-height: var(--wvt-wp-title-line, 20px); }
 .wvt-wp-rowActions { flex: none; display: none; align-items: center; gap: 12px; height: 20px; }
+.wvt-wp-preview-actions .wvt-wp-rowActions { display: inline-flex; }
+.wvt-wp-preview-actions [data-wvt-slot="pinIndicator"] { display: none; }
 @media (hover: hover) {
   .wvt-wp-row:hover .wvt-wp-rowActions,
   .wvt-wp-row.is-selected .wvt-wp-rowActions,
@@ -3097,12 +4571,11 @@ var BASE_CSS = `
 .wvt-wp-comment-preview .wvt-comment-card-body .wvt-md-p { margin-bottom: 0; }
 .wvt-wp-comment-preview .wvt-comment-card-foot { gap: 6px; padding: 6px 8px 8px 10px; }
 .wvt-wp-comment-preview .wvt-btn-sm { height: 24px; padding: 0 8px; font-size: 11px; line-height: 16px; }
-.wvt-wp-callout { display: flex; align-items: center; gap: 6px; padding: 1px 8px 4px calc(8px + var(--wvt-wp-indent, 0px) + 26px); color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
-
 /* ---- Interactive preview toolbar and footer --------------------------- */
 .wvt-interactive-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .wvt-preview-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.wvt-preview-views { display: inline-flex; align-items: center; gap: 4px; }
+.wvt-view-options { display: flex; flex-direction: column; min-width: 200px; }
+.wvt-view-options-label { padding: 6px 8px 4px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
 .wvt-preview-hint { flex: 1; min-width: 220px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .wvt-preview-disabled-hint { padding: 7px 10px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .wvt-preview-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -3216,18 +4689,153 @@ var BASE_CSS = `
 .wvt-comment-meta.is-error { color: var(--dsw-alias-state-error-primary); }
 .wvt-number-input { width: 110px; }
 .wvt-tree-row.subagent .wvt-tree-title { color: var(--dsw-alias-label-secondary); font-size: 12px; }
-.wvt-status-preview { display: flex; flex-direction: column; width: 100%; padding: 6px 8px; box-sizing: border-box; border: .5px solid var(--dsw-alias-border-l2); border-radius: 10px; background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2)); }
+.wvt-status-preview { display: flex; flex-direction: column; width: 100%; max-height: 230px; overflow: auto; scrollbar-width: thin; padding: 6px 8px; box-sizing: border-box; border: .5px solid var(--dsw-alias-border-l2); border-radius: 10px; background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-2)); }
+.wvt-status-preview.is-popover { background: var(--dsw-alias-bg-layer-2); box-shadow: var(--dsw-elevation-prominent); }
 .wvt-status-preview.is-dialog { border-radius: 14px; background: var(--dsw-alias-bg-layer-2); box-shadow: var(--dsw-elevation-prominent); }
+.wvt-status-preview-dialog-title { padding: 6px 6px 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-primary); }
+.wvt-preview-frame.is-status-preview.is-popover .wvt-preview-frame-stage { width: min(100%, 300px); }
+.wvt-preview-frame.is-status-preview.is-dialog .wvt-preview-frame-stage { width: min(100%, 360px); }
 .wvt-status-preview .wvt-popover-title { padding-top: 0; }
 .wvt-status-preview .wvt-tree { overflow: visible; }
 .wvt-status-preview .wvt-tree-row { cursor: default; }
 .wvt-status-preview .wvt-tree-hint { display: none; }
+/* ---- Comment editor: toolbar, Markdown highlight layer, file workflow ----- */
+.wvt-comment-editor { display: flex; flex-direction: column; flex: 1 1 auto; gap: 8px; min-width: 0; min-height: 0; }
+.wvt-comment-editor.is-dragging { outline: 2px dashed var(--dsw-alias-state-business-primary); outline-offset: 4px; border-radius: var(--dsw-radius-sm); }
+.wvt-editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none; padding: 6px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-2); }
+.wvt-editor-toolgroup { display: inline-flex; align-items: center; gap: 2px; }
+.wvt-editor-heading { height: 26px; padding: 0 6px; border: .5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; line-height: 18px; cursor: pointer; }
+.wvt-editor-heading:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
+.wvt-editor-toolbar .wvt-btn { height: 26px; }
+.wvt-editor-tool { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; padding: 0; border: .5px solid transparent; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.wvt-editor-tool:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.wvt-editor-tool:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
+.wvt-editor-tool.is-text { padding: 0 8px; border-color: var(--dsw-alias-border-l4); }
+.wvt-editor-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex: none; padding: 6px 10px; border: .5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-2); }
+.wvt-editor-confirm-text { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-primary); }
+.wvt-editor-surface { position: relative; display: flex; flex: 0 0 auto; min-height: 260px; border: .5px solid var(--dsw-alias-border-l4); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); overflow: hidden; }
+.wvt-editor-surface:focus-within { border-color: var(--dsw-alias-state-business-primary); }
+.wvt-editor-surface .wvt-editor-textarea,
+.wvt-editor-surface .wvt-editor-textarea:focus { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: transparent; resize: none; z-index: 1; font: inherit; font-size: 14px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; box-sizing: border-box; }
+.wvt-editor-surface.is-highlighted .wvt-editor-textarea { color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--dsw-alias-label-primary); }
+.wvt-editor-surface.is-highlighted .wvt-editor-textarea::selection { background: var(--dsw-alias-interactive-bg-active); color: transparent; }
+.wvt-editor-surface .wvt-editor-textarea.is-composing { color: var(--dsw-alias-label-primary); -webkit-text-fill-color: currentColor; }
+.wvt-comment-highlight { position: absolute; inset: 0; z-index: 0; box-sizing: border-box; margin: 0; padding: 12px 14px; overflow: hidden; pointer-events: none; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); }
+.wvt-comment-highlight code { font: inherit; }
+.wvt-md-token.is-heading { color: var(--dsw-alias-state-business-primary); }
+.wvt-md-token.is-list { color: var(--dsw-alias-label-primary); }
+.wvt-md-token.is-quote { color: var(--dsw-alias-label-secondary); }
+.wvt-md-token.is-table { color: var(--dsw-alias-state-done-primary); }
+.wvt-md-token.is-fence,
+.wvt-md-token.is-code { color: var(--dsw-alias-state-warn-primary); }
+.wvt-md-token.is-inlineCode { color: var(--dsw-alias-state-warn-primary); }
+.wvt-md-token.is-bold { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent); border-radius: 2px; }
+.wvt-md-token.is-italic { color: var(--dsw-alias-state-done-primary); }
+.wvt-md-token.is-link { color: var(--dsw-alias-link); text-decoration: underline; }
+.wvt-editor-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex: none; }
+.wvt-editor-hints { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wvt-editor-foot .wvt-comment-meta { flex: none; }
+.wvt-comment-dialog.is-editing .wvt-comment-editor { flex: 1 1 auto; min-height: 0; }
+.wvt-comment-dialog.is-editing .wvt-editor-surface { flex: 1 1 0; min-height: 120px; }
+.wvt-comment-card-foot { flex-wrap: wrap; }
+.wvt-comment-card > .wvt-comment-error { padding: 0 14px 8px; }
+/* ---- Settings groups, focus previews, reorder lists, JSON editor ---------- */
+.wvt-settings-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.wvt-settings-group-heading { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0 4px; font: inherit; }
+.wvt-settings-group-chevron { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 22px; color: var(--dsw-alias-label-tertiary); }
+.wvt-settings-group-title { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.wvt-settings-group-hint { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.wvt-settings-group-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.wvt-settings-card { padding: 6px 16px; }
+.wvt-preview-dock { position: sticky; top: 0; z-index: 4; margin: -8px 0 -6px; padding: 8px 0 10px; background: var(--dsw-alias-bg-layer-2); }
+.wvt-preview-stage { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px 12px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-bg-layer-2); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
+.wvt-preview-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.wvt-preview-stage-label { font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; color: var(--dsw-alias-label-tertiary); }
+.wvt-preview-stage-target { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--dsw-alias-label-primary); }
+.wvt-preview-stage-body { display: flex; align-items: flex-start; min-height: 0; min-width: 0; }
+.wvt-preview-stage-body .wvt-preview-frame.is-compact .wvt-preview-frame-stage { width: min(100%, 340px); }
+.wvt-settings-row.is-preview-target,
+.wvt-reorder-item.is-preview-target { position: relative; z-index: 0; outline: none; border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent); box-shadow: inset 3px 0 0 0 var(--dsw-alias-state-business-primary); }
+.wvt-editor-target { min-width: 0; }
+.wvt-feature-body > .wvt-editor-target { margin-top: 6px; }
+.wvt-subpanel .wvt-settings-row .wvt-settings-label { font-size: 13px; line-height: 20px; }
+.wvt-subpanel .wvt-settings-row .wvt-settings-desc { font-size: 12px; line-height: 18px; }
+.wvt-card-divider { height: .5px; background: var(--dsw-alias-border-l2); }
+.wvt-library-shell { margin-top: 4px; }
+.wvt-library-shell.is-disabled .wvt-card-title, .wvt-library-shell.is-disabled .wvt-settings-count { color: var(--dsw-alias-label-tertiary); }
+.wvt-library-shell.is-disabled .wvt-card-body { opacity: .45; }
+.wvt-reorder-list { display: flex; flex-direction: column; }
+.wvt-reorder-item { display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0 -6px; padding: 4px 6px; border-radius: 8px; border-bottom: .5px solid var(--dsw-alias-border-l2); }
+.wvt-reorder-item:last-child { border-bottom: 0; }
+.wvt-reorder-item.is-dragging { opacity: .45; }
+.wvt-reorder-item.is-drop-target { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, transparent); }
+.wvt-reorder-drag-ghost { display: flex; align-items: center; gap: 4px; box-sizing: border-box; margin: 0; padding: 6px 10px; border: .5px solid var(--dsw-alias-border-l3); border-radius: 10px; background: var(--dsw-alias-bg-layer-2); box-shadow: var(--dsw-elevation-prominent); color: var(--dsw-alias-label-primary); opacity: .96; }
+.wvt-reorder-content { flex: 1; min-width: 0; }
+.wvt-reorder-content .wvt-color-row, .wvt-reorder-content .wvt-tag-row, .wvt-reorder-content .wvt-icon-row { border-bottom: 0; padding: 4px 0; }
+.wvt-reorder-handle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 28px; color: var(--dsw-alias-label-tertiary); cursor: grab; border-radius: var(--dsw-radius-sm); }
+.wvt-reorder-handle:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-secondary); }
+.wvt-reorder-buttons { flex: none; display: inline-flex; flex-direction: column; gap: 1px; }
+.wvt-reorder-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 16px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; }
+.wvt-reorder-btn:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.wvt-reorder-btn:disabled { opacity: .35; cursor: default; }
+.wvt-reorder-btn:focus-visible, .wvt-reorder-handle:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
+.wvt-icon-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: .5px solid var(--dsw-alias-border-l2); }
+.wvt-icon-row:last-child { border-bottom: 0; }
+.wvt-glyph-button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: .5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); cursor: pointer; }
+.wvt-glyph-button:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+.wvt-icon-name { flex: 1; min-width: 0; }
+.wvt-icon-picker { display: flex; flex-direction: column; padding: 8px; }
+.wvt-icon-grid { display: grid; grid-template-columns: repeat(6, 32px); gap: 4px; }
+.wvt-icon-cell { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: .5px solid transparent; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-primary); cursor: pointer; }
+.wvt-icon-cell:hover, .wvt-icon-cell.is-selected { background: var(--dsw-alias-interactive-bg-hover); border-color: var(--dsw-alias-border-l4); }
+.wvt-emoji-pop { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; max-width: calc(100vw - 24px); }
+.wvt-emoji-grid { display: grid; grid-template-columns: repeat(8, 28px); gap: 4px; }
+.wvt-emoji-custom { display: flex; align-items: center; gap: 6px; }
+.wvt-emoji-input { flex: 1; min-width: 0; }
+.wvt-tag-list { max-height: min(50vh, 320px); overflow-y: auto; }
+.wvt-data-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; }
+.wvt-import-confirm { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 10px; border: .5px solid var(--dsw-alias-state-warn-primary); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-2); }
+.wvt-diagnostics { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 16px; font-size: 12px; line-height: 18px; }
+.wvt-diagnostics > div { display: contents; }
+.wvt-diagnostics dt { color: var(--dsw-alias-label-tertiary); }
+.wvt-diagnostics dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--dsw-alias-label-primary); }
+.wvt-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.wvt-comment-setting-preview { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.wvt-comment-setting-preview.is-dialog { padding: 10px; box-sizing: border-box; border-radius: 12px; background: var(--dsw-alias-bg-mask-1); }
+.wvt-comment-setting-card { display: flex; flex-direction: column; width: 100%; max-width: 360px; margin: 0 auto; border: .5px solid var(--dsw-alias-border-l3); border-radius: 14px; background: var(--dsw-alias-bg-layer-2); overflow: hidden; }
+.wvt-comment-setting-card.is-popover { max-width: 300px; margin-left: auto; box-shadow: var(--dsw-elevation-prominent); }
+.wvt-comment-setting-card.is-dialog { box-shadow: var(--dsw-elevation-prominent); }
+.wvt-comment-setting-card .wvt-comment-card { border: 0; border-radius: 0; background: transparent; }
+.wvt-comment-setting-card .wvt-comment-card-body { max-height: 120px; }
+.wvt-preview-editor { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 360px; margin: 0 auto; }
+.wvt-preview-editor-surface { display: flex; flex-direction: column; justify-content: center; height: 86px; padding: 10px 12px; box-sizing: border-box; border: .5px solid var(--dsw-alias-border-l4); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); overflow: hidden; }
+.wvt-preview-editor-plain { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); }
+.wvt-preview-editor-surface .wvt-comment-highlight.is-preview { position: static; min-height: 0; max-height: none; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: hidden; font-size: 13px; line-height: 20px; }
+.wvt-preview-editor-foot { display: flex; justify-content: flex-end; }
+.wvt-preview-editor-frame { width: 100%; max-width: 360px; margin: 0 auto; }
+.wvt-preview-editor-frame .wvt-editor-surface { min-height: 0; height: 82px; }
+.wvt-preview-editor-frame .wvt-editor-foot { display: none; }
+.wvt-preview-editor-frame .wvt-editor-toolbar .wvt-btn { display: none; }
+.wvt-json-dialog .wvt-modal-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: 8px; overflow: auto; }
+.wvt-json-dialog .wvt-modal-header, .wvt-json-dialog .wvt-modal-footer { flex: none; }
+.wvt-json-toolbar { display: flex; align-items: center; gap: 8px; flex: none; }
+.wvt-json-surface { flex: 1 1 auto; height: min(50vh, 440px); min-height: 220px; box-sizing: border-box; contain: layout paint style; }
+.wvt-json-surface .wvt-editor-textarea, .wvt-json-highlight { padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 18px; box-sizing: border-box; overscroll-behavior: contain; }
+.wvt-json-token.is-key { color: var(--dsw-alias-state-business-primary); }
+.wvt-json-token.is-string { color: var(--dsw-alias-state-success-primary); }
+.wvt-json-token.is-number { color: var(--dsw-alias-state-warn-primary); }
+.wvt-json-token.is-literal { color: var(--dsw-alias-state-done-primary); }
+.wvt-json-token.is-punctuation { color: var(--dsw-alias-label-secondary); }
+.wvt-json-summary { flex: none; display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow: auto; }
+.wvt-json-diff, .wvt-json-issues { margin: 0; padding-left: 18px; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere; }
 
 `;
 
 // src/client/adapters/dom/selectors.ts
 var ROW_SELECTOR = '[data-row-key^="workspace:"][role="treeitem"]';
+var TREE_SELECTOR = '[role="tree"]';
 var SECTION_SELECTOR = '[class*="groupSection"]';
+var FOLDER_SLOT_SELECTOR = ':scope > span[class*="slot"][class*="folder"]';
 var ROW_KEY_PREFIX = "workspace:";
 function rowWorkspaceId(row) {
   const key = row.getAttribute("data-row-key");
@@ -3237,6 +4845,10 @@ function rowWorkspaceId(row) {
 }
 function sectionOf(row) {
   return row.closest(SECTION_SELECTOR) ?? void 0;
+}
+function folderSlotOf(row) {
+  const folder = row.querySelector(FOLDER_SLOT_SELECTOR);
+  return folder instanceof HTMLElement ? folder : void 0;
 }
 function commentAnchorOf(workspaceId, root = document) {
   for (const anchor of root.querySelectorAll('[data-wvt-anchor="comment"]')) {
@@ -3271,11 +4883,39 @@ function setOrder(section, order) {
     section.style.setProperty("order", String(order));
   }
 }
+var SVG_NS = "http://www.w3.org/2000/svg";
+function glyphElement(icon) {
+  const definition = iconDefinition(icon);
+  if (definition === void 0) return void 0;
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "wvt-folder-glyph");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.6");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("data-wvt-icon-glyph", definition.id);
+  for (const d of definition.paths) {
+    const path2 = document.createElementNS(SVG_NS, "path");
+    path2.setAttribute("d", d);
+    svg.append(path2);
+  }
+  return svg;
+}
 var DomRowSurface = class {
   projection;
   observer;
   frame;
   disposed = false;
+  options;
+  leadingSignature = /* @__PURE__ */ new Map();
+  constructor(options = {}) {
+    this.options = options;
+  }
   apply(projection) {
     if (this.disposed) return;
     this.projection = projection;
@@ -3324,10 +4964,12 @@ var DomRowSurface = class {
       this.cleanup();
       return;
     }
+    const roots = [...document.querySelectorAll(TREE_SELECTOR)];
     const nextRows = /* @__PURE__ */ new Set();
     const nextSections = /* @__PURE__ */ new Set();
     const sectionInfos = [];
-    for (const rowEl of document.querySelectorAll(ROW_SELECTOR)) {
+    const requireFolder = this.options.requireFolderSlot?.() === true;
+    for (const root of roots) for (const rowEl of root.querySelectorAll(ROW_SELECTOR)) {
       const id = rowWorkspaceId(rowEl);
       const row = id === void 0 ? void 0 : projection.rows.get(id);
       const section = sectionOf(rowEl);
@@ -3338,8 +4980,10 @@ var DomRowSurface = class {
       nextRows.add(rowEl);
       toggleAttr(rowEl, ATTR_ROW, true);
       setAttr(rowEl, ATTR_COLOR, row.colorId);
-      toggleAttr(rowEl, ATTR_COLOR_GLYPH, row.colorId !== void 0 && row.colorGlyph === true);
+      toggleAttr(rowEl, ATTR_COLOR_GLYPH, row.colorId !== void 0 && row.iconColor === true);
       toggleAttr(rowEl, ATTR_COLOR_TITLE, row.colorId !== void 0 && row.colorTitle === true);
+      this.applyIcon(rowEl, row, requireFolder);
+      toggleAttr(rowEl, ATTR_ICON_COLOR, row.iconKey !== void 0 && row.colorId !== void 0 && row.iconColor === true);
       toggleClass(rowEl, CLASS_DIM, row.dim);
       if (section !== void 0) {
         nextSections.add(section);
@@ -3369,22 +5013,54 @@ var DomRowSurface = class {
       toggleClass(parent, CLASS_ORDER, ordered);
       for (const info of infos) setOrder(info.section, ordered ? orderIndex.get(info.id) : void 0);
     }
-    for (const rowEl of document.querySelectorAll("[data-wvt-row]")) {
-      if (nextRows.has(rowEl)) continue;
-      const section = sectionOf(rowEl);
-      this.clearRowElement(rowEl);
-      if (section !== void 0 && !nextSections.has(section)) {
+    for (const root of roots) {
+      for (const rowEl of root.querySelectorAll("[data-wvt-row]")) {
+        if (nextRows.has(rowEl)) continue;
+        this.clearRowElement(rowEl);
+      }
+      for (const section of root.querySelectorAll(SECTION_SELECTOR)) {
+        if (nextSections.has(section)) continue;
         toggleClass(section, CLASS_HIDDEN, false);
         setOrder(section, void 0);
       }
+      if (root.classList.contains(CLASS_ORDER) && !nextContainers.has(root)) root.classList.remove(CLASS_ORDER);
+      for (const container of root.querySelectorAll("." + CLASS_ORDER)) {
+        if (!nextContainers.has(container)) container.classList.remove(CLASS_ORDER);
+      }
     }
-    for (const section of document.querySelectorAll(SECTION_SELECTOR)) {
-      if (nextSections.has(section)) continue;
-      toggleClass(section, CLASS_HIDDEN, false);
-      setOrder(section, void 0);
+  }
+  applyIcon(rowEl, row, requireFolder) {
+    const iconKey = row.iconKey;
+    const folder = folderSlotOf(rowEl);
+    if (folder === void 0) {
+      if (requireFolder || iconKey !== void 0) {
+        this.options.onDiagnostic?.("workspace row has no folder slot");
+      }
+      toggleAttr(rowEl, ATTR_ICON, false);
+      this.removeLeading(rowEl);
+      return;
     }
-    for (const container of document.querySelectorAll("." + CLASS_ORDER)) {
-      if (!nextContainers.has(container)) container.classList.remove(CLASS_ORDER);
+    if (iconKey === void 0) {
+      toggleAttr(rowEl, ATTR_ICON, false);
+      this.removeLeading(rowEl);
+      return;
+    }
+    toggleAttr(rowEl, ATTR_ICON, true);
+    const existing = folder.querySelector(":scope > [" + ATTR_LEADING + "]");
+    if (existing !== void 0 && existing !== null && this.leadingSignature.get(existing) === iconKey) return;
+    if (existing !== void 0 && existing !== null) existing.remove();
+    const leading = document.createElement("span");
+    leading.setAttribute(ATTR_LEADING, "");
+    leading.className = "wvt-leading";
+    const glyph = glyphElement(iconKey);
+    if (glyph !== void 0) leading.append(glyph);
+    folder.append(leading);
+    this.leadingSignature.set(leading, iconKey);
+  }
+  removeLeading(rowEl) {
+    for (const leading of rowEl.querySelectorAll(':scope > [class*="folder"] > [' + ATTR_LEADING + "]")) {
+      this.leadingSignature.delete(leading);
+      leading.remove();
     }
   }
   clearRowElement(rowEl) {
@@ -3392,21 +5068,29 @@ var DomRowSurface = class {
     toggleAttr(rowEl, ATTR_COLOR, false);
     toggleAttr(rowEl, ATTR_COLOR_GLYPH, false);
     toggleAttr(rowEl, ATTR_COLOR_TITLE, false);
+    toggleAttr(rowEl, ATTR_ICON, false);
+    toggleAttr(rowEl, ATTR_ICON_COLOR, false);
     toggleClass(rowEl, CLASS_DIM, false);
     toggleClass(rowEl, CLASS_HIDDEN, false);
+    this.removeLeading(rowEl);
   }
   cleanup() {
-    for (const rowEl of document.querySelectorAll("[data-wvt-row]")) this.clearRowElement(rowEl);
-    for (const section of document.querySelectorAll(SECTION_SELECTOR)) {
-      toggleClass(section, CLASS_HIDDEN, false);
-      setOrder(section, void 0);
+    for (const root of document.querySelectorAll(TREE_SELECTOR)) {
+      for (const rowEl of root.querySelectorAll("[data-wvt-row]")) this.clearRowElement(rowEl);
+      for (const element of root.querySelectorAll("[" + ATTR_LEADING + "]")) element.remove();
+      for (const section of root.querySelectorAll(SECTION_SELECTOR)) {
+        toggleClass(section, CLASS_HIDDEN, false);
+        setOrder(section, void 0);
+      }
+      if (root.classList.contains(CLASS_ORDER)) root.classList.remove(CLASS_ORDER);
+      for (const container of root.querySelectorAll("." + CLASS_ORDER)) container.classList.remove(CLASS_ORDER);
     }
-    for (const container of document.querySelectorAll("." + CLASS_ORDER)) container.classList.remove(CLASS_ORDER);
+    this.leadingSignature.clear();
   }
 };
 
 // src/client/ui/settings/SettingsSection.tsx
-var import_react37 = __toESM(require("react"), 1);
+var import_react49 = __toESM(require("react"), 1);
 
 // src/client/application/sub-settings.ts
 var STATUS_DISPLAY_OPTIONS = Object.freeze([
@@ -3458,12 +5142,12 @@ var SUB_SETTINGS = Object.freeze([
     options: STATUS_COLLAPSE_OPTIONS
   },
   {
-    id: "color-glyph",
+    id: "folder-icon-color",
     kind: "toggle",
     parent: "folder-colors",
-    toggle: "folderColorGlyph",
-    labelKey: "settings.colorGlyph",
-    descriptionKey: "settings.colorGlyphHint",
+    toggle: "folderIconColor",
+    labelKey: "settings.folderIconColor",
+    descriptionKey: "settings.folderIconColorHint",
     requiresParent: true
   },
   {
@@ -3489,6 +5173,33 @@ var SUB_SETTINGS = Object.freeze([
     ]
   },
   {
+    id: "comment-markdown",
+    kind: "toggle",
+    parent: "comments",
+    toggle: "commentMarkdown",
+    labelKey: "settings.commentMarkdown",
+    descriptionKey: "settings.commentMarkdownHint",
+    requiresParent: true
+  },
+  {
+    id: "comment-syntax-highlight",
+    kind: "toggle",
+    parent: "comments",
+    toggle: "commentSyntaxHighlight",
+    labelKey: "settings.commentSyntaxHighlight",
+    descriptionKey: "settings.commentSyntaxHighlightHint",
+    requiresParent: true
+  },
+  {
+    id: "comment-right-click",
+    kind: "toggle",
+    parent: "comments",
+    toggle: "commentRightClickEdit",
+    labelKey: "settings.commentRightClickEdit",
+    descriptionKey: "settings.commentRightClickEditHint",
+    requiresParent: true
+  },
+  {
     id: "comment-limit",
     kind: "number",
     parent: "comments",
@@ -3498,15 +5209,6 @@ var SUB_SETTINGS = Object.freeze([
     requiresParent: true,
     min: NOTE_LIMITS.min,
     max: NOTE_LIMITS.max
-  },
-  {
-    id: "comment-markdown",
-    kind: "toggle",
-    parent: "comments",
-    toggle: "commentMarkdown",
-    labelKey: "settings.commentMarkdown",
-    descriptionKey: "settings.commentMarkdownHint",
-    requiresParent: true
   }
 ]);
 function subSettingsOf(parent) {
@@ -3516,19 +5218,209 @@ function subSettingEnabled(definition, settings, parentToggle) {
   return definition.requiresParent ? settings[parentToggle] === true : true;
 }
 
+// src/client/application/settings-json.ts
+function formatSettingsJson(settings) {
+  return JSON.stringify(settings, null, 2) + "\n";
+}
+function parseSettingsJson(text2) {
+  let raw;
+  try {
+    raw = JSON.parse(text2);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const position = /position (\d+)/.exec(message);
+    let line;
+    if (position !== null) line = text2.slice(0, Number(position[1])).split("\n").length;
+    return { ok: false, parseError: true, message, ...line === void 0 ? {} : { line }, issues: [] };
+  }
+  const result = parseSettingsStrict(raw);
+  if (!result.ok) return { ok: false, parseError: false, message: "invalid settings", issues: result.issues };
+  return { ok: true, settings: result.settings };
+}
+function diffSettings(before, after) {
+  const changedKeys = [];
+  const summary = [];
+  for (const key of Object.keys(after)) {
+    const a = before[key];
+    const b = after[key];
+    if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    changedKeys.push(key);
+    if (Array.isArray(a) && Array.isArray(b)) summary.push(key + ": " + a.length + " -> " + b.length);
+    else if (typeof a === "boolean" && typeof b === "boolean") summary.push(key + ": " + a + " -> " + b);
+    else summary.push(key + ": " + String(a) + " -> " + String(b));
+  }
+  return { changedKeys, summary };
+}
+function predictPrunedReferences(workspaces, settings) {
+  if (workspaces === void 0) return { colors: 0, tags: 0, icons: 0, total: 0 };
+  const colors = new Set(settings.palette.map((entry) => entry.id));
+  const tags = new Set(settings.tagPalette.map((entry) => entry.id));
+  const icons = new Set(settings.iconPalette.map((entry) => entry.id));
+  let colorCount = 0;
+  let tagCount = 0;
+  let iconCount = 0;
+  for (const metadata of Object.values(workspaces)) {
+    if (metadata.colorId !== void 0 && !colors.has(metadata.colorId)) colorCount += 1;
+    if (metadata.tagId !== void 0 && !tags.has(metadata.tagId)) tagCount += 1;
+    if (metadata.iconId !== void 0 && !icons.has(metadata.iconId)) iconCount += 1;
+  }
+  return { colors: colorCount, tags: tagCount, icons: iconCount, total: colorCount + tagCount + iconCount };
+}
+function parseStateImport(text2) {
+  let raw;
+  try {
+    raw = JSON.parse(text2);
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : String(error), issues: [] };
+  }
+  const validated = validateStateDocument(raw);
+  if (!validated.ok) return { ok: false, message: "invalid state document", issues: validated.issues };
+  return { ok: true, state: validated.state };
+}
+function stateExportFilename() {
+  return "dsh-workspace-view-tools-state.json";
+}
+
+// src/client/application/preview-focus.ts
+var DEFAULT_PREVIEW_TARGET = Object.freeze({ id: "pins", labelKey: "settings.pins" });
+var PreviewFocusStore = class {
+  target = DEFAULT_PREVIEW_TARGET;
+  listeners = /* @__PURE__ */ new Set();
+  subscribe = (listener) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  getSnapshot = () => this.target;
+  set = (next) => {
+    const current = this.target;
+    if (current.id === next.id && current.labelKey === next.labelKey && current.itemIndex === next.itemIndex && current.itemLabel === next.itemLabel) return;
+    this.target = {
+      id: next.id,
+      labelKey: next.labelKey,
+      ...next.itemIndex === void 0 ? {} : { itemIndex: next.itemIndex },
+      ...next.itemLabel === void 0 ? {} : { itemLabel: next.itemLabel }
+    };
+    for (const listener of [...this.listeners]) listener();
+  };
+};
+function createPreviewFocusStore() {
+  return new PreviewFocusStore();
+}
+
+// src/client/application/comment-editing.ts
+function wrapSelection(text2, start, end, prefix, suffix) {
+  const selected = text2.slice(start, end);
+  const next = text2.slice(0, start) + prefix + selected + suffix + text2.slice(end);
+  const innerStart = start + prefix.length;
+  return { text: next, selectionStart: innerStart, selectionEnd: innerStart + selected.length };
+}
+function transformLines(text2, start, end, transform) {
+  const lineStart = text2.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+  let lineEnd = text2.indexOf("\n", end);
+  if (lineEnd === -1) lineEnd = text2.length;
+  const block = text2.slice(lineStart, lineEnd);
+  const nextBlock = transform(block.split("\n")).join("\n");
+  const next = text2.slice(0, lineStart) + nextBlock + text2.slice(lineEnd);
+  return { text: next, selectionStart: lineStart, selectionEnd: lineStart + nextBlock.length };
+}
+function setHeading(line, level) {
+  const stripped = line.replace(/^\s{0,3}#{1,6}\s+/, "");
+  return level === void 0 ? stripped : "#".repeat(level) + " " + stripped;
+}
+function toggleLinePrefix(lines, prefix) {
+  const content = lines.filter((line) => line.trim() !== "");
+  const allPrefixed = content.length > 0 && content.every((line) => line.startsWith(prefix));
+  return lines.map((line) => {
+    if (line.trim() === "") return line;
+    if (allPrefixed) return line.slice(prefix.length);
+    return line.startsWith(prefix) ? line : prefix + line;
+  });
+}
+function applyMarkdownFormat(text2, selectionStart, selectionEnd, action) {
+  const start = Math.max(0, Math.min(text2.length, Math.min(selectionStart, selectionEnd)));
+  const end = Math.max(start, Math.min(text2.length, Math.max(selectionStart, selectionEnd)));
+  switch (action) {
+    case "bold":
+      return wrapSelection(text2, start, end, "**", "**");
+    case "italic":
+      return wrapSelection(text2, start, end, "*", "*");
+    case "inlineCode":
+      return wrapSelection(text2, start, end, "`", "`");
+    case "paragraph":
+      return transformLines(text2, start, end, (lines) => lines.map((line) => setHeading(line, void 0)));
+    case "heading1":
+      return transformLines(text2, start, end, (lines) => lines.map((line) => setHeading(line, 1)));
+    case "heading2":
+      return transformLines(text2, start, end, (lines) => lines.map((line) => setHeading(line, 2)));
+    case "heading3":
+      return transformLines(text2, start, end, (lines) => lines.map((line) => setHeading(line, 3)));
+    case "bulletList":
+      return transformLines(text2, start, end, (lines) => toggleLinePrefix(lines, "- "));
+    case "quote":
+      return transformLines(text2, start, end, (lines) => toggleLinePrefix(lines, "> "));
+    case "codeBlock": {
+      const selected = text2.slice(start, end);
+      const before = text2.slice(0, start);
+      const after = text2.slice(end);
+      const needsLeadingNewline = before !== "" && !before.endsWith("\n");
+      const prefix = (needsLeadingNewline ? "\n" : "") + "```\n";
+      const suffix = "\n```" + (after.startsWith("\n") || after === "" ? "" : "\n");
+      const next = before + prefix + selected + suffix + after;
+      const innerStart = before.length + prefix.length;
+      return { text: next, selectionStart: innerStart, selectionEnd: innerStart + selected.length };
+    }
+    case "link": {
+      const selected = text2.slice(start, end);
+      const next = text2.slice(0, start) + "[" + selected + "]()" + text2.slice(end);
+      const targetStart = start + 1 + selected.length + 2;
+      return { text: next, selectionStart: targetStart, selectionEnd: targetStart };
+    }
+  }
+}
+function commentFilename(title) {
+  const cleaned = title.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().replace(/^[.\s]+|[.\s]+$/g, "").slice(0, 80).trim();
+  return (cleaned === "" ? "workspace-comment" : cleaned) + ".md";
+}
+
+// src/client/adapters/download.ts
+function downloadTextFile(filename, text2, mime = "text/plain;charset=utf-8") {
+  if (typeof document === "undefined" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
+  const blob = new Blob([text2], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.rel = "noopener";
+  link.style.display = "none";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
+}
+function downloadMarkdownComment(title, text2) {
+  downloadTextFile(commentFilename(title), text2, "text/markdown;charset=utf-8");
+}
+function downloadJson(filename, value) {
+  downloadTextFile(filename, JSON.stringify(value, null, 2) + "\n", "application/json;charset=utf-8");
+}
+
 // src/client/ui/stock/Button.tsx
-var import_react13 = __toESM(require("react"), 1);
-var Button = (0, import_react13.forwardRef)(function Button2(props, ref) {
+var import_react16 = __toESM(require("react"), 1);
+var Button = (0, import_react16.forwardRef)(function Button2(props, ref) {
   const { variant = "ghost", size = "md", icon, className, children, ...rest } = props;
   const classes = ["wvt-btn", "wvt-btn-" + variant, "wvt-btn-" + size, className ?? ""].filter(Boolean).join(" ");
-  return /* @__PURE__ */ import_react13.default.createElement("button", { ref, type: "button", className: classes, ...rest }, icon !== void 0 ? /* @__PURE__ */ import_react13.default.createElement("span", { className: "wvt-btn-icon" }, icon) : null, children);
+  return /* @__PURE__ */ import_react16.default.createElement("button", { ref, type: "button", className: classes, ...rest }, icon !== void 0 ? /* @__PURE__ */ import_react16.default.createElement("span", { className: "wvt-btn-icon" }, icon) : null, children);
 });
 
 // src/client/ui/stock/Switch.tsx
-var import_react14 = __toESM(require("react"), 1);
+var import_react17 = __toESM(require("react"), 1);
 function Switch(props) {
   const className = props.className === void 0 ? "wvt-switch" : "wvt-switch " + props.className;
-  return /* @__PURE__ */ import_react14.default.createElement(
+  return /* @__PURE__ */ import_react17.default.createElement(
     "button",
     {
       type: "button",
@@ -3544,237 +5436,421 @@ function Switch(props) {
         props.onChange(!props.checked);
       }
     },
-    /* @__PURE__ */ import_react14.default.createElement("span", { className: "wvt-switch-thumb" })
+    /* @__PURE__ */ import_react17.default.createElement("span", { className: "wvt-switch-thumb" })
   );
 }
 
-// src/client/ui/settings/ColorPicker.tsx
-var import_react15 = __toESM(require("react"), 1);
+// src/client/ui/settings/SelectButton.tsx
+var import_react22 = __toESM(require("react"), 1);
 
-// src/client/domain/color.ts
-var HEX = /^#[0-9a-fA-F]{6}$/;
-function normalizeHex(value) {
-  const trimmed = value.trim();
-  return HEX.test(trimmed) ? trimmed.toLowerCase() : void 0;
-}
+// src/client/ui/popovers/MenuCard.tsx
+var import_react20 = __toESM(require("react"), 1);
+var import_react_dom2 = require("react-dom");
+
+// src/client/ui/overlay/useAnchoredPosition.ts
+var import_react18 = require("react");
+
+// src/client/domain/overlay-position.ts
+var OVERLAY_MARGIN = 8;
 function clamp2(value, min, max) {
-  return Math.min(max, Math.max(min, value));
+  return Math.min(Math.max(value, min), Math.max(min, max));
 }
-function channelHex(value) {
-  return Math.round(clamp2(value, 0, 255)).toString(16).padStart(2, "0");
+function pointRect(x2, y2) {
+  return { left: x2, top: y2, right: x2, bottom: y2, width: 0, height: 0 };
 }
-function hexToRgb(hex) {
-  const value = normalizeHex(hex);
-  if (value === void 0) return { r: 0, g: 0, b: 0 };
-  return {
-    r: Number.parseInt(value.slice(1, 3), 16),
-    g: Number.parseInt(value.slice(3, 5), 16),
-    b: Number.parseInt(value.slice(5, 7), 16)
-  };
+function fallbackAnchorRect(viewport) {
+  const x2 = Math.max(OVERLAY_MARGIN, viewport.width / 2);
+  const y2 = clamp2(96, OVERLAY_MARGIN, Math.max(OVERLAY_MARGIN, viewport.height - OVERLAY_MARGIN));
+  return pointRect(x2, y2);
 }
-function rgbToHex(rgb) {
-  return "#" + channelHex(rgb.r) + channelHex(rgb.g) + channelHex(rgb.b);
+function isUsableAnchorRect(rect) {
+  return Number.isFinite(rect.left) && Number.isFinite(rect.top) && Number.isFinite(rect.width) && Number.isFinite(rect.height) && (rect.width > 0 || rect.height > 0);
 }
-function hexToHsv(hex) {
-  const { r, g, b } = hexToRgb(hex);
-  const rn2 = r / 255;
-  const gn2 = g / 255;
-  const bn = b / 255;
-  const max = Math.max(rn2, gn2, bn);
-  const min = Math.min(rn2, gn2, bn);
-  const delta = max - min;
-  let h3 = 0;
-  if (delta !== 0) {
-    if (max === rn2) h3 = (gn2 - bn) / delta % 6;
-    else if (max === gn2) h3 = (bn - rn2) / delta + 2;
-    else h3 = (rn2 - gn2) / delta + 4;
-    h3 *= 60;
-    if (h3 < 0) h3 += 360;
+function computeOverlayPosition(anchor, size, placement, gap, viewport, margin = OVERLAY_MARGIN) {
+  const width = Math.max(0, size.width);
+  const height = Math.max(0, size.height);
+  const maxLeft = Math.max(margin, viewport.width - width - margin);
+  const maxTop = Math.max(margin, viewport.height - height - margin);
+  let left;
+  let top;
+  if (placement === "center") {
+    left = (viewport.width - width) / 2;
+    top = Math.min(96, (viewport.height - height) / 2);
+  } else if (placement === "side") {
+    left = anchor.right + gap;
+    if (left + width > viewport.width - margin) left = anchor.left - width - gap;
+    top = anchor.top;
+    if (top + height > viewport.height - margin) top = viewport.height - height - margin;
+  } else {
+    left = placement === "below-end" ? anchor.right - width : anchor.left;
+    top = anchor.bottom + gap;
+    if (top + height > viewport.height - margin) {
+      const above = anchor.top - height - gap;
+      top = above >= margin ? above : viewport.height - height - margin;
+    }
   }
-  return { h: h3, s: max === 0 ? 0 : delta / max, v: max };
-}
-function hsvToHex(hsv) {
-  const h3 = (hsv.h % 360 + 360) % 360;
-  const s = clamp2(hsv.s, 0, 1);
-  const v = clamp2(hsv.v, 0, 1);
-  const c = v * s;
-  const x2 = c * (1 - Math.abs(h3 / 60 % 2 - 1));
-  const m = v - c;
-  let rgb;
-  if (h3 < 60) rgb = { r: c, g: x2, b: 0 };
-  else if (h3 < 120) rgb = { r: x2, g: c, b: 0 };
-  else if (h3 < 180) rgb = { r: 0, g: c, b: x2 };
-  else if (h3 < 240) rgb = { r: 0, g: x2, b: c };
-  else if (h3 < 300) rgb = { r: x2, g: 0, b: c };
-  else rgb = { r: c, g: 0, b: x2 };
-  return rgbToHex({ r: (rgb.r + m) * 255, g: (rgb.g + m) * 255, b: (rgb.b + m) * 255 });
+  return { left: clamp2(left, margin, maxLeft), top: clamp2(top, margin, maxTop) };
 }
 
-// src/client/ui/settings/ColorPicker.tsx
-var PRESETS = [
-  "#4b4fc4",
-  "#a5b4ff",
-  "#7c3aed",
-  "#c4b5fd",
-  "#0f766e",
-  "#5eead4",
-  "#0e7490",
-  "#67e8f9",
-  "#be123c",
-  "#fda4af",
-  "#9a542f",
-  "#e7b08c",
-  "#d97706",
-  "#fbbf24",
-  "#15803d",
-  "#86efac"
-];
-function clamp3(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-function ColorPicker(props) {
-  const { entry, t, onClose } = props;
-  const [channel, setChannel] = (0, import_react15.useState)(props.channel);
-  const [hsv, setHsv] = (0, import_react15.useState)(() => hexToHsv(entry[props.channel]));
-  const [hexText, setHexText] = (0, import_react15.useState)(entry[props.channel]);
-  const panel = (0, import_react15.useRef)(null);
-  const sv = (0, import_react15.useRef)(null);
-  const hue = (0, import_react15.useRef)(null);
-  const [position, setPosition] = (0, import_react15.useState)({ left: 8, top: 8 });
-  const hex = hsvToHex(hsv);
-  const apply2 = (next) => {
-    setHsv(next);
-    const value = hsvToHex(next);
-    setHexText(value);
-    props.onChange(channel, value);
+// src/client/ui/overlay/anchor.ts
+function rectOfElement(element) {
+  if (typeof element.getBoundingClientRect !== "function") return void 0;
+  const dom = element.getBoundingClientRect();
+  const rect = {
+    left: dom.left,
+    top: dom.top,
+    right: dom.right,
+    bottom: dom.bottom,
+    width: dom.width,
+    height: dom.height
   };
-  (0, import_react15.useLayoutEffect)(() => {
-    const rect = props.anchor.getBoundingClientRect();
-    const width = 248;
-    const height = panel.current?.offsetHeight ?? 300;
-    const left = clamp3(rect.left, 8, Math.max(8, window.innerWidth - width - 8));
-    const below = rect.bottom + 8;
-    const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 8) : below;
-    setPosition({ left, top });
-  }, [props.anchor]);
-  (0, import_react15.useEffect)(() => {
-    const first = panel.current?.querySelector("input");
-    if (typeof window.matchMedia === "function") first?.focus();
+  return isUsableAnchorRect(rect) ? rect : void 0;
+}
+function viewportRect() {
+  if (typeof window === "undefined") return { width: 1024, height: 768 };
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+function isAnchorSnapshot(value) {
+  return value !== void 0 && typeof value === "object" && "rect" in value && "fallback" in value;
+}
+function captureAnchor(input) {
+  if (input === void 0) return void 0;
+  if (isAnchorSnapshot(input)) return input;
+  if (!(input instanceof HTMLElement)) {
+    if (!Number.isFinite(input.x) || !Number.isFinite(input.y) || input.x === 0 && input.y === 0) {
+      return { rect: fallbackAnchorRect(viewportRect()), fallback: true };
+    }
+    return { rect: pointRect(input.x, input.y), fallback: false };
+  }
+  const element = input.isConnected ? input : void 0;
+  const own = element === void 0 ? void 0 : rectOfElement(element);
+  if (own !== void 0) return { rect: own, element, fallback: false };
+  const row = element?.closest("[data-row-key]") ?? null;
+  const rowRect = row === null ? void 0 : rectOfElement(row);
+  if (rowRect !== void 0) return { rect: rowRect, element, fallback: true };
+  return { rect: fallbackAnchorRect(viewportRect()), element, fallback: true };
+}
+
+// src/client/ui/overlay/useAnchoredPosition.ts
+function currentViewport() {
+  if (typeof window === "undefined") return { width: 1024, height: 768 };
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+function measurement(element, width) {
+  const measuredWidth = element?.offsetWidth || width || 200;
+  const measuredHeight = element?.offsetHeight || 120;
+  return { width: measuredWidth, height: measuredHeight };
+}
+function useAnchoredPosition(options) {
+  const { placement = "side", gap = 6, width, margin = OVERLAY_MARGIN } = options;
+  const ref = (0, import_react18.useRef)(null);
+  const sourceRef = (0, import_react18.useRef)(options.anchor);
+  const snapshotRef = (0, import_react18.useRef)(captureAnchor(options.anchor));
+  if (options.anchor !== sourceRef.current || isAnchorSnapshot(options.anchor) && snapshotRef.current !== options.anchor) {
+    sourceRef.current = options.anchor;
+    snapshotRef.current = captureAnchor(options.anchor);
+  }
+  const snapshot = snapshotRef.current;
+  const initial = computeOverlayPosition(
+    snapshot?.rect ?? { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 },
+    { width: width ?? 200, height: 120 },
+    snapshot === void 0 ? "center" : placement,
+    gap,
+    currentViewport(),
+    margin
+  );
+  const [position, setPosition] = (0, import_react18.useState)(initial);
+  const signature = (0, import_react18.useMemo)(() => [
+    snapshot?.rect.left,
+    snapshot?.rect.top,
+    snapshot?.rect.right,
+    snapshot?.rect.bottom,
+    placement,
+    gap,
+    width,
+    margin
+  ].join(":"), [snapshot, placement, gap, width, margin]);
+  (0, import_react18.useLayoutEffect)(() => {
+    const element = ref.current;
+    const place = () => {
+      const size = measurement(element, width);
+      const next = computeOverlayPosition(
+        snapshot?.rect ?? { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 },
+        size,
+        snapshot === void 0 ? "center" : placement,
+        gap,
+        currentViewport(),
+        margin
+      );
+      setPosition((previous) => previous.left === next.left && previous.top === next.top ? previous : next);
+    };
+    place();
+    if (typeof window === "undefined") return;
+    const observer = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(place);
+    if (element !== null) observer?.observe(element);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [signature, snapshot, placement, gap, width, margin]);
+  return { ref, snapshot, style: { left: position.left, top: position.top } };
+}
+
+// src/client/ui/ResizableSurface.tsx
+var import_react19 = __toESM(require("react"), 1);
+var STEP = 16;
+function viewportMax(inset) {
+  if (typeof window === "undefined") return { width: 4096, height: 4096 };
+  return {
+    width: Math.max(160, window.innerWidth - inset * 2),
+    height: Math.max(160, window.innerHeight - inset * 2)
+  };
+}
+function useResizable(options) {
+  const { minWidth, minHeight, maxWidth, maxHeight, viewportInset = 8 } = options;
+  const clamp5 = (0, import_react19.useCallback)((size2) => {
+    const viewport = viewportMax(viewportInset);
+    const ceilingW = Math.min(maxWidth ?? viewport.width, viewport.width);
+    const ceilingH = Math.min(maxHeight ?? viewport.height, viewport.height);
+    return {
+      width: Math.max(minWidth, Math.min(Math.max(minWidth, ceilingW), size2.width)),
+      height: Math.max(minHeight, Math.min(Math.max(minHeight, ceilingH), size2.height))
+    };
+  }, [minWidth, minHeight, maxWidth, maxHeight, viewportInset]);
+  const [size, setSize] = (0, import_react19.useState)(() => clamp5(options.initial ?? options.defaultSize));
+  const [resizing, setResizing] = (0, import_react19.useState)(false);
+  const sizeRef = (0, import_react19.useRef)(size);
+  sizeRef.current = size;
+  const drag = (0, import_react19.useRef)(void 0);
+  const commitRef = (0, import_react19.useRef)(options.onCommit);
+  commitRef.current = options.onCommit;
+  const commit = (0, import_react19.useCallback)((next) => {
+    sizeRef.current = next;
+    commitRef.current?.(next);
+  }, []);
+  const onPointerDown = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      width: sizeRef.current.width,
+      height: sizeRef.current.height
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setResizing(true);
+  };
+  const onPointerMove = (event) => {
+    const current = drag.current;
+    if (current === void 0 || current.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    const next = clamp5({
+      width: current.width + event.clientX - current.startX,
+      height: current.height + event.clientY - current.startY
+    });
+    setSize(next);
+  };
+  const endDrag = (event) => {
+    const current = drag.current;
+    if (current === void 0 || current.pointerId !== event.pointerId) return;
+    drag.current = void 0;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    setResizing(false);
+    commit(sizeRef.current);
+  };
+  const onKeyDown = (event) => {
+    const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (direction === 0) return;
+    event.preventDefault();
+    const next = clamp5({
+      width: sizeRef.current.width + (event.key === "ArrowRight" || event.key === "ArrowLeft" ? direction * STEP : 0),
+      height: sizeRef.current.height + (event.key === "ArrowDown" || event.key === "ArrowUp" ? direction * STEP : 0)
+    });
+    setSize(next);
+    commit(next);
+  };
+  return {
+    size,
+    resizing,
+    style: { width: size.width, height: size.height },
+    gripProps: {
+      type: "button",
+      className: "wvt-resize-grip",
+      "aria-label": options.label ?? "Resize",
+      title: options.label ?? "Resize",
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
+      onKeyDown
+    }
+  };
+}
+function ResizeGrip(props) {
+  return /* @__PURE__ */ import_react19.default.createElement("button", { ...props.gripProps, type: "button" }, /* @__PURE__ */ import_react19.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react19.default.createElement("path", { d: "M11 5 5 11M11 9l-2 2", stroke: "currentColor", strokeWidth: "1.1", strokeLinecap: "round" })));
+}
+
+// src/client/ui/popovers/MenuCard.tsx
+function MenuCard(props) {
+  const { anchor, width, gap = 6, placement = "side", role = "dialog", ariaLabel, onClose } = props;
+  const resizable = props.resizable === true;
+  const initial = resizable && props.surfaceId !== void 0 ? props.layout?.read(props.surfaceId) : void 0;
+  const resize = useResizable({
+    defaultSize: props.defaultSize ?? { width: width ?? 340, height: 280 },
+    minWidth: props.minWidth ?? 220,
+    minHeight: props.minHeight ?? 160,
+    ...props.maxWidth === void 0 ? {} : { maxWidth: props.maxWidth },
+    ...props.maxHeight === void 0 ? {} : { maxHeight: props.maxHeight },
+    ...initial === void 0 ? {} : { initial },
+    ...props.resizeLabel === void 0 ? {} : { label: props.resizeLabel },
+    onCommit: (size) => {
+      if (resizable && props.surfaceId !== void 0) props.layout?.write(props.surfaceId, size);
+    }
+  });
+  const position = useAnchoredPosition({ ...anchor === void 0 ? {} : { anchor }, placement, gap, ...width === void 0 ? {} : { width } });
+  const anchorElement = position.snapshot?.element;
+  const closeRef = (0, import_react20.useRef)(onClose);
+  closeRef.current = onClose;
+  (0, import_react20.useEffect)(() => {
+    const previous = anchorElement ?? (document.activeElement instanceof HTMLElement ? document.activeElement : void 0);
+    const onPointer = (event) => {
+      if (!(event.target instanceof Node)) return;
+      if (position.ref.current !== null && position.ref.current.contains(event.target)) return;
+      if (anchorElement?.contains(event.target) === true) return;
+      closeRef.current();
+    };
     const onKey = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        closeRef.current();
       }
     };
-    const onPointer = (event) => {
-      if (panel.current !== null && event.target instanceof Node && !panel.current.contains(event.target) && !props.anchor.contains(event.target)) onClose();
-    };
-    document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onPointer, true);
+    document.addEventListener("keydown", onKey, true);
     return () => {
-      document.removeEventListener("keydown", onKey, true);
       document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("keydown", onKey, true);
+      if (previous?.isConnected === true) previous.focus();
     };
-  }, [onClose, props.anchor]);
-  const updateSv = (event) => {
-    const element = sv.current;
-    if (element === null) return;
-    const rect = element.getBoundingClientRect();
-    const s = clamp3((event.clientX - rect.left) / rect.width, 0, 1);
-    const v = 1 - clamp3((event.clientY - rect.top) / rect.height, 0, 1);
-    apply2({ ...hsv, s, v });
-  };
-  const updateHue = (event) => {
-    const element = hue.current;
-    if (element === null) return;
-    const rect = element.getBoundingClientRect();
-    const h3 = clamp3((event.clientX - rect.left) / rect.width, 0, 1) * 360;
-    apply2({ ...hsv, h: h3 });
-  };
-  const selectChannel = (next) => {
-    setChannel(next);
-    setHsv(hexToHsv(entry[next]));
-    setHexText(entry[next]);
-  };
-  const hueColor = hsvToHex({ h: hsv.h, s: 1, v: 1 });
-  return /* @__PURE__ */ import_react15.default.createElement("div", { ref: panel, className: "wvt-picker", role: "dialog", "aria-label": t("settings.pickColor"), style: { left: position.left, top: position.top } }, /* @__PURE__ */ import_react15.default.createElement("div", { className: "wvt-picker-head" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-picker-title" }, t("settings.pickColor")), /* @__PURE__ */ import_react15.default.createElement("div", { className: "wvt-picker-tabs", role: "tablist" }, ["light", "dark"].map((option) => /* @__PURE__ */ import_react15.default.createElement(
-    "button",
-    {
-      key: option,
-      type: "button",
-      role: "tab",
-      "aria-selected": channel === option,
-      className: "wvt-picker-tab",
-      onClick: () => selectChannel(option)
-    },
-    t("settings." + option)
-  )))), /* @__PURE__ */ import_react15.default.createElement(
-    "div",
-    {
-      ref: sv,
-      className: "wvt-picker-sv",
-      style: { backgroundColor: hueColor },
-      onPointerDown: (event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        updateSv(event);
-      },
-      onPointerMove: (event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) updateSv(event);
-      }
-    },
-    /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-picker-sv-white" }),
-    /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-picker-sv-black" }),
-    /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-picker-knob", style: { left: hsv.s * 100 + "%", top: (1 - hsv.v) * 100 + "%" } })
-  ), /* @__PURE__ */ import_react15.default.createElement(
-    "div",
-    {
-      ref: hue,
-      className: "wvt-picker-hue",
-      onPointerDown: (event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        updateHue(event);
-      },
-      onPointerMove: (event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) updateHue(event);
-      }
-    },
-    /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-picker-hue-knob", style: { left: hsv.h / 360 * 100 + "%" } })
-  ), /* @__PURE__ */ import_react15.default.createElement("div", { className: "wvt-picker-foot" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-chip-dot", style: { background: hex }, "aria-hidden": "true" }), /* @__PURE__ */ import_react15.default.createElement(
-    "input",
-    {
-      className: "wvt-input wvt-picker-hex",
-      value: hexText,
-      maxLength: 7,
-      "aria-label": t("settings.hex"),
-      onChange: (event) => {
-        setHexText(event.target.value);
-        const normalized = normalizeHex(event.target.value);
-        if (normalized !== void 0) {
-          setHsv(hexToHsv(normalized));
-          props.onChange(channel, normalized);
+  }, [anchorElement]);
+  return (0, import_react_dom2.createPortal)(
+    /* @__PURE__ */ import_react20.default.createElement(
+      "div",
+      {
+        ref: position.ref,
+        className: "wvt-popover " + (props.className ?? "") + (resizable ? " is-resizable" : ""),
+        role,
+        "aria-label": ariaLabel,
+        style: {
+          ...position.style,
+          ...resizable ? resize.style : width === void 0 ? {} : { width }
         }
       },
-      onBlur: () => setHexText(hex)
-    }
-  ), /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-picker-preview", style: { background: "var(--dsw-specific-sidebar-fill)", color: hex } }, "Aa")), /* @__PURE__ */ import_react15.default.createElement("div", { className: "wvt-picker-presets" }, PRESETS.map((preset) => /* @__PURE__ */ import_react15.default.createElement(
-    "button",
-    {
-      key: preset,
-      type: "button",
-      className: "wvt-picker-preset",
-      style: { background: preset },
-      "aria-label": preset,
-      onClick: () => {
-        setHsv(hexToHsv(preset));
-        setHexText(preset);
-        props.onChange(channel, preset);
-      }
-    }
-  ))), /* @__PURE__ */ import_react15.default.createElement("div", { className: "wvt-picker-foot" }, /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.contrast"), " ", channel === "light" ? "light" : "dark"), /* @__PURE__ */ import_react15.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react15.default.createElement("button", { type: "button", className: "wvt-btn wvt-btn-ghost wvt-btn-sm", onClick: onClose }, t("common.close"))));
+      props.children,
+      resizable ? /* @__PURE__ */ import_react20.default.createElement(ResizeGrip, { gripProps: resize.gripProps }) : null
+    ),
+    document.body
+  );
 }
 
-// src/client/ui/settings/SettingsPreview.tsx
-var import_react24 = __toESM(require("react"), 1);
+// src/client/ui/popovers/MenuCheckGlyph.tsx
+var import_react21 = __toESM(require("react"), 1);
+function MenuCheckGlyph() {
+  return /* @__PURE__ */ import_react21.default.createElement("svg", { className: "wvt-tag-option-check", width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "m2.8 7.3 2.8 2.8 5.6-6.2", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round", strokeLinejoin: "round" }));
+}
+
+// src/client/ui/settings/SelectButton.tsx
+function OptionList(props) {
+  const list = (0, import_react22.useRef)(null);
+  (0, import_react22.useEffect)(() => {
+    const selected = list.current?.querySelector('[aria-checked="true"]') ?? list.current?.querySelector('[role="menuitemradio"]');
+    selected?.focus();
+  }, []);
+  return /* @__PURE__ */ import_react22.default.createElement(
+    "div",
+    {
+      ref: list,
+      className: "wvt-tag-list",
+      onKeyDown: (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
+        const options = [...list.current?.querySelectorAll('[role="menuitemradio"]') ?? []];
+        if (options.length === 0) return;
+        event.preventDefault();
+        const current = options.indexOf(document.activeElement);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : event.key === "ArrowDown" ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
+        options[next]?.focus();
+      }
+    },
+    props.options.map((option) => /* @__PURE__ */ import_react22.default.createElement(
+      "button",
+      {
+        key: option.value,
+        type: "button",
+        role: "menuitemradio",
+        "aria-checked": props.value === option.value,
+        className: "wvt-tag-option wvt-select-option",
+        onClick: () => props.onChoose(option.value)
+      },
+      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-tag-option-label" }, option.label),
+      props.value === option.value ? /* @__PURE__ */ import_react22.default.createElement(MenuCheckGlyph, null) : null
+    ))
+  );
+}
+function SelectButton(props) {
+  const { value, options, label, disabled = false, onChange } = props;
+  const [open2, setOpen] = (0, import_react22.useState)(false);
+  const trigger = (0, import_react22.useRef)(null);
+  const selected = options.find((option) => option.value === value) ?? options[0];
+  return /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, /* @__PURE__ */ import_react22.default.createElement(
+    "button",
+    {
+      ref: trigger,
+      type: "button",
+      className: "wvt-select-trigger",
+      "aria-label": label,
+      "aria-haspopup": "menu",
+      "aria-expanded": open2,
+      "aria-describedby": props.describedBy,
+      disabled,
+      onClick: () => {
+        setOpen((current) => !current);
+      }
+    },
+    /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-select-value" }, selected?.label ?? value),
+    /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-select-chevron" + (open2 ? " is-open" : ""), "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement(ChevronDownIcon, null))
+  ), open2 && trigger.current !== null ? /* @__PURE__ */ import_react22.default.createElement(
+    MenuCard,
+    {
+      anchor: trigger.current,
+      placement: "below-end",
+      gap: 4,
+      role: "menu",
+      ariaLabel: label,
+      className: "wvt-popover-select",
+      onClose: () => {
+        setOpen(false);
+      }
+    },
+    /* @__PURE__ */ import_react22.default.createElement(
+      OptionList,
+      {
+        value,
+        options,
+        onChoose: (next) => {
+          setOpen(false);
+          if (next !== value) onChange(next);
+        }
+      }
+    )
+  ) : null);
+}
+
+// src/client/ui/settings/InteractivePreview.tsx
+var import_react38 = __toESM(require("react"), 1);
 
 // src/client/application/preview-model.ts
 var PREVIEW_STATUS_CYCLE = ["ongoing", "warning", "done", "error", "idle"];
@@ -3793,6 +5869,7 @@ function createPreviewFixture(t) {
     pinned: options.pinned ?? false,
     ...options.colorId === void 0 ? {} : { colorId: options.colorId },
     ...options.tagId === void 0 ? {} : { tagId: options.tagId },
+    ...options.iconId === void 0 ? {} : { iconId: options.iconId },
     ...options.note === true ? { note: { text: noteText, updatedAt: 0 } } : {},
     sessions: sessions.map((entry) => ({
       id: entry.id,
@@ -3817,11 +5894,11 @@ function createPreviewFixture(t) {
             subagent("s-review:sub:3", t("preview.subagent.three"), "done")
           ]
         })
-      ], { colorId: "indigo", tagId: "focus", note: true }),
+      ], { colorId: "indigo", tagId: "focus", iconId: "palette", note: true }),
       workspace("ws-research", "preview.row.research", "/workspace/projects/research", [
         session("s-plan", "preview.session.plan", "warning", "1h"),
         session("s-interviews", "preview.session.interviews", "done", "1d")
-      ], { pinned: true, colorId: "teal", tagId: "research" }),
+      ], { pinned: true, colorId: "teal", tagId: "research", iconId: "book" }),
       workspace("ws-website", "preview.row.website", "/workspace/projects/website", [
         session("s-landing", "preview.session.landing", "ongoing", "now"),
         session("s-accessibility", "preview.session.accessibility", "error", "2h")
@@ -3910,15 +5987,17 @@ function buildPreviewTree(fixture, archivedFilter = "default", viewMode = "tree"
 function previewPreferences(fixture) {
   const colors = {};
   const tags = {};
+  const icons = {};
   const notes = {};
   const pins = [];
   for (const workspace of fixture.workspaces) {
     if (workspace.pinned) pins.push(workspace.id);
     if (workspace.colorId !== void 0) colors[workspace.id] = workspace.colorId;
     if (workspace.tagId !== void 0) tags[workspace.id] = workspace.tagId;
+    if (workspace.iconId !== void 0) icons[workspace.id] = workspace.iconId;
     if (workspace.note !== void 0) notes[workspace.id] = workspace.note;
   }
-  return { pins, colors, tags, notes };
+  return { pins, colors, tags, icons, notes };
 }
 function buildPreviewModel(fixture, settings, archivedFilter = "default", viewMode = "tree") {
   const tree = buildPreviewTree(fixture, archivedFilter, viewMode);
@@ -3953,8 +6032,8 @@ function allPreviewFeaturesOff(settings) {
     featureRootIndicator: false,
     featureSubagentActivity: false,
     featureFolderColors: false,
-    folderColorGlyph: false,
     folderColorTitle: false,
+    folderIconColor: false,
     featureTags: false,
     featureComments: false,
     commentMarkdown: false
@@ -4021,161 +6100,162 @@ function markPreviewSessionRead(fixture, sessionId) {
   return updatePreviewSession(fixture, target.workspaceId, sessionId, { state: "idle" });
 }
 
-// src/client/application/preview-scenarios.ts
-var PREVIEW_SCENARIOS = Object.freeze({
-  pins: {
-    workspaceIds: ["ws-research", "ws-design"],
-    sessionIds: ["s-plan", "s-polish"],
-    enable: { featurePins: true }
-  },
-  indicators: {
-    workspaceIds: ["ws-research"],
-    sessionIds: ["s-plan", "s-interviews"],
-    enable: { featureIndicators: true }
-  },
-  "root-indicator": {
-    workspaceIds: ["ws-projects", "ws-design"],
-    sessionIds: ["s-polish"],
-    enable: { featureIndicators: true }
-  },
-  "subagent-activity": {
-    workspaceIds: ["ws-design"],
-    sessionIds: ["s-review"],
-    enable: { featureIndicators: true },
-    subagentCallout: true
-  },
-  "status-display": {
-    workspaceIds: ["ws-projects", "ws-design"],
-    sessionIds: ["s-polish", "s-review"],
-    enable: { featureIndicators: true, featureSubagentActivity: true }
-  },
-  "status-collapse": {
-    workspaceIds: ["ws-projects", "ws-design"],
-    sessionIds: ["s-polish", "s-review"],
-    enable: { featureIndicators: true, featureSubagentActivity: true }
-  },
-  "folder-colors": {
-    workspaceIds: ["ws-design", "ws-research"],
-    sessionIds: ["s-polish", "s-plan"],
-    enable: { featureFolderColors: true }
-  },
-  "color-glyph": {
-    workspaceIds: ["ws-design", "ws-research"],
-    sessionIds: ["s-polish", "s-plan"],
-    enable: { featureFolderColors: true, folderColorTitle: false }
-  },
-  "color-title": {
-    workspaceIds: ["ws-design", "ws-research"],
-    sessionIds: ["s-polish", "s-plan"],
-    enable: { featureFolderColors: true, folderColorGlyph: false }
-  },
-  tags: {
-    workspaceIds: ["ws-design", "ws-research"],
-    sessionIds: ["s-polish", "s-plan"],
-    enable: { featureTags: true }
-  },
-  comments: {
-    workspaceIds: ["ws-design"],
-    sessionIds: ["s-polish"],
-    enable: { featureComments: true },
-    commentPreview: true
-  },
-  "comment-display": {
-    workspaceIds: ["ws-design"],
-    sessionIds: ["s-polish"],
-    enable: { featureComments: true },
-    commentPreview: true
-  },
-  "comment-limit": {
-    workspaceIds: ["ws-design"],
-    sessionIds: ["s-polish"],
-    enable: { featureComments: true },
-    commentPreview: true
-  },
-  "comment-markdown": {
-    workspaceIds: ["ws-design"],
-    sessionIds: ["s-polish"],
-    enable: { featureComments: true },
-    commentPreview: true
-  },
-  "archive-hiding": {
-    workspaceIds: ["ws-design", "ws-old"],
-    sessionIds: ["s-polish", "s-prototype"],
-    archivedFilter: "show",
-    enable: { featureArchiveHiding: true }
-  },
-  "palette-editor": {
-    workspaceIds: ["ws-design", "ws-research", "ws-website"],
-    sessionIds: ["s-polish", "s-plan"],
-    enable: { featureFolderColors: true },
-    colorByPalette: true
-  },
-  "tags-editor": {
-    workspaceIds: ["ws-design", "ws-research"],
-    sessionIds: ["s-polish", "s-plan"],
-    enable: { featureTags: true },
-    tagByPalette: true
-  }
-});
-function scenarioSettings(id, draft) {
-  return { ...draft, ...PREVIEW_SCENARIOS[id].enable };
+// src/client/ui/popovers/Overlays.tsx
+var import_react35 = __toESM(require("react"), 1);
+
+// src/client/domain/status-tree.ts
+var STATE_ORDER = { warning: 0, error: 1, done: 2, ongoing: 3 };
+function sortSessions(sessions) {
+  return [...sessions].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state] || a.title.localeCompare(b.title));
 }
-function buildScenarioModel(id, draft, t) {
-  const scenario = PREVIEW_SCENARIOS[id];
-  const full = createPreviewFixture(t);
-  let fixture = filterPreviewFixture(full, scenario.workspaceIds, scenario.sessionIds);
-  if (scenario.colorByPalette === true) {
-    fixture = {
-      workspaces: fixture.workspaces.map((workspace, index) => {
-        const entry = draft.palette[index];
-        const { colorId: _removed, ...rest } = workspace;
-        return entry === void 0 ? rest : { ...rest, colorId: entry.id };
-      })
-    };
+function sessionTitle(title) {
+  return title?.trim() || "Untitled session";
+}
+function buildSubagents(source, parentId, seen) {
+  const ids = source.tree.projectionsBySession.get(parentId)?.subagentIds ?? [];
+  const nodes = [];
+  for (const id of ids) {
+    if (seen.has(id) || source.tree.archivedSessionIds.has(id)) continue;
+    const summary = source.tree.sessions.get(id);
+    const activity = sessionActivity(
+      source.tree.statuses.get(id),
+      summary?.running,
+      runningSubagentCount(source.tree, id),
+      true
+    );
+    const nextSeen = new Set(seen);
+    nextSeen.add(id);
+    nodes.push({
+      id,
+      title: sessionTitle(summary?.title),
+      ...activity.state === void 0 ? {} : { state: activity.state },
+      runningChildren: activity.subagentCount,
+      children: buildSubagents(source, id, nextSeen)
+    });
   }
-  if (scenario.tagByPalette === true) {
-    fixture = {
-      workspaces: fixture.workspaces.map((workspace, index) => {
-        const entry = draft.tagPalette[index];
-        const { tagId: _removed, ...rest } = workspace;
-        return entry === void 0 ? rest : { ...rest, tagId: entry.id };
-      })
+  return nodes;
+}
+function buildStatusTree(rootId, rows, source) {
+  const root = rows.get(rootId);
+  if (root?.status === void 0) return void 0;
+  const visit = (entry) => {
+    const children = entry.children.map((child) => rows.get(child.workspaceId)?.status).filter((candidate) => candidate !== void 0).map(visit).filter((child) => child !== void 0).sort((a, b) => a.title.localeCompare(b.title));
+    const sessions = sortSessions(entry.ownSessions).map((session2) => ({
+      ...session2,
+      subagents: source?.includeSubagents === true ? buildSubagents(source, session2.id, /* @__PURE__ */ new Set([session2.id])) : []
+    }));
+    const counts = entry.counts;
+    if (sessions.length === 0 && children.length === 0) return void 0;
+    if (totalCounts(counts) === 0 && children.length === 0) return void 0;
+    const state = primaryState(counts);
+    return {
+      workspaceId: entry.workspaceId,
+      title: rows.get(entry.workspaceId)?.title ?? entry.workspaceId,
+      counts: { ...counts },
+      ...state === void 0 ? {} : { state },
+      sessions,
+      children
     };
+  };
+  return visit(root.status);
+}
+function initialWorkspaceExpanded(depth, collapse) {
+  if (depth === 0) return true;
+  if (collapse === "all") return false;
+  if (collapse === "top-folders") return depth !== 1;
+  return true;
+}
+function initialSubagentGroupExpanded(collapse) {
+  return collapse === "top-folders";
+}
+function flattenStatusTree(tree, overrides = /* @__PURE__ */ new Map(), rootDepth = 0, collapse = "subagents") {
+  const output = [];
+  const visitSubagent = (node, depth) => {
+    const key = "subagent:" + node.id;
+    const hasChildren = node.children.length > 0;
+    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse);
+    output.push({
+      key,
+      kind: "subagent",
+      id: node.id,
+      title: node.title,
+      depth,
+      ...node.state === void 0 ? {} : { state: node.state },
+      subagent: node,
+      hasChildren,
+      expanded: hasChildren && expanded
+    });
+    if (hasChildren && expanded) for (const child of node.children) visitSubagent(child, depth + 1);
+  };
+  const visitSession = (session2, depth) => {
+    const key = "session:" + session2.id;
+    const hasChildren = session2.subagents.length > 0;
+    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse);
+    output.push({
+      key,
+      kind: "session",
+      id: session2.id,
+      title: session2.title,
+      depth,
+      state: session2.state,
+      session: session2,
+      hasChildren,
+      expanded: hasChildren && expanded
+    });
+    if (hasChildren && expanded) for (const subagent2 of session2.subagents) visitSubagent(subagent2, depth + 1);
+  };
+  const visitWorkspace = (node, depth) => {
+    const key = "workspace:" + node.workspaceId;
+    const hasChildren = node.children.length > 0 || node.sessions.length > 0;
+    const expanded = depth === 0 ? overrides.get(key) ?? true : overrides.get(key) ?? initialWorkspaceExpanded(depth, collapse);
+    output.push({
+      key,
+      kind: "workspace",
+      id: node.workspaceId,
+      title: node.title,
+      depth,
+      ...node.state === void 0 ? {} : { state: node.state },
+      counts: node.counts,
+      hasChildren,
+      expanded: hasChildren && expanded
+    });
+    if (!expanded) return;
+    for (const session2 of node.sessions) visitSession(session2, depth + 1);
+    for (const child of node.children) visitWorkspace(child, depth + 1);
+  };
+  visitWorkspace(tree, rootDepth);
+  return output;
+}
+function collectUnreadSubagents(nodes, statuses, archived, output) {
+  for (const node of nodes) {
+    if (!archived.has(node.id) && statuses.get(node.id)?.completionUnread === true) output.push(node.id);
+    collectUnreadSubagents(node.children, statuses, archived, output);
   }
-  const settings = scenarioSettings(id, draft);
-  const model = buildPreviewModel(fixture, settings, scenario.archivedFilter ?? "default");
-  return { model, scenario, settings };
+}
+function collectUnreadSessionIds(tree, statuses, archived) {
+  const output = [];
+  const visit = (node) => {
+    for (const session2 of node.sessions) {
+      if (!archived.has(session2.id) && statuses.get(session2.id)?.completionUnread === true) output.push(session2.id);
+      collectUnreadSubagents(session2.subagents, statuses, archived, output);
+    }
+    for (const child of node.children) visit(child);
+  };
+  visit(tree);
+  return output;
 }
 
-// src/client/ui/workspace/preview-frame.tsx
-var import_react16 = __toESM(require("react"), 1);
-function PreviewFrame(props) {
-  const classes = "wvt-preview-frame is-" + props.variant + (props.muted === true ? " is-muted" : "") + (props.className === void 0 ? "" : " " + props.className);
-  const inertProps = props.inert === true ? { inert: true } : {};
-  return /* @__PURE__ */ import_react16.default.createElement(
-    "div",
-    {
-      className: classes,
-      "data-wvt-preview": props.previewId,
-      role: props.role,
-      "aria-label": props.ariaLabel,
-      ...inertProps
-    },
-    /* @__PURE__ */ import_react16.default.createElement("div", { className: "wvt-preview-frame-stage" }, props.children)
-  );
-}
-
-// src/client/ui/workspace/workspace-preview.tsx
-var import_react22 = __toESM(require("react"), 1);
+// src/client/ui/CommentPopover.tsx
+var import_react27 = __toESM(require("react"), 1);
 
 // src/client/ui/CommentCard.tsx
-var import_react20 = __toESM(require("react"), 1);
+var import_react26 = __toESM(require("react"), 1);
 
 // src/client/ui/CommentContent.tsx
-var import_react18 = __toESM(require("react"), 1);
+var import_react24 = __toESM(require("react"), 1);
 
 // src/client/ui/markdown/markdown.ts
-var import_react17 = __toESM(require("react"), 1);
+var import_react23 = __toESM(require("react"), 1);
 
 // node_modules/marked/lib/marked.esm.js
 function X() {
@@ -10098,9 +12178,9 @@ var lookupSymbol = function lookupSymbol2(value, fontName, mode) {
   };
 };
 var makeSymbol = function makeSymbol2(value, fontName, mode, options, classes) {
-  var lookup = lookupSymbol(value, fontName, mode);
-  var metrics = lookup.metrics;
-  value = lookup.value;
+  var lookup2 = lookupSymbol(value, fontName, mode);
+  var metrics = lookup2.metrics;
+  value = lookup2.value;
   var symbolNode;
   if (metrics) {
     var italic2 = metrics.italic;
@@ -10402,9 +12482,9 @@ var makeVList = function makeVList2(params, options) {
   vtable.depth = -minPos;
   return vtable;
 };
-var makeGlue = (measurement, options) => {
+var makeGlue = (measurement2, options) => {
   var rule = makeSpan(["mspace"], [], options);
-  var size = calculateSize(measurement, options);
+  var size = calculateSize(measurement2, options);
   rule.style.marginRight = makeEm(size);
   return rule;
 };
@@ -19970,7 +22050,7 @@ var katex = {
 
 // src/client/ui/markdown/markdown.ts
 var parsingKatex = katex;
-var h2 = import_react17.default.createElement;
+var h2 = import_react23.default.createElement;
 function safeHref(href) {
   if (href === void 0 || href === null) return void 0;
   const trimmed = href.trim();
@@ -20017,7 +22097,7 @@ function domToReact(node, key) {
     else props[attribute.name] = attribute.value;
   }
   const children = [...element.childNodes].map((child, index) => domToReact(child, key + "-" + index));
-  return children.length === 0 ? import_react17.default.createElement(element.localName, props) : import_react17.default.createElement(element.localName, props, ...children);
+  return children.length === 0 ? import_react23.default.createElement(element.localName, props) : import_react23.default.createElement(element.localName, props, ...children);
 }
 function renderMath(value, displayMode, inline2, key) {
   let html;
@@ -20088,7 +22168,7 @@ function inline(tokens, prefix) {
 function inlineToken(token, key) {
   switch (token.type) {
     case "text":
-      return token.tokens === void 0 ? inlineText(token) : h2(import_react17.default.Fragment, { key }, inline(token.tokens, key));
+      return token.tokens === void 0 ? inlineText(token) : h2(import_react23.default.Fragment, { key }, inline(token.tokens, key));
     case "escape":
       return inlineText(token);
     case "strong":
@@ -20189,25 +22269,25 @@ function CommentMarkdown(props) {
 // src/client/ui/CommentContent.tsx
 function CommentContent(props) {
   const className = props.className === void 0 ? "" : " " + props.className;
-  return props.markdown ? /* @__PURE__ */ import_react18.default.createElement("div", { className: "wvt-comment-read" + className }, /* @__PURE__ */ import_react18.default.createElement(CommentMarkdown, { text: props.text })) : /* @__PURE__ */ import_react18.default.createElement("div", { className: "wvt-comment-text" + className }, props.text);
+  return props.markdown ? /* @__PURE__ */ import_react24.default.createElement("div", { className: "wvt-comment-read" + className }, /* @__PURE__ */ import_react24.default.createElement(CommentMarkdown, { text: props.text })) : /* @__PURE__ */ import_react24.default.createElement("div", { className: "wvt-comment-text" + className }, props.text);
 }
 
 // src/client/ui/ConfirmDeleteButton.tsx
-var import_react19 = __toESM(require("react"), 1);
+var import_react25 = __toESM(require("react"), 1);
 function ConfirmDeleteButton(props) {
   const { t, onConfirm } = props;
-  const [confirming, setConfirming] = (0, import_react19.useState)(false);
-  const cancelRef = (0, import_react19.useRef)(null);
-  const deleteRef = (0, import_react19.useRef)(null);
-  const restoreFocus = (0, import_react19.useRef)(false);
-  (0, import_react19.useEffect)(() => {
+  const [confirming, setConfirming] = (0, import_react25.useState)(false);
+  const cancelRef = (0, import_react25.useRef)(null);
+  const deleteRef = (0, import_react25.useRef)(null);
+  const restoreFocus = (0, import_react25.useRef)(false);
+  (0, import_react25.useEffect)(() => {
     if (confirming) cancelRef.current?.focus();
     else if (restoreFocus.current) {
       restoreFocus.current = false;
       deleteRef.current?.focus();
     }
   }, [confirming]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react25.useEffect)(() => {
     if (!confirming) return;
     const onKey = (event) => {
       if (event.key !== "Escape") return;
@@ -20220,7 +22300,7 @@ function ConfirmDeleteButton(props) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [confirming]);
   if (!confirming) {
-    return /* @__PURE__ */ import_react19.default.createElement(
+    return /* @__PURE__ */ import_react25.default.createElement(
       Button,
       {
         ref: deleteRef,
@@ -20232,7 +22312,7 @@ function ConfirmDeleteButton(props) {
       t("note.delete")
     );
   }
-  return /* @__PURE__ */ import_react19.default.createElement("span", { className: "wvt-confirm-delete", role: "group", "aria-label": t("note.deleteConfirm") }, /* @__PURE__ */ import_react19.default.createElement("span", { className: "wvt-confirm-text" }, t("note.deleteConfirm")), /* @__PURE__ */ import_react19.default.createElement(
+  return /* @__PURE__ */ import_react25.default.createElement("span", { className: "wvt-confirm-delete", role: "group", "aria-label": t("note.deleteConfirm") }, /* @__PURE__ */ import_react25.default.createElement("span", { className: "wvt-confirm-text" }, t("note.deleteConfirm")), /* @__PURE__ */ import_react25.default.createElement(
     Button,
     {
       ref: cancelRef,
@@ -20245,14 +22325,14 @@ function ConfirmDeleteButton(props) {
       }
     },
     t("note.cancel")
-  ), /* @__PURE__ */ import_react19.default.createElement(
+  ), /* @__PURE__ */ import_react25.default.createElement(
     Button,
     {
       variant: "danger",
       size: "sm",
       tabIndex: props.tabIndex,
       onClick: () => {
-        onConfirm();
+        void onConfirm();
       }
     },
     t("note.delete")
@@ -20261,19 +22341,39 @@ function ConfirmDeleteButton(props) {
 
 // src/client/ui/CommentCard.tsx
 function CloseGlyph() {
-  return /* @__PURE__ */ import_react20.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react20.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
+  return /* @__PURE__ */ import_react26.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react26.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
 }
 function CommentCard(props) {
   const { row, t, markdown, variant = "popover" } = props;
+  const [deleting, setDeleting] = (0, import_react26.useState)(false);
+  const [failed, setFailed] = (0, import_react26.useState)(false);
   if (row.note === void 0) return null;
-  return /* @__PURE__ */ import_react20.default.createElement(
+  const confirmDelete = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    setFailed(false);
+    try {
+      const result = await props.onDelete?.();
+      if (result === false) setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setDeleting(false);
+    }
+  };
+  return /* @__PURE__ */ import_react26.default.createElement(
     "div",
     {
       className: "wvt-comment-card is-" + variant + (props.preview === true ? " is-preview" : ""),
       "data-wvt-comment-card": "",
-      "data-variant": variant
+      "data-variant": variant,
+      onContextMenu: props.preview === true || props.contextEdit !== true || props.onEdit === void 0 ? void 0 : (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        props.onEdit?.();
+      }
     },
-    /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-card-head" }, /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-comment-card-title" }, t("note.title")), /* @__PURE__ */ import_react20.default.createElement(
+    /* @__PURE__ */ import_react26.default.createElement("div", { className: "wvt-comment-card-head" }, /* @__PURE__ */ import_react26.default.createElement("span", { className: "wvt-comment-card-title" }, t("note.title")), /* @__PURE__ */ import_react26.default.createElement(
       "button",
       {
         type: "button",
@@ -20282,17 +22382,18 @@ function CommentCard(props) {
         tabIndex: props.preview === true ? -1 : void 0,
         onClick: props.onClose
       },
-      /* @__PURE__ */ import_react20.default.createElement(CloseGlyph, null)
+      /* @__PURE__ */ import_react26.default.createElement(CloseGlyph, null)
     )),
-    /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-card-body" }, /* @__PURE__ */ import_react20.default.createElement(CommentContent, { text: row.note.text, markdown }), row.note.updatedAt > 0 ? /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-meta" }, t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") })) : null),
-    /* @__PURE__ */ import_react20.default.createElement("div", { className: "wvt-comment-card-foot" }, /* @__PURE__ */ import_react20.default.createElement(
+    /* @__PURE__ */ import_react26.default.createElement("div", { className: "wvt-comment-card-body" }, /* @__PURE__ */ import_react26.default.createElement(CommentContent, { text: row.note.text, markdown }), row.note.updatedAt > 0 ? /* @__PURE__ */ import_react26.default.createElement("div", { className: "wvt-comment-meta" }, t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") })) : null),
+    failed ? /* @__PURE__ */ import_react26.default.createElement("div", { className: "wvt-comment-error", role: "alert" }, t("note.deleteFailed")) : null,
+    /* @__PURE__ */ import_react26.default.createElement("div", { className: "wvt-comment-card-foot" }, /* @__PURE__ */ import_react26.default.createElement(
       ConfirmDeleteButton,
       {
         t,
         ...props.preview === true ? { tabIndex: -1 } : {},
-        onConfirm: () => props.onDelete?.()
+        onConfirm: confirmDelete
       }
-    ), /* @__PURE__ */ import_react20.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react20.default.createElement(
+    ), /* @__PURE__ */ import_react26.default.createElement("span", { className: "wvt-modal-spacer" }), props.onDownload === void 0 || props.preview === true ? null : /* @__PURE__ */ import_react26.default.createElement(Button, { variant: "ghost", size: "sm", onClick: props.onDownload }, t("note.download")), /* @__PURE__ */ import_react26.default.createElement(
       Button,
       {
         variant: "outline",
@@ -20301,7 +22402,7 @@ function CommentCard(props) {
         onClick: props.onEdit
       },
       t("note.edit")
-    ), variant === "dialog" ? /* @__PURE__ */ import_react20.default.createElement(
+    ), variant === "dialog" ? /* @__PURE__ */ import_react26.default.createElement(
       Button,
       {
         variant: "ghost",
@@ -20314,381 +22415,729 @@ function CommentCard(props) {
   );
 }
 
-// src/client/ui/stock/workspace-icons.tsx
-var import_react21 = __toESM(require("react"), 1);
-function FolderCloseIcon(props) {
-  const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M1.50439 3.11059C1.50439 2.55831 1.95211 2.1106 2.50439 2.1106H5.43389C5.67773 2.1106 5.91318 2.19969 6.09593 2.36113L7.71649 3.79265C7.89924 3.95409 8.1347 4.04319 8.3785 4.04319H13.4958C14.0481 4.04319 14.4958 4.4909 14.4958 5.04319V12.8894C14.4958 13.4417 14.0481 13.8894 13.4958 13.8894H2.50439C1.95211 13.8894 1.50439 13.4417 1.50439 12.8894V4.04319V3.11059Z", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M3.63501 7.66614H12.3647", stroke: "currentColor" }));
-}
-function FolderOpenIcon(props) {
-  const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M2.55912 7.93683C2.67584 7.49906 3.0723 7.19446 3.52536 7.19446H13.6491C14.3061 7.19446 14.7846 7.81725 14.6153 8.45209L13.4411 12.856C13.3244 13.2938 12.9279 13.5984 12.4748 13.5984H2.35113C1.69411 13.5984 1.21562 12.9756 1.38489 12.3407L2.55912 7.93683Z", fill: "currentColor", opacity: 0.16 }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M13.6491 6.69446C14.6346 6.69453 15.3522 7.62895 15.0983 8.58118L13.9245 12.9845C13.7494 13.6412 13.1539 14.0988 12.4743 14.0988H2.35126C1.36574 14.0988 0.648153 13.1643 0.902044 12.212L2.07587 7.80774C2.25102 7.15128 2.84567 6.69455 3.52509 6.69446H13.6491ZM3.52509 7.69446C3.29865 7.69455 3.10004 7.84674 3.04169 8.06555L1.86786 12.4698C1.78345 12.7872 2.02285 13.0988 2.35126 13.0988H12.4743C12.7007 13.0988 12.8992 12.9463 12.9577 12.7277L14.1325 8.32336C14.2171 8.00598 13.9776 7.69453 13.6491 7.69446H3.52509Z", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M4.7666 1.90137C5.13227 1.90144 5.48571 2.03525 5.75977 2.27734L7.27246 3.61328C7.36379 3.69382 7.48174 3.73828 7.60352 3.73828H12.3994C13.2276 3.73841 13.8993 4.41005 13.8994 5.23828V6.7168C13.8183 6.70327 13.735 6.69436 13.6494 6.69434H12.8994V5.23828C12.8993 4.96233 12.6754 4.73841 12.3994 4.73828H7.60352C7.23781 4.73828 6.88446 4.60438 6.61035 4.3623L5.09766 3.02637C5.00636 2.94576 4.88838 2.90144 4.7666 2.90137H2.0498C1.77366 2.90137 1.5498 3.12523 1.5498 3.40137V9.78223L0.902344 12.2119C0.648452 13.1642 1.36604 14.0986 2.35156 14.0986H2.0498C1.2214 14.0986 0.549838 13.427 0.549805 12.5986V3.40137C0.549805 2.57294 1.22138 1.90137 2.0498 1.90137H4.7666Z", fill: "currentColor" }));
-}
-function ChevronRightIcon(props) {
-  const size = props.size ?? 14;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M5.5 4.5C5.5 4.40714 5.52586 4.31612 5.57467 4.23713C5.62349 4.15815 5.69334 4.09431 5.77639 4.05279C5.85945 4.01126 5.95242 3.99368 6.0449 4.00202C6.13738 4.01036 6.22572 4.04429 6.3 4.1L10.967 7.6C11.0291 7.64657 11.0795 7.70697 11.1142 7.77639C11.1489 7.84582 11.167 7.92238 11.167 8C11.167 8.07762 11.1489 8.15418 11.1142 8.22361C11.0795 8.29303 11.0291 8.35343 10.967 8.4L6.3 11.9C6.22572 11.9557 6.13738 11.9896 6.0449 11.998C5.95242 12.0063 5.85945 11.9887 5.77639 11.9472C5.69334 11.9057 5.62349 11.8419 5.57467 11.7629C5.52586 11.6839 5.5 11.5929 5.5 11.5V4.5Z", fill: "currentColor" }));
-}
-function SearchIcon(props) {
-  const size = props.size ?? 14;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M6.58727 11.8586C9.55061 11.8586 11.9529 9.45637 11.9529 6.49304C11.9529 3.5297 9.55061 1.12744 6.58727 1.12744C3.62394 1.12744 1.22168 3.5297 1.22168 6.49304C1.22168 9.45637 3.62394 11.8586 6.58727 11.8586Z", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M10.2991 10.3933L14.7783 14.8725", stroke: "currentColor" }));
-}
-function SlidersIcon(props) {
-  const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M1.5 5H8.5M11.5 5H14.5M1.5 11H4.5M7.5 11H14.5", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "10", cy: "5", r: "1.5", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "6", cy: "11", r: "1.5", stroke: "currentColor" }));
-}
-function ProjectAddIcon(props) {
-  const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", strokeWidth: 1, "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("path", { d: "M5.54492 2.06738C5.91034 2.06754 6.26318 2.20149 6.53711 2.44336L7.94043 3.68164V4.7998C7.71462 4.74105 7.50367 4.63139 7.32617 4.47461L5.87598 3.19238C5.78477 3.11185 5.66658 3.06754 5.54492 3.06738H2.94922C2.67322 3.06738 2.44946 3.29145 2.44922 3.56738V12.4326C2.44927 12.7087 2.67311 12.9326 2.94922 12.9326H12.9326C13.2086 12.9325 13.4326 12.7086 13.4326 12.4326V8.53613H14.4326V12.4326C14.4326 13.2609 13.7609 13.9325 12.9326 13.9326H2.94922C2.12083 13.9326 1.44927 13.261 1.44922 12.4326V3.56738C1.44946 2.73916 2.12094 2.06738 2.94922 2.06738H5.54492Z", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M9.75977 4.50208H14.5509", stroke: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("path", { d: "M12.1492 6.89758L12.1492 2.10642", stroke: "currentColor" }));
-}
-function MoreIcon(props) {
-  const size = props.size ?? 16;
-  return /* @__PURE__ */ import_react21.default.createElement("svg", { width: size, height: size, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "3.5", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "8", cy: "8", r: "1.1", fill: "currentColor" }), /* @__PURE__ */ import_react21.default.createElement("circle", { cx: "12.5", cy: "8", r: "1.1", fill: "currentColor" }));
+// src/client/ui/CommentPopover.tsx
+function CommentPopover(props) {
+  const { row, t, markdown, anchor, layout, onClose, onEdit, onDelete } = props;
+  return /* @__PURE__ */ import_react27.default.createElement(
+    MenuCard,
+    {
+      anchor,
+      gap: 6,
+      role: "dialog",
+      ariaLabel: t("note.title"),
+      className: "wvt-popover-comment",
+      resizable: true,
+      surfaceId: "comment-popover",
+      ...layout === void 0 ? {} : { layout },
+      defaultSize: { width: 340, height: 280 },
+      minWidth: 240,
+      minHeight: 180,
+      resizeLabel: t("common.resize"),
+      onClose
+    },
+    /* @__PURE__ */ import_react27.default.createElement(
+      CommentCard,
+      {
+        row,
+        t,
+        markdown,
+        variant: "popover",
+        contextEdit: props.contextEdit === true,
+        onEdit,
+        onDelete,
+        ...props.onDownload === void 0 ? {} : { onDownload: props.onDownload },
+        onClose
+      }
+    )
+  );
 }
 
-// src/client/ui/workspace/metrics.ts
-var WORKSPACE_VIEW_METRICS = Object.freeze({
-  rowHeight: 32,
-  titleSize: 14,
-  titleLine: 20,
-  leadingWidth: 16,
-  leadingHeight: 20,
-  rowGap: 2,
-  groupGap: 4,
-  rowPadding: 12,
-  labelGap: 6,
-  paintInset: 3,
-  indent: 12,
-  headerHeight: 36,
-  headerLabelSize: 14,
-  headerLabelLine: 20,
-  headerButton: 28,
-  panelPaddingBlock: 6,
-  panelPaddingInline: 8,
-  panelWidth: 300
-});
+// src/client/ui/CommentsDialog.tsx
+var import_react30 = __toESM(require("react"), 1);
 
-// src/client/ui/workspace/workspace-preview.tsx
-var METRICS_STYLE = {
-  "--wvt-wp-row-height": `${WORKSPACE_VIEW_METRICS.rowHeight}px`,
-  "--wvt-wp-title-size": `${WORKSPACE_VIEW_METRICS.titleSize}px`,
-  "--wvt-wp-title-line": `${WORKSPACE_VIEW_METRICS.titleLine}px`,
-  "--wvt-wp-leading-width": `${WORKSPACE_VIEW_METRICS.leadingWidth}px`,
-  "--wvt-wp-leading-height": `${WORKSPACE_VIEW_METRICS.leadingHeight}px`,
-  "--wvt-wp-row-gap": `${WORKSPACE_VIEW_METRICS.rowGap}px`,
-  "--wvt-wp-group-gap": `${WORKSPACE_VIEW_METRICS.groupGap}px`,
-  "--wvt-wp-row-padding": `${WORKSPACE_VIEW_METRICS.rowPadding}px`,
-  "--wvt-wp-label-gap": `${WORKSPACE_VIEW_METRICS.labelGap}px`,
-  "--wvt-wp-paint-inset": `${WORKSPACE_VIEW_METRICS.paintInset}px`,
-  "--wvt-wp-indent-step": `${WORKSPACE_VIEW_METRICS.indent}px`,
-  "--wvt-wp-header-height": `${WORKSPACE_VIEW_METRICS.headerHeight}px`,
-  "--wvt-wp-header-label-size": `${WORKSPACE_VIEW_METRICS.headerLabelSize}px`,
-  "--wvt-wp-header-label-line": `${WORKSPACE_VIEW_METRICS.headerLabelLine}px`,
-  "--wvt-wp-header-button": `${WORKSPACE_VIEW_METRICS.headerButton}px`,
-  "--wvt-wp-panel-padding-block": `${WORKSPACE_VIEW_METRICS.panelPaddingBlock}px`,
-  "--wvt-wp-panel-padding-inline": `${WORKSPACE_VIEW_METRICS.panelPaddingInline}px`,
-  "--wvt-wp-panel-width": `${WORKSPACE_VIEW_METRICS.panelWidth}px`
-};
-function sessionState(model, session2) {
-  const status = model.tree.statuses.get(session2.id);
-  const subagents = runningSubagentCount(model.tree, session2.id);
-  return sessionActivity(status, session2.state === "ongoing", subagents, true).state ?? "idle";
+// src/client/ui/CommentEditor.tsx
+var import_react28 = __toESM(require("react"), 1);
+
+// src/client/domain/comment-file.ts
+var ALLOWED_EXTENSIONS = /\.(?:md|markdown|txt)$/i;
+function isAcceptedCommentFilename(name) {
+  return ALLOWED_EXTENSIONS.test(name.trim());
 }
-function WorkspacePreview(props) {
-  const { model, settings, t, actions, selectedId, onSelectRow, interactive = false, showHeader = true } = props;
-  const graph = (0, import_react22.useMemo)(() => buildGraph(model.tree.workspaces), [model.tree.workspaces]);
-  const fixtureById = (0, import_react22.useMemo)(() => new Map(model.fixture.workspaces.map((workspace) => [workspace.id, workspace])), [model.fixture.workspaces]);
-  const archivedFilter = model.tree.view.archivedFilter;
-  const policy = viewPolicy(model.tree.view.groupBy);
-  function renderSession(workspace, row, session2) {
-    const visible = archivedFilter === "show" || archivedFilter === "only" ? true : !session2.archived;
-    if (!visible) return null;
-    if (archivedFilter === "only" && !session2.archived) return null;
-    const state = sessionState(model, session2);
-    const selected = selectedId === `session:${session2.id}`;
-    const style = { "--wvt-wp-indent": `${row.depth * WORKSPACE_VIEW_METRICS.indent}px` };
-    return /* @__PURE__ */ import_react22.default.createElement(
-      "div",
-      {
-        key: session2.id,
-        className: "wvt-wp-row wvt-wp-session-row" + (selected ? " is-selected" : "") + (session2.archived ? " is-archived" : ""),
-        style,
-        "data-row-key": `session:${session2.id}`,
-        "data-wvt-session": session2.id,
-        "data-state": state,
-        role: "treeitem",
-        "aria-selected": selected,
-        tabIndex: 0,
-        onClick: () => onSelectRow?.(`session:${session2.id}`)
-      },
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-slot", "aria-hidden": "true" }, state === "idle" ? null : /* @__PURE__ */ import_react22.default.createElement(StateDot, { state })),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-title" }, session2.title),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-rest" }, model.sessionTimes.get(session2.id) ?? session2.time)
-    );
+function validateCommentFileBytes(bytes, name, maxChars) {
+  if (!isAcceptedCommentFilename(name)) return { ok: false, error: "type" };
+  if (bytes.byteLength > commentByteLimit(maxChars)) return { ok: false, error: "size" };
+  let decoded;
+  try {
+    decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return { ok: false, error: "encoding" };
   }
-  function renderWorkspace(workspace) {
-    const row = model.projection.rows.get(workspace.workspaceId);
-    if (row === void 0 || row.hidden) return null;
-    const source = fixtureById.get(workspace.workspaceId);
-    if (source === void 0) return null;
-    const children = graph.children.get(workspace.workspaceId) ?? [];
-    const childOrder = model.projection.order.get(workspace.workspaceId) ?? children.map((child) => child.workspaceId);
-    const orderedChildren = childOrder.map((id) => graph.byId.get(id)).filter((child) => child !== void 0);
-    const selected = selectedId === row.id;
-    const menuOpen = props.menuOpenId === row.id;
-    const collapsed = props.collapsedIds?.has(workspace.workspaceId) === true;
-    const collapsible = props.onToggleCollapse !== void 0;
-    const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== void 0;
-    const style = {
-      "--wvt-wp-indent": `${row.depth * WORKSPACE_VIEW_METRICS.indent}px`
-    };
-    const classes = "wvt-wp-row wvt-wp-project-row" + (selected ? " is-selected" : "") + (menuOpen ? " is-menu-open" : "") + (hasMenu ? " wvt-wp-has-actions" : "") + (row.dim ? " wvt-dim" : "");
-    const subagentCount = row.status?.subagentCount ?? 0;
-    return /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-group", key: workspace.workspaceId, "data-wvt-workspace": workspace.workspaceId }, /* @__PURE__ */ import_react22.default.createElement(
-      "div",
-      {
-        className: classes,
-        style,
-        "data-row-key": `workspace:${workspace.workspaceId}`,
-        "data-wvt-row": "",
-        "data-wvt-color": row.colorId,
-        "data-wvt-color-glyph": row.colorId !== void 0 && row.colorGlyph === true ? "" : void 0,
-        "data-wvt-color-title": row.colorId !== void 0 && row.colorTitle === true ? "" : void 0,
-        role: "treeitem",
-        "aria-expanded": !collapsed,
-        "aria-selected": selected,
-        tabIndex: 0,
-        onClick: () => onSelectRow?.(row.id)
-      },
-      /* @__PURE__ */ import_react22.default.createElement(
-        "button",
-        {
-          type: "button",
-          className: "wvt-wp-toggle",
-          "data-wvt-collapse": workspace.workspaceId,
-          "aria-label": t(collapsed ? "preview.expand" : "preview.collapse", { title: row.title }),
-          "aria-expanded": !collapsed,
-          tabIndex: collapsible ? 0 : -1,
-          onClick: (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onToggleCollapse?.(workspace.workspaceId);
-          }
-        },
-        /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-slot wvt-wp-folder" + (selected ? " is-active" : ""), "aria-hidden": "true" }, collapsed ? /* @__PURE__ */ import_react22.default.createElement(FolderCloseIcon, null) : /* @__PURE__ */ import_react22.default.createElement(FolderOpenIcon, null)),
-        /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-slot wvt-wp-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement(ChevronRightIcon, null))
-      ),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-projectText" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-title" }, row.title)),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-resting", "data-wvt-resting": true }, /* @__PURE__ */ import_react22.default.createElement(RowRestingWidgets, { row, settings, t, actions })),
-      hasMenu ? /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-rowActions" }, /* @__PURE__ */ import_react22.default.createElement(
-        "button",
-        {
-          type: "button",
-          className: "wvt-wp-menu-button",
-          "data-wvt-workspace-menu": row.id,
-          "aria-label": t("preview.actions"),
-          "aria-haspopup": "menu",
-          onClick: (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onOpenMenu?.(row.id, event.currentTarget);
-          }
-        },
-        /* @__PURE__ */ import_react22.default.createElement(MoreIcon, { size: 14 })
-      ), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-actions", "data-wvt-actions": true }, /* @__PURE__ */ import_react22.default.createElement(RowActionWidgets, { row, settings, t, actions }))) : null
-    ), collapsed ? null : /* @__PURE__ */ import_react22.default.createElement(import_react22.default.Fragment, null, props.commentPreview === true && row.note !== void 0 ? /* @__PURE__ */ import_react22.default.createElement(
-      "div",
-      {
-        className: "wvt-wp-comment-preview is-" + settings.commentDisplay,
-        style,
-        "data-wvt-preview-comment": settings.commentDisplay
-      },
-      /* @__PURE__ */ import_react22.default.createElement(
-        CommentCard,
-        {
-          row,
-          t,
-          markdown: settings.commentMarkdown,
-          variant: settings.commentDisplay === "dialog" ? "dialog" : "popover",
-          preview: true
-        }
-      )
-    ) : null, props.calloutSubagents === true && subagentCount > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-callout", style, "data-wvt-preview-callout": "subagents" }, /* @__PURE__ */ import_react22.default.createElement(StateDot, { state: "ongoing", size: 10 }), /* @__PURE__ */ import_react22.default.createElement("span", null, subagentLine(t, subagentCount).label)) : null, policy.nest && orderedChildren.length > 0 ? /* @__PURE__ */ import_react22.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2))));
+  if (decoded.startsWith("\uFEFF")) decoded = decoded.slice(1);
+  const validation = validateCommentText(decoded, maxChars);
+  if (!validation.ok) {
+    if (validation.issues.includes("empty")) return { ok: false, error: "empty", issues: validation.issues };
+    if (validation.issues.includes("overLimit")) return { ok: false, error: "overLimit", issues: validation.issues };
+    if (validation.issues.includes("control")) return { ok: false, error: "control", issues: validation.issues };
+    return { ok: false, error: "byteLimit", issues: validation.issues };
   }
-  const rootOrder = model.projection.order.get(ROOT_ORDER_KEY) ?? graph.roots.map((workspace) => workspace.workspaceId);
-  const roots = rootOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
-  const listOrder = model.projection.order.get(LIST_ORDER_KEY) ?? graph.items.map((workspace) => workspace.workspaceId);
-  const listWorkspaces = listOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
-  const flat = model.tree.view.groupBy === "flat";
-  const flatSessions = model.fixture.workspaces.flatMap((workspace) => workspace.sessions.map((session2) => ({ workspace, session: session2 }))).filter(({ session: session2 }) => archivedFilter === "show" ? true : archivedFilter === "only" ? session2.archived : !session2.archived);
-  return /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp" + (props.className === void 0 ? "" : " " + props.className), style: METRICS_STYLE, "data-wvt-preview-host": true, "data-wvt-preview-view": model.viewMode }, showHeader ? /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-header", "data-wvt-preview-header": true }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-heading" }, t(flat ? "preview.headingSessions" : "preview.heading")), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-actions", "aria-hidden": "true" }, /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SearchIcon, { size: 14 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(SlidersIcon, { size: 16 })), /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-head-button" }, /* @__PURE__ */ import_react22.default.createElement(ProjectAddIcon, { size: 16 })))) : null, /* @__PURE__ */ import_react22.default.createElement("div", { className: "wvt-wp-body", role: flat ? "list" : "tree" }, flat ? flatSessions.map(({ session: session2 }) => {
-    const selected = selectedId === `session:${session2.id}`;
-    const state = sessionState(model, session2);
-    return /* @__PURE__ */ import_react22.default.createElement(
-      "div",
-      {
-        key: session2.id,
-        className: "wvt-wp-row wvt-wp-session-row wvt-wp-flat-session-row" + (selected ? " is-selected" : "") + (session2.archived ? " is-archived" : ""),
-        "data-row-key": `session:${session2.id}`,
-        "data-wvt-session": session2.id,
-        "data-state": state,
-        role: "listitem",
-        "aria-selected": selected,
-        tabIndex: 0,
-        onClick: () => onSelectRow?.(`session:${session2.id}`)
-      },
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-slot", "aria-hidden": "true" }, state === "idle" ? null : /* @__PURE__ */ import_react22.default.createElement(StateDot, { state })),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-title" }, session2.title),
-      /* @__PURE__ */ import_react22.default.createElement("span", { className: "wvt-wp-session-rest" }, model.sessionTimes.get(session2.id) ?? session2.time)
-    );
-  }) : (policy.nest ? roots : listWorkspaces).map((workspace) => renderWorkspace(workspace))));
+  return { ok: true, text: validation.value };
 }
 
-// src/client/ui/popovers/StatusTree.tsx
-var import_react23 = __toESM(require("react"), 1);
+// src/client/adapters/comment-files.ts
+var COMMENT_FILE_ACCEPT = ".md,.markdown,.txt,text/markdown,text/plain";
+async function readCommentFile(file, maxChars) {
+  if (!isAcceptedCommentFilename(file.name)) return { ok: false, error: "type" };
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return validateCommentFileBytes(bytes, file.name, maxChars);
+  } catch {
+    return { ok: false, error: "encoding" };
+  }
+}
+async function readDroppedCommentFiles(files, maxChars) {
+  const list = files === null || files === void 0 ? [] : Array.from(files);
+  if (list.length === 0) return { ok: false, error: "empty" };
+  if (list.length > 1) return { ok: false, error: "multiple" };
+  return readCommentFile(list[0], maxChars);
+}
 
-// src/client/domain/status-tree.ts
-var STATE_ORDER = { warning: 0, error: 1, done: 2, ongoing: 3 };
-function sortSessions(sessions) {
-  return [...sessions].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state] || a.title.localeCompare(b.title));
-}
-function sessionTitle(title) {
-  return title?.trim() || "Untitled session";
-}
-function buildSubagents(source, parentId, seen) {
-  const ids = source.tree.projectionsBySession.get(parentId)?.subagentIds ?? [];
-  const nodes = [];
-  for (const id of ids) {
-    if (seen.has(id) || source.tree.archivedSessionIds.has(id)) continue;
-    const summary = source.tree.sessions.get(id);
-    const activity = sessionActivity(
-      source.tree.statuses.get(id),
-      summary?.running,
-      runningSubagentCount(source.tree, id),
-      true
-    );
-    const nextSeen = new Set(seen);
-    nextSeen.add(id);
-    nodes.push({
-      id,
-      title: sessionTitle(summary?.title),
-      ...activity.state === void 0 ? {} : { state: activity.state },
-      runningChildren: activity.subagentCount,
-      children: buildSubagents(source, id, nextSeen)
-    });
+// src/client/domain/markdown-highlight.ts
+var INLINE_PATTERN = /(`+[^`\n]*`+)|(\*\*[^*\n]+\*\*|__[^_\n]+__)|(\*[^*\n]+\*|_[^_\n]+_)|(\[[^\]\n]*\]\([^)\n]+\))/g;
+function inlineTokens(line) {
+  const tokens = [];
+  let index = 0;
+  let match;
+  INLINE_PATTERN.lastIndex = 0;
+  while ((match = INLINE_PATTERN.exec(line)) !== null) {
+    if (match.index > index) tokens.push({ kind: "plain", text: line.slice(index, match.index) });
+    const text2 = match[0];
+    const kind = match[1] !== void 0 ? "inlineCode" : match[2] !== void 0 ? "bold" : match[3] !== void 0 ? "italic" : "link";
+    tokens.push({ kind, text: text2 });
+    index = match.index + text2.length;
   }
-  return nodes;
+  if (index < line.length) tokens.push({ kind: "plain", text: line.slice(index) });
+  return tokens;
 }
-function buildStatusTree(rootId, rows, source) {
-  const root = rows.get(rootId);
-  if (root?.status === void 0) return void 0;
-  const visit = (entry) => {
-    const children = entry.children.map((child) => rows.get(child.workspaceId)?.status).filter((candidate) => candidate !== void 0).map(visit).filter((child) => child !== void 0).sort((a, b) => a.title.localeCompare(b.title));
-    const sessions = sortSessions(entry.ownSessions).map((session2) => ({
-      ...session2,
-      subagents: source?.includeSubagents === true ? buildSubagents(source, session2.id, /* @__PURE__ */ new Set([session2.id])) : []
-    }));
-    const counts = entry.counts;
-    if (sessions.length === 0 && children.length === 0) return void 0;
-    if (totalCounts(counts) === 0 && children.length === 0) return void 0;
-    const state = primaryState(counts);
-    return {
-      workspaceId: entry.workspaceId,
-      title: rows.get(entry.workspaceId)?.title ?? entry.workspaceId,
-      counts: { ...counts },
-      ...state === void 0 ? {} : { state },
-      sessions,
-      children
-    };
-  };
-  return visit(root.status);
+function lineKind(line) {
+  if (/^\s{0,3}#{1,6}(\s|$)/.test(line)) return "heading";
+  if (/^\s{0,3}>/.test(line)) return "quote";
+  if (/^\s{0,8}(?:[-*+]|\d+[.)])\s+/.test(line)) return "list";
+  if ((line.match(/\|/g)?.length ?? 0) >= 2 || /^\s*\|.*\|?\s*$/.test(line) && line.includes("|")) return "table";
+  return void 0;
 }
-function initialWorkspaceExpanded(depth, collapse) {
-  if (depth === 0) return true;
-  if (collapse === "all") return false;
-  if (collapse === "top-folders") return depth !== 1;
-  return true;
-}
-function initialSubagentGroupExpanded(collapse) {
-  return collapse === "top-folders";
-}
-function flattenStatusTree(tree, overrides = /* @__PURE__ */ new Map(), rootDepth = 0, collapse = "subagents") {
-  const output = [];
-  const visitSubagent = (node, depth) => {
-    const key = "subagent:" + node.id;
-    const hasChildren = node.children.length > 0;
-    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse);
-    output.push({
-      key,
-      kind: "subagent",
-      id: node.id,
-      title: node.title,
-      depth,
-      ...node.state === void 0 ? {} : { state: node.state },
-      subagent: node,
-      hasChildren,
-      expanded: hasChildren && expanded
-    });
-    if (hasChildren && expanded) for (const child of node.children) visitSubagent(child, depth + 1);
-  };
-  const visitSession = (session2, depth) => {
-    const key = "session:" + session2.id;
-    const hasChildren = session2.subagents.length > 0;
-    const expanded = overrides.get(key) ?? initialSubagentGroupExpanded(collapse);
-    output.push({
-      key,
-      kind: "session",
-      id: session2.id,
-      title: session2.title,
-      depth,
-      state: session2.state,
-      session: session2,
-      hasChildren,
-      expanded: hasChildren && expanded
-    });
-    if (hasChildren && expanded) for (const subagent2 of session2.subagents) visitSubagent(subagent2, depth + 1);
-  };
-  const visitWorkspace = (node, depth) => {
-    const key = "workspace:" + node.workspaceId;
-    const hasChildren = node.children.length > 0 || node.sessions.length > 0;
-    const expanded = depth === 0 ? overrides.get(key) ?? true : overrides.get(key) ?? initialWorkspaceExpanded(depth, collapse);
-    output.push({
-      key,
-      kind: "workspace",
-      id: node.workspaceId,
-      title: node.title,
-      depth,
-      ...node.state === void 0 ? {} : { state: node.state },
-      counts: node.counts,
-      hasChildren,
-      expanded: hasChildren && expanded
-    });
-    if (!expanded) return;
-    for (const session2 of node.sessions) visitSession(session2, depth + 1);
-    for (const child of node.children) visitWorkspace(child, depth + 1);
-  };
-  visitWorkspace(tree, rootDepth);
-  return output;
-}
-function collectUnreadSubagents(nodes, statuses, archived, output) {
-  for (const node of nodes) {
-    if (!archived.has(node.id) && statuses.get(node.id)?.completionUnread === true) output.push(node.id);
-    collectUnreadSubagents(node.children, statuses, archived, output);
-  }
-}
-function collectUnreadSessionIds(tree, statuses, archived) {
-  const output = [];
-  const visit = (node) => {
-    for (const session2 of node.sessions) {
-      if (!archived.has(session2.id) && statuses.get(session2.id)?.completionUnread === true) output.push(session2.id);
-      collectUnreadSubagents(session2.subagents, statuses, archived, output);
+function tokenizeMarkdown(text2) {
+  if (text2 === "") return [];
+  const tokens = [];
+  const lines = text2.match(/[^\n]*\n|[^\n]+$/g) ?? [text2];
+  let fence;
+  for (const line of lines) {
+    const ending = line.endsWith("\n") ? "\n" : "";
+    const content = ending === "" ? line : line.slice(0, -1);
+    const fenceMatch = /^\s{0,3}(```|~~~)/.exec(content);
+    if (fence !== void 0) {
+      tokens.push({ kind: "code", text: line });
+      if (fenceMatch !== null && fenceMatch[1] === fence) fence = void 0;
+      continue;
     }
-    for (const child of node.children) visit(child);
+    if (fenceMatch !== null) {
+      fence = fenceMatch[1];
+      tokens.push({ kind: "fence", text: line });
+      continue;
+    }
+    const kind = lineKind(content);
+    if (kind !== void 0) {
+      tokens.push({ kind, text: content });
+      if (ending !== "") tokens.push({ kind: "plain", text: ending });
+      continue;
+    }
+    const inline2 = inlineTokens(content);
+    if (ending !== "") {
+      if (inline2.length > 0 && inline2[inline2.length - 1].kind === "plain") {
+        inline2[inline2.length - 1] = { kind: "plain", text: inline2[inline2.length - 1].text + ending };
+      } else inline2.push({ kind: "plain", text: ending });
+    }
+    tokens.push(...inline2);
+  }
+  return tokens;
+}
+
+// src/client/ui/CommentEditor.tsx
+var FORMAT_BUTTONS = [
+  { action: "bold", labelKey: "note.formatBold" },
+  { action: "italic", labelKey: "note.formatItalic" },
+  { action: "inlineCode", labelKey: "note.formatInlineCode" },
+  { action: "codeBlock", labelKey: "note.formatCodeBlock" },
+  { action: "link", labelKey: "note.formatLink" },
+  { action: "quote", labelKey: "note.formatQuote" },
+  { action: "bulletList", labelKey: "note.formatBulletList" }
+];
+function FormatIcon(props) {
+  const common = { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true };
+  switch (props.action) {
+    case "bold":
+      return /* @__PURE__ */ import_react28.default.createElement("svg", { ...common }, /* @__PURE__ */ import_react28.default.createElement("path", { d: "M4.5 3.5h4a2.5 2.5 0 0 1 0 5h-4Zm0 5h4.5a2.5 2.5 0 0 1 0 5H4.5Z", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round" }));
+    case "italic":
+      return /* @__PURE__ */ import_react28.default.createElement("svg", { ...common }, /* @__PURE__ */ import_react28.default.createElement("path", { d: "M7 3.5h4.5M4.5 12.5H9M9.2 3.5 6.8 12.5", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" }));
+    case "inlineCode":
+      return /* @__PURE__ */ import_react28.default.createElement("svg", { ...common }, /* @__PURE__ */ import_react28.default.createElement("path", { d: "m6 4.5-3 3.5 3 3.5m4-7 3 3.5-3 3.5", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }));
+    case "codeBlock":
+      return /* @__PURE__ */ import_react28.default.createElement("svg", { ...common }, /* @__PURE__ */ import_react28.default.createElement("rect", { x: "2.5", y: "3", width: "11", height: "10", rx: "1.5", stroke: "currentColor", strokeWidth: "1.4" }), /* @__PURE__ */ import_react28.default.createElement("path", { d: "m6 6.2-1.8 1.8L6 9.8m4-3.6 1.8 1.8L10 9.8", stroke: "currentColor", strokeWidth: "1.3", strokeLinecap: "round", strokeLinejoin: "round" }));
+    case "link":
+      return /* @__PURE__ */ import_react28.default.createElement("svg", { ...common }, /* @__PURE__ */ import_react28.default.createElement("path", { d: "M7 9.2a2.6 2.6 0 0 0 3.7 0l1.9-1.9a2.6 2.6 0 0 0-3.7-3.7l-.8.8M9 6.8a2.6 2.6 0 0 0-3.7 0L3.4 8.7a2.6 2.6 0 0 0 3.7 3.7l.8-.8", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round" }));
+    case "quote":
+      return /* @__PURE__ */ import_react28.default.createElement("svg", { ...common }, /* @__PURE__ */ import_react28.default.createElement("path", { d: "M3.5 7.5c0-2 1.2-3.2 3-3.7v1.7c-.8.3-1.2.8-1.3 1.5h1.3v3.5h-3Zm5.5 0c0-2 1.2-3.2 3-3.7v1.7c-.8.3-1.2.8-1.3 1.5h1.3v3.5H9Z", stroke: "currentColor", strokeWidth: "1.3", strokeLinejoin: "round" }));
+    case "bulletList":
+      return /* @__PURE__ */ import_react28.default.createElement("svg", { ...common }, /* @__PURE__ */ import_react28.default.createElement("circle", { cx: "3.2", cy: "4.5", r: ".9", fill: "currentColor" }), /* @__PURE__ */ import_react28.default.createElement("circle", { cx: "3.2", cy: "8", r: ".9", fill: "currentColor" }), /* @__PURE__ */ import_react28.default.createElement("circle", { cx: "3.2", cy: "11.5", r: ".9", fill: "currentColor" }), /* @__PURE__ */ import_react28.default.createElement("path", { d: "M5.8 4.5h7M5.8 8h7M5.8 11.5h7", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" }));
+    default:
+      return null;
+  }
+}
+function fileErrorKey(error) {
+  switch (error) {
+    case "type":
+      return "note.fileType";
+    case "size":
+    case "byteLimit":
+      return "note.fileSize";
+    case "encoding":
+      return "note.fileEncoding";
+    case "empty":
+      return "note.fileEmpty";
+    case "overLimit":
+      return "note.fileOverLimit";
+    case "control":
+      return "note.fileControl";
+    case "multiple":
+      return "note.fileMultiple";
+  }
+}
+function CommentEditor(props) {
+  const { value, onChange, maxChars, syntaxHighlight, t } = props;
+  const localRef = (0, import_react28.useRef)(null);
+  const inputRef = (0, import_react28.useRef)(null);
+  const highlightRef = (0, import_react28.useRef)(null);
+  const pendingSelection = (0, import_react28.useRef)(void 0);
+  const [composing, setComposing] = (0, import_react28.useState)(false);
+  const [dragging, setDragging] = (0, import_react28.useState)(false);
+  const [pendingFile, setPendingFile] = (0, import_react28.useState)();
+  const [status, setStatus] = (0, import_react28.useState)();
+  const [error, setError] = (0, import_react28.useState)();
+  const validation = validateCommentText(value, maxChars);
+  const count = countGraphemes(value);
+  const tokens = (0, import_react28.useMemo)(() => syntaxHighlight ? tokenizeMarkdown(value) : [], [value, syntaxHighlight]);
+  const textarea = props.textareaRef ?? localRef;
+  (0, import_react28.useEffect)(() => {
+    const selection = pendingSelection.current;
+    if (selection === void 0) return;
+    pendingSelection.current = void 0;
+    const element = textarea.current;
+    if (element === null) return;
+    element.focus();
+    element.setSelectionRange(selection.start, selection.end);
+  }, [value, textarea]);
+  (0, import_react28.useEffect)(() => {
+    if (pendingFile === void 0) return;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setPendingFile(void 0);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [pendingFile]);
+  const applyFormat = (action) => {
+    const element = textarea.current;
+    if (element === null) return;
+    const result = applyMarkdownFormat(value, element.selectionStart, element.selectionEnd, action);
+    pendingSelection.current = { start: result.selectionStart, end: result.selectionEnd };
+    onChange(result.text);
+    setStatus(void 0);
+    setError(void 0);
   };
-  visit(tree);
-  return output;
+  const replaceDraft = (text2, name) => {
+    onChange(text2);
+    setStatus(t("note.fileLoaded", { name }));
+    setError(void 0);
+    pendingSelection.current = { start: text2.length, end: text2.length };
+  };
+  const acceptFile = (result, name) => {
+    if (!result.ok) {
+      setError(t(fileErrorKey(result.error), { max: maxChars }));
+      setStatus(void 0);
+      return;
+    }
+    if (value.trim() !== "") {
+      setPendingFile({ name, text: result.text });
+      setError(void 0);
+      setStatus(void 0);
+      return;
+    }
+    replaceDraft(result.text, name);
+  };
+  const processFiles = async (files) => {
+    const list = files === null || files === void 0 ? [] : Array.from(files);
+    const name = list[0]?.name ?? "";
+    const result = await readDroppedCommentFiles(files, maxChars);
+    acceptFile(result, name);
+  };
+  const requestSave = () => {
+    if (props.onSave === void 0 || !validation.ok) return;
+    props.onSave();
+  };
+  const onKeyDown = (event) => {
+    if (composing) return;
+    const primary = event.ctrlKey || event.metaKey;
+    if (primary) {
+      const key = event.key.toLowerCase();
+      if (key === "s" || key === "enter") {
+        event.preventDefault();
+        requestSave();
+        return;
+      }
+      const shortcut = key === "b" ? "bold" : key === "i" ? "italic" : key === "k" ? "link" : void 0;
+      if (shortcut !== void 0) {
+        event.preventDefault();
+        applyFormat(shortcut);
+      }
+    }
+  };
+  const scrollSync = () => {
+    const textareaElement = textarea.current;
+    const pre = highlightRef.current;
+    if (textareaElement === null || pre === null) return;
+    pre.scrollTop = textareaElement.scrollTop;
+    pre.scrollLeft = textareaElement.scrollLeft;
+  };
+  const showHighlight = syntaxHighlight && !composing;
+  return /* @__PURE__ */ import_react28.default.createElement(
+    "div",
+    {
+      className: "wvt-comment-editor" + (dragging ? " is-dragging" : ""),
+      "data-wvt-comment-editor": true,
+      onDragOver: (event) => {
+        if (event.dataTransfer?.types.includes("Files") !== true) return;
+        event.preventDefault();
+        setDragging(true);
+      },
+      onDragLeave: (event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        setDragging(false);
+      },
+      onDrop: (event) => {
+        event.preventDefault();
+        setDragging(false);
+        void processFiles(event.dataTransfer?.files);
+      }
+    },
+    /* @__PURE__ */ import_react28.default.createElement("div", { className: "wvt-editor-toolbar", role: "toolbar", "aria-label": t("note.toolbar") }, /* @__PURE__ */ import_react28.default.createElement(
+      "select",
+      {
+        className: "wvt-editor-heading",
+        "aria-label": t("note.formatHeading"),
+        defaultValue: "",
+        "data-wvt-format": "heading",
+        onChange: (event) => {
+          const action = event.target.value;
+          event.target.value = "";
+          if (action !== "") applyFormat(action);
+        }
+      },
+      /* @__PURE__ */ import_react28.default.createElement("option", { value: "" }, t("note.formatParagraph")),
+      /* @__PURE__ */ import_react28.default.createElement("option", { value: "heading1" }, t("note.formatHeading1")),
+      /* @__PURE__ */ import_react28.default.createElement("option", { value: "heading2" }, t("note.formatHeading2")),
+      /* @__PURE__ */ import_react28.default.createElement("option", { value: "heading3" }, t("note.formatHeading3"))
+    ), /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-editor-toolgroup" }, FORMAT_BUTTONS.map((button) => /* @__PURE__ */ import_react28.default.createElement(
+      "button",
+      {
+        key: button.action,
+        type: "button",
+        className: "wvt-editor-tool",
+        "aria-label": t(button.labelKey),
+        title: t(button.labelKey),
+        "data-wvt-format": button.action,
+        onMouseDown: (event) => {
+          event.preventDefault();
+        },
+        onClick: () => {
+          applyFormat(button.action);
+        }
+      },
+      /* @__PURE__ */ import_react28.default.createElement(FormatIcon, { action: button.action })
+    ))), /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-spacer" }), props.onDownload === void 0 ? null : /* @__PURE__ */ import_react28.default.createElement(Button, { variant: "ghost", size: "sm", onClick: props.onDownload }, t("note.download")), /* @__PURE__ */ import_react28.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => {
+      inputRef.current?.click();
+    } }, t("note.upload")), /* @__PURE__ */ import_react28.default.createElement(
+      "input",
+      {
+        ref: inputRef,
+        type: "file",
+        hidden: true,
+        accept: COMMENT_FILE_ACCEPT,
+        "aria-label": t("note.upload"),
+        onChange: (event) => {
+          const files = event.target.files;
+          event.target.value = "";
+          void processFiles(files);
+        }
+      }
+    )),
+    pendingFile === void 0 ? null : /* @__PURE__ */ import_react28.default.createElement("div", { className: "wvt-editor-confirm", role: "group", "aria-label": t("note.fileConfirm", { name: pendingFile.name }) }, /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-editor-confirm-text" }, t("note.fileConfirm", { name: pendingFile.name })), /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react28.default.createElement(Button, { variant: "ghost", size: "sm", onClick: () => {
+      setPendingFile(void 0);
+    } }, t("note.cancel")), /* @__PURE__ */ import_react28.default.createElement(
+      Button,
+      {
+        variant: "primary",
+        size: "sm",
+        "data-wvt-file-replace": true,
+        onClick: () => {
+          const file = pendingFile;
+          setPendingFile(void 0);
+          replaceDraft(file.text, file.name);
+        }
+      },
+      t("note.replace")
+    )),
+    /* @__PURE__ */ import_react28.default.createElement("div", { className: "wvt-editor-surface" + (showHighlight ? " is-highlighted" : "") }, showHighlight ? /* @__PURE__ */ import_react28.default.createElement("pre", { ref: highlightRef, className: "wvt-comment-highlight", "aria-hidden": "true", "data-wvt-highlight": true }, /* @__PURE__ */ import_react28.default.createElement("code", null, tokens.map((token, index) => /* @__PURE__ */ import_react28.default.createElement("span", { key: index, className: "wvt-md-token is-" + token.kind }, token.text)))) : null, /* @__PURE__ */ import_react28.default.createElement(
+      "textarea",
+      {
+        ref: textarea,
+        className: "wvt-textarea wvt-comment-textarea wvt-editor-textarea" + (showHighlight ? " is-highlighted" : "") + (composing ? " is-composing" : ""),
+        value,
+        placeholder: t("note.placeholder"),
+        "aria-label": t("note.editorLabel"),
+        "data-wvt-autofocus": true,
+        onChange: (event) => {
+          onChange(event.target.value);
+          setStatus(void 0);
+          setError(void 0);
+        },
+        onKeyDown,
+        onScroll: scrollSync,
+        onCompositionStart: () => setComposing(true),
+        onCompositionEnd: () => setComposing(false)
+      }
+    )),
+    /* @__PURE__ */ import_react28.default.createElement("div", { className: "wvt-editor-foot" }, /* @__PURE__ */ import_react28.default.createElement("div", { className: "wvt-editor-hints" }, dragging ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-comment-hint" }, t("note.dropHint")) : null, status === void 0 ? null : /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-comment-hint", role: "status" }, status), error === void 0 ? null : /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-comment-error", role: "alert" }, error), validation.issues.includes("overLimit") ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-comment-error", role: "status" }, t("note.overLimit", { max: maxChars })) : null, validation.issues.includes("control") ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-comment-error", role: "status" }, t("note.invalidControl")) : null, validation.issues.includes("byteLimit") ? /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-comment-error", role: "status" }, t("note.overLimit", { max: maxChars })) : null), /* @__PURE__ */ import_react28.default.createElement("div", { className: "wvt-comment-meta" + (validation.issues.includes("overLimit") ? " is-error" : ""), "data-wvt-comment-counter": true }, t("note.counter", { count, max: maxChars })))
+  );
+}
+
+// src/client/ui/DialogShell.tsx
+var import_react29 = __toESM(require("react"), 1);
+var import_react_dom3 = require("react-dom");
+var FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
+function CloseGlyph2() {
+  return /* @__PURE__ */ import_react29.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react29.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
+}
+function DialogShell(props) {
+  const { title, closeLabel, onClose } = props;
+  const dialog = (0, import_react29.useRef)(null);
+  const previous = (0, import_react29.useRef)(null);
+  const closeRef = (0, import_react29.useRef)(onClose);
+  closeRef.current = onClose;
+  const resizable = props.resizable === true;
+  const initial = resizable && props.surfaceId !== void 0 ? props.layout?.read(props.surfaceId) : void 0;
+  const resize = useResizable({
+    defaultSize: props.defaultSize ?? { width: 420, height: 320 },
+    minWidth: props.minWidth ?? 320,
+    minHeight: props.minHeight ?? 200,
+    ...props.maxWidth === void 0 ? {} : { maxWidth: props.maxWidth },
+    ...props.maxHeight === void 0 ? {} : { maxHeight: props.maxHeight },
+    viewportInset: 24,
+    ...props.resizeLabel === void 0 ? {} : { label: props.resizeLabel },
+    ...initial === void 0 ? {} : { initial },
+    onCommit: (size) => {
+      if (resizable && props.surfaceId !== void 0) props.layout?.write(props.surfaceId, size);
+    }
+  });
+  (0, import_react29.useEffect)(() => {
+    previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const element = dialog.current;
+    if (element === null) return;
+    const first = element.querySelector("[data-wvt-autofocus]") ?? element.querySelector(FOCUSABLE);
+    first?.focus();
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = [...element.querySelectorAll(FOCUSABLE)];
+      if (focusable.length === 0) return;
+      const firstEl = focusable[0];
+      const lastEl = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === firstEl) {
+        event.preventDefault();
+        lastEl?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastEl) {
+        event.preventDefault();
+        firstEl?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      const restore = () => {
+        const queried = props.returnFocusSelector === void 0 ? null : document.querySelector(props.returnFocusSelector);
+        const target = queried ?? previous.current;
+        target?.focus?.();
+      };
+      if (props.returnFocusSelector === void 0) restore();
+      else requestAnimationFrame(restore);
+    };
+  }, [props.returnFocusSelector]);
+  return (0, import_react_dom3.createPortal)(
+    /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-root", role: "presentation" }, /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-mask", "aria-hidden": "true", onClick: onClose }), /* @__PURE__ */ import_react29.default.createElement(
+      "div",
+      {
+        ref: dialog,
+        className: "wvt-modal" + (props.className === void 0 ? "" : " " + props.className) + (resizable ? " is-resizable" : ""),
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": title,
+        style: resizable ? resize.style : void 0
+      },
+      /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-header" }, /* @__PURE__ */ import_react29.default.createElement("h2", { className: "wvt-modal-title" }, title), /* @__PURE__ */ import_react29.default.createElement("button", { type: "button", className: "wvt-modal-close", "aria-label": closeLabel, onClick: onClose }, /* @__PURE__ */ import_react29.default.createElement(CloseGlyph2, null))),
+      props.children,
+      props.footer === void 0 ? null : /* @__PURE__ */ import_react29.default.createElement("div", { className: "wvt-modal-footer" }, props.footer),
+      resizable ? /* @__PURE__ */ import_react29.default.createElement(ResizeGrip, { gripProps: resize.gripProps }) : null
+    )),
+    document.body
+  );
+}
+
+// src/client/ui/CommentsDialog.tsx
+function CommentsDialog(props) {
+  const { row, t, onClose, markdown, maxChars, syntaxHighlight } = props;
+  const [mode, setMode] = (0, import_react30.useState)(() => row.note === void 0 ? "edit" : props.initialMode ?? "read");
+  const [text2, setText] = (0, import_react30.useState)(row.note?.text ?? "");
+  const [saving, setSaving] = (0, import_react30.useState)(false);
+  const [deleting, setDeleting] = (0, import_react30.useState)(false);
+  const [error, setError] = (0, import_react30.useState)();
+  const validation = validateCommentText(text2, maxChars);
+  const canSave = validation.ok && !saving && !deleting;
+  const save = async () => {
+    if (!canSave) return;
+    setSaving(true);
+    setError(void 0);
+    try {
+      const result = await props.onSave(validation.value);
+      if (result === false) {
+        setError("save");
+        return;
+      }
+      onClose();
+    } catch {
+      setError("save");
+    } finally {
+      setSaving(false);
+    }
+  };
+  const remove = async () => {
+    if (deleting) return false;
+    setDeleting(true);
+    setError(void 0);
+    try {
+      const result = await props.onDelete();
+      if (result === false) {
+        setError("delete");
+        return false;
+      }
+      onClose();
+      return true;
+    } catch {
+      setError("delete");
+      return false;
+    } finally {
+      setDeleting(false);
+    }
+  };
+  const footer = mode === "read" ? /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, null, /* @__PURE__ */ import_react30.default.createElement(ConfirmDeleteButton, { t, onConfirm: () => remove() }), /* @__PURE__ */ import_react30.default.createElement("span", { className: "wvt-modal-spacer" }), props.onDownload === void 0 ? null : /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "ghost", size: "sm", onClick: props.onDownload }, t("note.download")), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => {
+    setText(row.note?.text ?? "");
+    setError(void 0);
+    setMode("edit");
+  } }, t("note.edit")), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "ghost", size: "sm", onClick: onClose, "data-wvt-autofocus": true }, t("common.close"))) : /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, null, /* @__PURE__ */ import_react30.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "outline", size: "sm", disabled: saving, onClick: onClose }, t("note.cancel")), /* @__PURE__ */ import_react30.default.createElement(Button, { variant: "primary", size: "sm", disabled: !canSave, onClick: () => {
+    void save();
+  } }, saving ? t("settings.saving") : t("note.save")));
+  return /* @__PURE__ */ import_react30.default.createElement(
+    DialogShell,
+    {
+      title: t("note.title"),
+      closeLabel: t("common.close"),
+      onClose,
+      className: "wvt-comment-dialog" + (mode === "edit" ? " is-editing" : ""),
+      footer,
+      returnFocusSelector: props.returnFocusSelector ?? '[data-wvt-anchor="comment"]',
+      resizable: true,
+      surfaceId: "comment-dialog",
+      ...props.layout === void 0 ? {} : { layout: props.layout },
+      defaultSize: { width: 720, height: 520 },
+      minWidth: 360,
+      minHeight: 320,
+      resizeLabel: t("common.resize")
+    },
+    /* @__PURE__ */ import_react30.default.createElement("div", { className: "wvt-modal-body" }, mode === "read" ? /* @__PURE__ */ import_react30.default.createElement(import_react30.default.Fragment, null, /* @__PURE__ */ import_react30.default.createElement(CommentContent, { text: row.note?.text ?? "", markdown }), /* @__PURE__ */ import_react30.default.createElement("div", { className: "wvt-comment-meta" }, row.note !== void 0 && row.note.updatedAt > 0 ? t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") }) : "")) : /* @__PURE__ */ import_react30.default.createElement(
+      CommentEditor,
+      {
+        value: text2,
+        onChange: setText,
+        maxChars,
+        syntaxHighlight,
+        t,
+        onSave: () => {
+          void save();
+        },
+        onCancel: onClose,
+        ...props.onDownload === void 0 ? {} : { onDownload: props.onDownload }
+      }
+    ), error === void 0 ? null : /* @__PURE__ */ import_react30.default.createElement("div", { className: "wvt-comment-error", role: "alert" }, error === "save" ? t("note.saveFailed") : t("note.deleteFailed")))
+  );
+}
+
+// src/client/ui/TagMenu.tsx
+var import_react31 = __toESM(require("react"), 1);
+function TagMenu(props) {
+  const { row, tags, t, onClose, onSave } = props;
+  const list = (0, import_react31.useRef)(null);
+  (0, import_react31.useEffect)(() => {
+    const selected = list.current?.querySelector('[aria-checked="true"]') ?? list.current?.querySelector('[role="menuitemradio"]');
+    selected?.focus();
+  }, []);
+  const choose = (tagId) => {
+    onSave(tagId);
+    onClose();
+  };
+  return /* @__PURE__ */ import_react31.default.createElement(
+    "div",
+    {
+      ref: list,
+      className: "wvt-tag-list",
+      onKeyDown: (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
+        const options = [...list.current?.querySelectorAll('[role="menuitemradio"]') ?? []];
+        if (options.length === 0) return;
+        event.preventDefault();
+        const current = options.indexOf(document.activeElement);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : event.key === "ArrowDown" ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
+        options[next]?.focus();
+      }
+    },
+    /* @__PURE__ */ import_react31.default.createElement(
+      "button",
+      {
+        type: "button",
+        role: "menuitemradio",
+        "aria-checked": row.tagId === void 0,
+        className: "wvt-tag-option",
+        onClick: () => choose(void 0)
+      },
+      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react31.default.createElement(TagIcon, null)),
+      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-label" }, t("tag.none")),
+      row.tagId === void 0 ? /* @__PURE__ */ import_react31.default.createElement(MenuCheckGlyph, null) : null
+    ),
+    tags.length > 0 ? /* @__PURE__ */ import_react31.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null,
+    tags.map((tag) => /* @__PURE__ */ import_react31.default.createElement(
+      "button",
+      {
+        key: tag.id,
+        type: "button",
+        role: "menuitemradio",
+        "aria-checked": row.tagId === tag.id,
+        className: "wvt-tag-option",
+        onClick: () => choose(tag.id)
+      },
+      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, tag.emoji),
+      /* @__PURE__ */ import_react31.default.createElement("span", { className: "wvt-tag-option-label" }, tagLabel(tag, t)),
+      row.tagId === tag.id ? /* @__PURE__ */ import_react31.default.createElement(MenuCheckGlyph, null) : null
+    ))
+  );
+}
+
+// src/client/ui/IconMenu.tsx
+var import_react32 = __toESM(require("react"), 1);
+function IconMenu(props) {
+  const { row, icons, t, onClose, onSave } = props;
+  const list = (0, import_react32.useRef)(null);
+  (0, import_react32.useEffect)(() => {
+    const selected = list.current?.querySelector('[aria-checked="true"]') ?? list.current?.querySelector('[role="menuitemradio"]');
+    selected?.focus();
+  }, []);
+  const choose = (iconId) => {
+    onSave(iconId);
+    onClose();
+  };
+  return /* @__PURE__ */ import_react32.default.createElement(
+    "div",
+    {
+      ref: list,
+      className: "wvt-tag-list",
+      onKeyDown: (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
+        const options = [...list.current?.querySelectorAll('[role="menuitemradio"]') ?? []];
+        if (options.length === 0) return;
+        event.preventDefault();
+        const current = options.indexOf(document.activeElement);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : event.key === "ArrowDown" ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
+        options[next]?.focus();
+      }
+    },
+    /* @__PURE__ */ import_react32.default.createElement("button", { type: "button", role: "menuitemradio", "aria-checked": row.iconId === void 0, className: "wvt-tag-option", onClick: () => choose(void 0) }, /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react32.default.createElement(FolderCloseIcon, null)), /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-label" }, t("icon.none")), row.iconId === void 0 ? /* @__PURE__ */ import_react32.default.createElement(MenuCheckGlyph, null) : null),
+    icons.length > 0 ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null,
+    icons.map((entry) => /* @__PURE__ */ import_react32.default.createElement(
+      "button",
+      {
+        key: entry.id,
+        type: "button",
+        role: "menuitemradio",
+        "aria-checked": row.iconId === entry.id,
+        className: "wvt-tag-option",
+        onClick: () => choose(entry.id)
+      },
+      /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react32.default.createElement(FolderIconGlyph, { icon: entry.icon, size: 16 })),
+      /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-tag-option-label" }, iconLabel(entry, t)),
+      row.iconId === entry.id ? /* @__PURE__ */ import_react32.default.createElement(MenuCheckGlyph, null) : null
+    ))
+  );
+}
+
+// src/client/ui/popovers/ColorMenu.tsx
+var import_react33 = __toESM(require("react"), 1);
+function ColorMenu(props) {
+  const { row, palette, t, onClose, onSave } = props;
+  const choose = (colorId) => {
+    onSave(colorId);
+    onClose();
+  };
+  return /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-tag-list" }, /* @__PURE__ */ import_react33.default.createElement(
+    "button",
+    {
+      type: "button",
+      role: "menuitemradio",
+      "aria-checked": row.colorId === void 0,
+      className: "wvt-tag-option",
+      onClick: () => choose(void 0)
+    },
+    /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react33.default.createElement(PaletteIcon, null)),
+    /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-label" }, t("menu.colorNone")),
+    row.colorId === void 0 ? /* @__PURE__ */ import_react33.default.createElement(MenuCheckGlyph, null) : null
+  ), palette.length > 0 ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null, palette.map((entry) => /* @__PURE__ */ import_react33.default.createElement(
+    "button",
+    {
+      key: entry.id,
+      type: "button",
+      role: "menuitemradio",
+      "aria-checked": row.colorId === entry.id,
+      className: "wvt-tag-option",
+      onClick: () => choose(entry.id)
+    },
+    /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react33.default.createElement(Swatch, { light: entry.light, dark: entry.dark })),
+    /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-label" }, colorLabel(entry, t)),
+    row.colorId === entry.id ? /* @__PURE__ */ import_react33.default.createElement(MenuCheckGlyph, null) : null
+  )));
 }
 
 // src/client/ui/popovers/StatusTree.tsx
+var import_react34 = __toESM(require("react"), 1);
 var STATE_KEYS = {
   warning: "status.waiting",
   error: "status.failed",
@@ -20705,7 +23154,7 @@ function StatusTree(props) {
   const { root, rows, t, tree } = props;
   const collapse = props.collapse ?? "subagents";
   const includeSubagents = props.includeSubagents === true;
-  const detailTree = (0, import_react23.useMemo)(
+  const detailTree = (0, import_react34.useMemo)(
     () => buildStatusTree(
       root.id,
       rows,
@@ -20713,22 +23162,22 @@ function StatusTree(props) {
     ),
     [root.id, rows, tree, includeSubagents]
   );
-  const [overrides, setOverrides] = (0, import_react23.useState)(() => /* @__PURE__ */ new Map());
-  (0, import_react23.useEffect)(() => {
+  const [overrides, setOverrides] = (0, import_react34.useState)(() => /* @__PURE__ */ new Map());
+  (0, import_react34.useEffect)(() => {
     setOverrides(/* @__PURE__ */ new Map());
   }, [collapse, root.id]);
-  const visible = (0, import_react23.useMemo)(
+  const visible = (0, import_react34.useMemo)(
     () => (detailTree === void 0 ? [] : flattenStatusTree(detailTree, overrides, 0, collapse)).slice(0, LIMITS.statusRows),
     [detailTree, overrides, collapse]
   );
-  const [active, setActive] = (0, import_react23.useState)(0);
-  const container = (0, import_react23.useRef)(null);
+  const [active, setActive] = (0, import_react34.useState)(0);
+  const container = (0, import_react34.useRef)(null);
   const entry = root.status;
   const summary = entry === void 0 ? "" : [countSummary(t, { ...entry.counts }), entry.subagentCount > 0 ? subagentText(t, entry.subagentCount) : ""].filter((part) => part !== "").join(" \xB7 ");
-  (0, import_react23.useEffect)(() => {
+  (0, import_react34.useEffect)(() => {
     if (active >= visible.length && visible.length > 0) setActive(visible.length - 1);
   }, [active, visible.length]);
-  (0, import_react23.useEffect)(() => {
+  (0, import_react34.useEffect)(() => {
     if (props.preview === true) return;
     const first = container.current?.querySelector('[role="treeitem"]');
     first?.focus();
@@ -20785,12 +23234,12 @@ function StatusTree(props) {
       activate(row);
     }
   };
-  return /* @__PURE__ */ import_react23.default.createElement(import_react23.default.Fragment, null, /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-popover-title" }, root.title), /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-popover-summary" }, summary === "" ? t("status.empty") : summary), /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-tree", role: "tree", "aria-label": t("status.details"), ref: container, onKeyDown }, visible.map((row, index) => {
+  return /* @__PURE__ */ import_react34.default.createElement(import_react34.default.Fragment, null, /* @__PURE__ */ import_react34.default.createElement("div", { className: "wvt-popover-title" }, root.title), /* @__PURE__ */ import_react34.default.createElement("div", { className: "wvt-popover-summary" }, summary === "" ? t("status.empty") : summary), /* @__PURE__ */ import_react34.default.createElement("div", { className: "wvt-tree", role: "tree", "aria-label": t("status.details"), ref: container, onKeyDown }, visible.map((row, index) => {
     const selected = index === active;
     const childCount = row.kind === "session" ? row.session?.subagentCount ?? 0 : row.kind === "subagent" ? row.subagent?.runningChildren ?? 0 : 0;
     const meta = row.kind === "workspace" ? countSummary(t, { ...row.counts ?? { warning: 0, error: 0, done: 0, ongoing: 0 } }) : [row.state === void 0 ? t("status.idle") : t(STATE_KEYS[row.state]), childCount > 0 ? subagentText(t, childCount) : ""].filter((part) => part !== "").join(" \xB7 ");
     const expandLabel = row.kind === "workspace" ? row.expanded ? t("status.collapse") : t("status.expand") : row.expanded ? t("status.collapseChildren") : t("status.expandChildren");
-    return /* @__PURE__ */ import_react23.default.createElement(
+    return /* @__PURE__ */ import_react34.default.createElement(
       "div",
       {
         key: row.key,
@@ -20809,7 +23258,7 @@ function StatusTree(props) {
         },
         onFocus: () => setActive(index)
       },
-      row.hasChildren ? /* @__PURE__ */ import_react23.default.createElement(
+      row.hasChildren ? /* @__PURE__ */ import_react34.default.createElement(
         "button",
         {
           type: "button",
@@ -20822,764 +23271,13 @@ function StatusTree(props) {
             toggle(row, !row.expanded);
           }
         },
-        /* @__PURE__ */ import_react23.default.createElement(ChevronIcon, { open: row.expanded, size: 14 })
-      ) : /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-tree-chevron", "aria-hidden": "true" }),
-      row.state === void 0 ? /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-tree-idle", "aria-hidden": "true" }) : /* @__PURE__ */ import_react23.default.createElement(StateDot, { state: row.state, size: row.state === "ongoing" ? 14 : 10 }),
-      /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-tree-title" }, row.title),
-      /* @__PURE__ */ import_react23.default.createElement("span", { className: "wvt-tree-meta" }, meta)
+        /* @__PURE__ */ import_react34.default.createElement(ChevronIcon, { open: row.expanded, size: 14 })
+      ) : /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tree-chevron", "aria-hidden": "true" }),
+      row.state === void 0 ? /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tree-idle", "aria-hidden": "true" }) : /* @__PURE__ */ import_react34.default.createElement(StateDot, { state: row.state, size: row.state === "ongoing" ? 14 : 10 }),
+      /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tree-title" }, row.title),
+      /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tree-meta" }, meta)
     );
-  })), /* @__PURE__ */ import_react23.default.createElement("div", { className: "wvt-tree-hint" }, t("status.hint")));
-}
-
-// src/client/ui/settings/SettingsPreview.tsx
-var STATIC_ACTIONS = {
-  togglePin() {
-  },
-  setColor() {
-  },
-  setTag() {
-  },
-  openTag() {
-  },
-  openStatus() {
-  },
-  openNote() {
-  },
-  focusWorkspace() {
-  },
-  openSession() {
-  }
-};
-function SettingsPreview(props) {
-  const { model, scenario, settings } = buildScenarioModel(props.id, props.draft, props.t);
-  const ariaLabel = props.t("settings.previewAria", { label: props.label });
-  if (props.id === "status-display" || props.id === "status-collapse") {
-    const root = model.projection.rows.get("ws-projects") ?? model.projection.rows.get("ws-design");
-    if (root !== void 0) {
-      return /* @__PURE__ */ import_react24.default.createElement(
-        PreviewFrame,
-        {
-          variant: "compact",
-          className: "is-status-preview is-" + props.draft.statusDisplay,
-          previewId: props.id,
-          role: "img",
-          ariaLabel,
-          muted: props.muted === true,
-          inert: true
-        },
-        /* @__PURE__ */ import_react24.default.createElement(
-          "div",
-          {
-            className: "wvt-status-preview is-" + props.draft.statusDisplay,
-            "data-status-display": props.draft.statusDisplay,
-            "data-status-collapse": props.draft.statusCollapse
-          },
-          /* @__PURE__ */ import_react24.default.createElement(
-            StatusTree,
-            {
-              root,
-              rows: model.projection.rows,
-              tree: model.tree,
-              collapse: props.draft.statusCollapse,
-              includeSubagents: props.draft.featureSubagentActivity,
-              preview: true,
-              t: props.t,
-              focusWorkspace: () => {
-              },
-              openSession: () => {
-              }
-            }
-          )
-        )
-      );
-    }
-  }
-  return /* @__PURE__ */ import_react24.default.createElement(
-    PreviewFrame,
-    {
-      variant: "compact",
-      className: scenario.commentPreview === true ? "is-comment-preview" : void 0,
-      previewId: props.id,
-      role: "img",
-      ariaLabel,
-      muted: props.muted === true,
-      inert: true
-    },
-    /* @__PURE__ */ import_react24.default.createElement(
-      WorkspacePreview,
-      {
-        model,
-        settings,
-        t: props.t,
-        actions: STATIC_ACTIONS,
-        commentPreview: scenario.commentPreview === true,
-        calloutSubagents: scenario.subagentCallout === true
-      }
-    )
-  );
-}
-
-// src/client/ui/settings/SelectButton.tsx
-var import_react28 = __toESM(require("react"), 1);
-
-// src/client/ui/popovers/MenuCard.tsx
-var import_react26 = __toESM(require("react"), 1);
-var import_react_dom2 = require("react-dom");
-
-// src/client/ui/ResizableSurface.tsx
-var import_react25 = __toESM(require("react"), 1);
-var STEP = 16;
-function viewportMax(inset) {
-  if (typeof window === "undefined") return { width: 4096, height: 4096 };
-  return {
-    width: Math.max(160, window.innerWidth - inset * 2),
-    height: Math.max(160, window.innerHeight - inset * 2)
-  };
-}
-function useResizable(options) {
-  const { minWidth, minHeight, maxWidth, maxHeight, viewportInset = 8 } = options;
-  const clamp4 = (0, import_react25.useCallback)((size2) => {
-    const viewport = viewportMax(viewportInset);
-    const ceilingW = Math.min(maxWidth ?? viewport.width, viewport.width);
-    const ceilingH = Math.min(maxHeight ?? viewport.height, viewport.height);
-    return {
-      width: Math.max(minWidth, Math.min(Math.max(minWidth, ceilingW), size2.width)),
-      height: Math.max(minHeight, Math.min(Math.max(minHeight, ceilingH), size2.height))
-    };
-  }, [minWidth, minHeight, maxWidth, maxHeight, viewportInset]);
-  const [size, setSize] = (0, import_react25.useState)(() => clamp4(options.initial ?? options.defaultSize));
-  const [resizing, setResizing] = (0, import_react25.useState)(false);
-  const sizeRef = (0, import_react25.useRef)(size);
-  sizeRef.current = size;
-  const drag = (0, import_react25.useRef)(void 0);
-  const commitRef = (0, import_react25.useRef)(options.onCommit);
-  commitRef.current = options.onCommit;
-  const commit = (0, import_react25.useCallback)((next) => {
-    sizeRef.current = next;
-    commitRef.current?.(next);
-  }, []);
-  const onPointerDown = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    drag.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      width: sizeRef.current.width,
-      height: sizeRef.current.height
-    };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    setResizing(true);
-  };
-  const onPointerMove = (event) => {
-    const current = drag.current;
-    if (current === void 0 || current.pointerId !== event.pointerId) return;
-    event.preventDefault();
-    const next = clamp4({
-      width: current.width + event.clientX - current.startX,
-      height: current.height + event.clientY - current.startY
-    });
-    setSize(next);
-  };
-  const endDrag = (event) => {
-    const current = drag.current;
-    if (current === void 0 || current.pointerId !== event.pointerId) return;
-    drag.current = void 0;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
-    setResizing(false);
-    commit(sizeRef.current);
-  };
-  const onKeyDown = (event) => {
-    const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
-    if (direction === 0) return;
-    event.preventDefault();
-    const next = clamp4({
-      width: sizeRef.current.width + (event.key === "ArrowRight" || event.key === "ArrowLeft" ? direction * STEP : 0),
-      height: sizeRef.current.height + (event.key === "ArrowDown" || event.key === "ArrowUp" ? direction * STEP : 0)
-    });
-    setSize(next);
-    commit(next);
-  };
-  return {
-    size,
-    resizing,
-    style: { width: size.width, height: size.height },
-    gripProps: {
-      type: "button",
-      className: "wvt-resize-grip",
-      "aria-label": options.label ?? "Resize",
-      title: options.label ?? "Resize",
-      onPointerDown,
-      onPointerMove,
-      onPointerUp: endDrag,
-      onPointerCancel: endDrag,
-      onKeyDown
-    }
-  };
-}
-function ResizeGrip(props) {
-  return /* @__PURE__ */ import_react25.default.createElement("button", { ...props.gripProps, type: "button" }, /* @__PURE__ */ import_react25.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react25.default.createElement("path", { d: "M11 5 5 11M11 9l-2 2", stroke: "currentColor", strokeWidth: "1.1", strokeLinecap: "round" })));
-}
-
-// src/client/ui/popovers/MenuCard.tsx
-var MARGIN2 = 8;
-function MenuCard(props) {
-  const { anchor, width, gap = 6, placement = "side", role = "dialog", ariaLabel, onClose } = props;
-  const resizable = props.resizable === true;
-  const initial = resizable && props.surfaceId !== void 0 ? props.layout?.read(props.surfaceId) : void 0;
-  const resize = useResizable({
-    defaultSize: props.defaultSize ?? { width: width ?? 340, height: 280 },
-    minWidth: props.minWidth ?? 220,
-    minHeight: props.minHeight ?? 160,
-    ...props.maxWidth === void 0 ? {} : { maxWidth: props.maxWidth },
-    ...props.maxHeight === void 0 ? {} : { maxHeight: props.maxHeight },
-    ...initial === void 0 ? {} : { initial },
-    ...props.resizeLabel === void 0 ? {} : { label: props.resizeLabel },
-    onCommit: (size) => {
-      if (resizable && props.surfaceId !== void 0) props.layout?.write(props.surfaceId, size);
-    }
-  });
-  const ref = (0, import_react26.useRef)(null);
-  const closeRef = (0, import_react26.useRef)(onClose);
-  closeRef.current = onClose;
-  const [position, setPosition] = (0, import_react26.useState)(() => {
-    const initialWidth = width ?? 163;
-    if (anchor === void 0) return { left: Math.max(MARGIN2, (window.innerWidth - initialWidth) / 2), top: 96 };
-    const rect = anchor.getBoundingClientRect();
-    if (placement === "below-end") return { left: Math.max(MARGIN2, rect.right - initialWidth), top: rect.bottom + gap };
-    return { left: Math.max(MARGIN2, rect.right + gap), top: rect.top };
-  });
-  (0, import_react26.useLayoutEffect)(() => {
-    const element = ref.current;
-    if (element === null) return;
-    const place = () => {
-      const rect = anchor?.getBoundingClientRect();
-      const height = element.offsetHeight;
-      const measured = element.offsetWidth || width || 163;
-      let left;
-      let top;
-      if (placement === "below-end") {
-        left = rect === void 0 ? Math.max(MARGIN2, (window.innerWidth - measured) / 2) : rect.right - measured;
-        if (left < MARGIN2) left = MARGIN2;
-        if (left + measured > window.innerWidth - MARGIN2) left = Math.max(MARGIN2, window.innerWidth - measured - MARGIN2);
-        top = rect === void 0 ? 96 : rect.bottom + gap;
-        if (top + height > window.innerHeight - MARGIN2) {
-          const above = rect === void 0 ? MARGIN2 : rect.top - height - gap;
-          top = above >= MARGIN2 ? above : Math.max(MARGIN2, window.innerHeight - height - MARGIN2);
-        }
-      } else {
-        left = rect === void 0 ? Math.max(MARGIN2, (window.innerWidth - measured) / 2) : rect.right + gap;
-        top = rect === void 0 ? 96 : rect.top;
-        if (left + measured > window.innerWidth - MARGIN2) {
-          left = rect === void 0 ? Math.max(MARGIN2, window.innerWidth - measured - MARGIN2) : Math.max(MARGIN2, rect.left - measured - gap);
-        }
-        if (top + height > window.innerHeight - MARGIN2) top = Math.max(MARGIN2, window.innerHeight - height - MARGIN2);
-      }
-      setPosition((current) => current.left === left && current.top === top ? current : { left, top });
-    };
-    place();
-    const observer = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(place);
-    observer?.observe(element);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-    };
-  }, [anchor, width, gap, placement]);
-  (0, import_react26.useEffect)(() => {
-    const previous = anchor ?? (document.activeElement instanceof HTMLElement ? document.activeElement : void 0);
-    const onPointer = (event) => {
-      if (!(event.target instanceof Node)) return;
-      if (ref.current !== null && ref.current.contains(event.target)) return;
-      if (anchor?.contains(event.target) === true) return;
-      closeRef.current();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeRef.current();
-      }
-    };
-    document.addEventListener("pointerdown", onPointer, true);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer, true);
-      document.removeEventListener("keydown", onKey, true);
-      previous?.focus?.();
-    };
-  }, [anchor]);
-  return (0, import_react_dom2.createPortal)(
-    /* @__PURE__ */ import_react26.default.createElement(
-      "div",
-      {
-        ref,
-        className: "wvt-popover " + (props.className ?? "") + (resizable ? " is-resizable" : ""),
-        role,
-        "aria-label": ariaLabel,
-        style: {
-          left: position.left,
-          top: position.top,
-          ...resizable ? resize.style : width === void 0 ? {} : { width }
-        }
-      },
-      props.children,
-      resizable ? /* @__PURE__ */ import_react26.default.createElement(ResizeGrip, { gripProps: resize.gripProps }) : null
-    ),
-    document.body
-  );
-}
-
-// src/client/ui/popovers/MenuCheckGlyph.tsx
-var import_react27 = __toESM(require("react"), 1);
-function MenuCheckGlyph() {
-  return /* @__PURE__ */ import_react27.default.createElement("svg", { className: "wvt-tag-option-check", width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react27.default.createElement("path", { d: "m2.8 7.3 2.8 2.8 5.6-6.2", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round", strokeLinejoin: "round" }));
-}
-
-// src/client/ui/settings/SelectButton.tsx
-function OptionList(props) {
-  const list = (0, import_react28.useRef)(null);
-  (0, import_react28.useEffect)(() => {
-    const selected = list.current?.querySelector('[aria-checked="true"]') ?? list.current?.querySelector('[role="menuitemradio"]');
-    selected?.focus();
-  }, []);
-  return /* @__PURE__ */ import_react28.default.createElement(
-    "div",
-    {
-      ref: list,
-      className: "wvt-tag-list",
-      onKeyDown: (event) => {
-        if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
-        const options = [...list.current?.querySelectorAll('[role="menuitemradio"]') ?? []];
-        if (options.length === 0) return;
-        event.preventDefault();
-        const current = options.indexOf(document.activeElement);
-        const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : event.key === "ArrowDown" ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
-        options[next]?.focus();
-      }
-    },
-    props.options.map((option) => /* @__PURE__ */ import_react28.default.createElement(
-      "button",
-      {
-        key: option.value,
-        type: "button",
-        role: "menuitemradio",
-        "aria-checked": props.value === option.value,
-        className: "wvt-tag-option wvt-select-option",
-        onClick: () => props.onChoose(option.value)
-      },
-      /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-tag-option-label" }, option.label),
-      props.value === option.value ? /* @__PURE__ */ import_react28.default.createElement(MenuCheckGlyph, null) : null
-    ))
-  );
-}
-function SelectButton(props) {
-  const { value, options, label, disabled = false, onChange } = props;
-  const [open2, setOpen] = (0, import_react28.useState)(false);
-  const trigger = (0, import_react28.useRef)(null);
-  const selected = options.find((option) => option.value === value) ?? options[0];
-  return /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement(
-    "button",
-    {
-      ref: trigger,
-      type: "button",
-      className: "wvt-select-trigger",
-      "aria-label": label,
-      "aria-haspopup": "menu",
-      "aria-expanded": open2,
-      "aria-describedby": props.describedBy,
-      disabled,
-      onClick: () => {
-        setOpen((current) => !current);
-      }
-    },
-    /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-select-value" }, selected?.label ?? value),
-    /* @__PURE__ */ import_react28.default.createElement("span", { className: "wvt-select-chevron" + (open2 ? " is-open" : ""), "aria-hidden": "true" }, /* @__PURE__ */ import_react28.default.createElement(ChevronDownIcon, null))
-  ), open2 && trigger.current !== null ? /* @__PURE__ */ import_react28.default.createElement(
-    MenuCard,
-    {
-      anchor: trigger.current,
-      placement: "below-end",
-      gap: 4,
-      role: "menu",
-      ariaLabel: label,
-      className: "wvt-popover-select",
-      onClose: () => {
-        setOpen(false);
-      }
-    },
-    /* @__PURE__ */ import_react28.default.createElement(
-      OptionList,
-      {
-        value,
-        options,
-        onChoose: (next) => {
-          setOpen(false);
-          if (next !== value) onChange(next);
-        }
-      }
-    )
-  ) : null);
-}
-
-// src/client/ui/settings/TagEmojiPicker.tsx
-var import_react29 = __toESM(require("react"), 1);
-var EMOJI = [
-  "\u{1F3AF}",
-  "\u{1F9EA}",
-  "\u{1F4DA}",
-  "\u{1F4A1}",
-  "\u{1F6E0}",
-  "\u{1F3A8}",
-  "\u{1F9E9}",
-  "\u{1F525}",
-  "\u{1F6A7}",
-  "\u{1F331}",
-  "\u2B50",
-  "\u2699\uFE0F",
-  "\u{1F4CC}",
-  "\u{1F9ED}",
-  "\u{1F5C2}",
-  "\u2705",
-  "\u{1F9E0}",
-  "\u{1F52C}",
-  "\u{1F4DD}",
-  "\u{1F680}",
-  "\u{1F41B}",
-  "\u{1F512}",
-  "\u{1F4AC}",
-  "\u2615"
-];
-function TagEmojiPicker(props) {
-  const panel = (0, import_react29.useRef)(null);
-  const [position, setPosition] = (0, import_react29.useState)({ left: 8, top: 8 });
-  (0, import_react29.useLayoutEffect)(() => {
-    const rect = props.anchor.getBoundingClientRect();
-    const width = 280;
-    const height = panel.current?.offsetHeight ?? 140;
-    const left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8));
-    const below = rect.bottom + 6;
-    const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 6) : below;
-    setPosition({ left, top });
-  }, [props.anchor]);
-  (0, import_react29.useEffect)(() => {
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        props.onClose();
-      }
-    };
-    const onPointer = (event) => {
-      if (panel.current !== null && event.target instanceof Node && !panel.current.contains(event.target) && !props.anchor.contains(event.target)) props.onClose();
-    };
-    document.addEventListener("keydown", onKey, true);
-    document.addEventListener("pointerdown", onPointer, true);
-    return () => {
-      document.removeEventListener("keydown", onKey, true);
-      document.removeEventListener("pointerdown", onPointer, true);
-    };
-  }, [props]);
-  return /* @__PURE__ */ import_react29.default.createElement("div", { ref: panel, className: "wvt-emoji-pop", role: "dialog", "aria-label": props.t("settings.emoji"), style: { left: position.left, top: position.top } }, EMOJI.map((emoji) => /* @__PURE__ */ import_react29.default.createElement(
-    "button",
-    {
-      key: emoji,
-      type: "button",
-      className: "wvt-emoji-cell",
-      "aria-label": emoji,
-      onClick: () => {
-        props.onPick(emoji);
-        props.onClose();
-      }
-    },
-    emoji
-  )));
-}
-
-// src/client/ui/settings/InteractivePreview.tsx
-var import_react36 = __toESM(require("react"), 1);
-
-// src/client/ui/popovers/Overlays.tsx
-var import_react35 = __toESM(require("react"), 1);
-
-// src/client/ui/CommentPopover.tsx
-var import_react30 = __toESM(require("react"), 1);
-function CommentPopover(props) {
-  const { row, t, markdown, anchor, layout, onClose, onEdit, onDelete } = props;
-  return /* @__PURE__ */ import_react30.default.createElement(
-    MenuCard,
-    {
-      anchor,
-      gap: 6,
-      role: "dialog",
-      ariaLabel: t("note.title"),
-      className: "wvt-popover-comment",
-      resizable: true,
-      surfaceId: "comment-popover",
-      ...layout === void 0 ? {} : { layout },
-      defaultSize: { width: 340, height: 280 },
-      minWidth: 240,
-      minHeight: 180,
-      resizeLabel: t("common.resize"),
-      onClose
-    },
-    /* @__PURE__ */ import_react30.default.createElement(
-      CommentCard,
-      {
-        row,
-        t,
-        markdown,
-        variant: "popover",
-        onEdit,
-        onDelete,
-        onClose
-      }
-    )
-  );
-}
-
-// src/client/ui/CommentsDialog.tsx
-var import_react32 = __toESM(require("react"), 1);
-
-// src/client/ui/DialogShell.tsx
-var import_react31 = __toESM(require("react"), 1);
-var import_react_dom3 = require("react-dom");
-var FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
-function CloseGlyph2() {
-  return /* @__PURE__ */ import_react31.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react31.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
-}
-function DialogShell(props) {
-  const { title, closeLabel, onClose } = props;
-  const dialog = (0, import_react31.useRef)(null);
-  const previous = (0, import_react31.useRef)(null);
-  const closeRef = (0, import_react31.useRef)(onClose);
-  closeRef.current = onClose;
-  const resizable = props.resizable === true;
-  const initial = resizable && props.surfaceId !== void 0 ? props.layout?.read(props.surfaceId) : void 0;
-  const resize = useResizable({
-    defaultSize: props.defaultSize ?? { width: 420, height: 320 },
-    minWidth: props.minWidth ?? 320,
-    minHeight: props.minHeight ?? 200,
-    ...props.maxWidth === void 0 ? {} : { maxWidth: props.maxWidth },
-    ...props.maxHeight === void 0 ? {} : { maxHeight: props.maxHeight },
-    viewportInset: 24,
-    ...props.resizeLabel === void 0 ? {} : { label: props.resizeLabel },
-    ...initial === void 0 ? {} : { initial },
-    onCommit: (size) => {
-      if (resizable && props.surfaceId !== void 0) props.layout?.write(props.surfaceId, size);
-    }
-  });
-  (0, import_react31.useEffect)(() => {
-    previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const element = dialog.current;
-    if (element === null) return;
-    const first = element.querySelector("[data-wvt-autofocus]") ?? element.querySelector(FOCUSABLE);
-    first?.focus();
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeRef.current();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = [...element.querySelectorAll(FOCUSABLE)];
-      if (focusable.length === 0) return;
-      const firstEl = focusable[0];
-      const lastEl = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === firstEl) {
-        event.preventDefault();
-        lastEl?.focus();
-      } else if (!event.shiftKey && document.activeElement === lastEl) {
-        event.preventDefault();
-        firstEl?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("keydown", onKey, true);
-      const restore = () => {
-        const queried = props.returnFocusSelector === void 0 ? null : document.querySelector(props.returnFocusSelector);
-        const target = queried ?? previous.current;
-        target?.focus?.();
-      };
-      if (props.returnFocusSelector === void 0) restore();
-      else requestAnimationFrame(restore);
-    };
-  }, [props.returnFocusSelector]);
-  return (0, import_react_dom3.createPortal)(
-    /* @__PURE__ */ import_react31.default.createElement("div", { className: "wvt-modal-root", role: "presentation" }, /* @__PURE__ */ import_react31.default.createElement("div", { className: "wvt-modal-mask", "aria-hidden": "true", onClick: onClose }), /* @__PURE__ */ import_react31.default.createElement(
-      "div",
-      {
-        ref: dialog,
-        className: "wvt-modal" + (props.className === void 0 ? "" : " " + props.className) + (resizable ? " is-resizable" : ""),
-        role: "dialog",
-        "aria-modal": "true",
-        "aria-label": title,
-        style: resizable ? resize.style : void 0
-      },
-      /* @__PURE__ */ import_react31.default.createElement("div", { className: "wvt-modal-header" }, /* @__PURE__ */ import_react31.default.createElement("h2", { className: "wvt-modal-title" }, title), /* @__PURE__ */ import_react31.default.createElement("button", { type: "button", className: "wvt-modal-close", "aria-label": closeLabel, onClick: onClose }, /* @__PURE__ */ import_react31.default.createElement(CloseGlyph2, null))),
-      props.children,
-      props.footer === void 0 ? null : /* @__PURE__ */ import_react31.default.createElement("div", { className: "wvt-modal-footer" }, props.footer),
-      resizable ? /* @__PURE__ */ import_react31.default.createElement(ResizeGrip, { gripProps: resize.gripProps }) : null
-    )),
-    document.body
-  );
-}
-
-// src/client/ui/CommentsDialog.tsx
-function CommentsDialog(props) {
-  const { row, t, onClose, markdown, maxChars } = props;
-  const [mode, setMode] = (0, import_react32.useState)(() => row.note === void 0 ? "edit" : props.initialMode ?? "read");
-  const [text2, setText] = (0, import_react32.useState)(row.note?.text ?? "");
-  const textarea = (0, import_react32.useRef)(null);
-  const trimmed = text2.trim();
-  const overLimit = text2.length > maxChars;
-  (0, import_react32.useEffect)(() => {
-    if (mode === "edit") textarea.current?.focus();
-  }, [mode]);
-  const save = () => {
-    if (trimmed === "" || overLimit) return;
-    props.onSave(trimmed);
-    onClose();
-  };
-  const footer = mode === "read" ? /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement(ConfirmDeleteButton, { t, onConfirm: () => {
-    props.onDelete();
-    onClose();
-  } }), /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react32.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => {
-    setText(row.note?.text ?? "");
-    setMode("edit");
-  } }, t("note.edit")), /* @__PURE__ */ import_react32.default.createElement(Button, { variant: "ghost", size: "sm", onClick: onClose, "data-wvt-autofocus": true }, t("common.close"))) : /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react32.default.createElement(Button, { variant: "outline", size: "sm", onClick: onClose }, t("note.cancel")), /* @__PURE__ */ import_react32.default.createElement(Button, { variant: "primary", size: "sm", disabled: trimmed === "" || overLimit, onClick: save }, t("note.save")));
-  return /* @__PURE__ */ import_react32.default.createElement(
-    DialogShell,
-    {
-      title: t("note.title"),
-      closeLabel: t("common.close"),
-      onClose,
-      className: "wvt-comment-dialog" + (mode === "edit" ? " is-editing" : ""),
-      footer,
-      returnFocusSelector: props.returnFocusSelector ?? '[data-wvt-anchor="comment"]',
-      resizable: true,
-      surfaceId: "comment-dialog",
-      ...props.layout === void 0 ? {} : { layout: props.layout },
-      defaultSize: { width: 720, height: 520 },
-      minWidth: 360,
-      minHeight: 320,
-      resizeLabel: t("common.resize")
-    },
-    /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-modal-body" }, mode === "read" ? /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement(CommentContent, { text: row.note?.text ?? "", markdown }), /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-comment-meta" }, row.note !== void 0 && row.note.updatedAt > 0 ? t("note.edited", { date: new Date(row.note.updatedAt).toLocaleString("en") }) : "")) : /* @__PURE__ */ import_react32.default.createElement(import_react32.default.Fragment, null, /* @__PURE__ */ import_react32.default.createElement(
-      "textarea",
-      {
-        ref: textarea,
-        className: "wvt-textarea",
-        value: text2,
-        maxLength: maxChars,
-        placeholder: t("note.placeholder"),
-        "data-wvt-autofocus": true,
-        onChange: (event) => setText(event.target.value),
-        onKeyDown: (event) => {
-          if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-            event.preventDefault();
-            save();
-          }
-        }
-      }
-    ), markdown ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-comment-hint" }, t("note.markdownOn")) : null, overLimit ? /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-comment-error", role: "status" }, t("note.overLimit", { max: maxChars })) : null, /* @__PURE__ */ import_react32.default.createElement("div", { className: "wvt-comment-meta" + (overLimit ? " is-error" : "") }, t("note.counter", { count: text2.length, max: maxChars }))))
-  );
-}
-
-// src/client/ui/TagMenu.tsx
-var import_react33 = __toESM(require("react"), 1);
-function TagMenu(props) {
-  const { row, tags, t, onClose, onSave } = props;
-  const list = (0, import_react33.useRef)(null);
-  (0, import_react33.useEffect)(() => {
-    const selected = list.current?.querySelector('[aria-checked="true"]') ?? list.current?.querySelector('[role="menuitemradio"]');
-    selected?.focus();
-  }, []);
-  const choose = (tagId) => {
-    onSave(tagId);
-    onClose();
-  };
-  return /* @__PURE__ */ import_react33.default.createElement(
-    "div",
-    {
-      ref: list,
-      className: "wvt-tag-list",
-      onKeyDown: (event) => {
-        if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
-        const options = [...list.current?.querySelectorAll('[role="menuitemradio"]') ?? []];
-        if (options.length === 0) return;
-        event.preventDefault();
-        const current = options.indexOf(document.activeElement);
-        const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : event.key === "ArrowDown" ? Math.min(options.length - 1, current + 1) : Math.max(0, current - 1);
-        options[next]?.focus();
-      }
-    },
-    /* @__PURE__ */ import_react33.default.createElement(
-      "button",
-      {
-        type: "button",
-        role: "menuitemradio",
-        "aria-checked": row.tagId === void 0,
-        className: "wvt-tag-option",
-        onClick: () => choose(void 0)
-      },
-      /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react33.default.createElement(TagIcon, null)),
-      /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-label" }, t("tag.none")),
-      row.tagId === void 0 ? /* @__PURE__ */ import_react33.default.createElement(MenuCheckGlyph, null) : null
-    ),
-    tags.length > 0 ? /* @__PURE__ */ import_react33.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null,
-    tags.map((tag) => /* @__PURE__ */ import_react33.default.createElement(
-      "button",
-      {
-        key: tag.id,
-        type: "button",
-        role: "menuitemradio",
-        "aria-checked": row.tagId === tag.id,
-        className: "wvt-tag-option",
-        onClick: () => choose(tag.id)
-      },
-      /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, tag.emoji),
-      /* @__PURE__ */ import_react33.default.createElement("span", { className: "wvt-tag-option-label" }, tag.label),
-      row.tagId === tag.id ? /* @__PURE__ */ import_react33.default.createElement(MenuCheckGlyph, null) : null
-    ))
-  );
-}
-
-// src/client/ui/popovers/ColorMenu.tsx
-var import_react34 = __toESM(require("react"), 1);
-function ColorMenu(props) {
-  const { row, palette, t, onClose, onSave } = props;
-  const choose = (colorId) => {
-    onSave(colorId);
-    onClose();
-  };
-  return /* @__PURE__ */ import_react34.default.createElement("div", { className: "wvt-tag-list" }, /* @__PURE__ */ import_react34.default.createElement(
-    "button",
-    {
-      type: "button",
-      role: "menuitemradio",
-      "aria-checked": row.colorId === void 0,
-      className: "wvt-tag-option",
-      onClick: () => choose(void 0)
-    },
-    /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react34.default.createElement(PaletteIcon, null)),
-    /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-label" }, t("menu.colorNone")),
-    row.colorId === void 0 ? /* @__PURE__ */ import_react34.default.createElement(MenuCheckGlyph, null) : null
-  ), palette.length > 0 ? /* @__PURE__ */ import_react34.default.createElement("div", { className: "wvt-tag-separator", role: "separator" }) : null, palette.map((entry) => /* @__PURE__ */ import_react34.default.createElement(
-    "button",
-    {
-      key: entry.id,
-      type: "button",
-      role: "menuitemradio",
-      "aria-checked": row.colorId === entry.id,
-      className: "wvt-tag-option",
-      onClick: () => choose(entry.id)
-    },
-    /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react34.default.createElement(Swatch, { light: entry.light, dark: entry.dark })),
-    /* @__PURE__ */ import_react34.default.createElement("span", { className: "wvt-tag-option-label" }, entry.label),
-    row.colorId === entry.id ? /* @__PURE__ */ import_react34.default.createElement(MenuCheckGlyph, null) : null
-  )));
+  })), /* @__PURE__ */ import_react34.default.createElement("div", { className: "wvt-tree-hint" }, t("status.hint")));
 }
 
 // src/client/ui/popovers/Overlays.tsx
@@ -21707,10 +23405,16 @@ function OverlayLayer(props) {
           onEdit: () => {
             actions.editNote(row.id);
           },
-          onDelete: () => {
-            actions.deleteNote(row.id);
+          onDelete: async () => {
+            const result = await actions.deleteNote(row.id);
+            if (result === false) return false;
             actions.close();
-          }
+            return true;
+          },
+          onDownload: () => {
+            actions.downloadNote(row.id);
+          },
+          contextEdit: props.commentRightClickEdit ?? true
         }
       );
     }
@@ -21721,11 +23425,15 @@ function OverlayLayer(props) {
         t,
         markdown: props.markdown,
         maxChars: props.commentMaxChars,
+        syntaxHighlight: props.syntaxHighlight ?? true,
         initialMode: editing ? "edit" : "read",
         ...props.layout === void 0 ? {} : { layout: props.layout },
         onClose: actions.close,
         onSave: (text2) => actions.saveNote(row.id, text2),
-        onDelete: () => actions.deleteNote(row.id)
+        onDelete: () => actions.deleteNote(row.id),
+        onDownload: () => {
+          actions.downloadNote(row.id);
+        }
       }
     );
   }
@@ -21775,6 +23483,29 @@ function OverlayLayer(props) {
       )
     );
   }
+  if (overlay.kind === "icon") {
+    return /* @__PURE__ */ import_react35.default.createElement(
+      MenuCard,
+      {
+        anchor: overlay.anchor,
+        gap: 4,
+        role: "menu",
+        ariaLabel: t("icon.select"),
+        className: "wvt-popover-tag",
+        onClose: actions.close
+      },
+      /* @__PURE__ */ import_react35.default.createElement(
+        IconMenu,
+        {
+          row,
+          icons: props.icons ?? [],
+          t,
+          onClose: actions.close,
+          onSave: (iconId) => actions.setIcon(row.id, iconId)
+        }
+      )
+    );
+  }
   return /* @__PURE__ */ import_react35.default.createElement(
     StatusOverlay,
     {
@@ -21791,20 +23522,277 @@ function OverlayLayer(props) {
   );
 }
 
+// src/client/ui/workspace/preview-frame.tsx
+var import_react36 = __toESM(require("react"), 1);
+function PreviewFrame(props) {
+  const classes = "wvt-preview-frame is-" + props.variant + (props.muted === true ? " is-muted" : "") + (props.className === void 0 ? "" : " " + props.className);
+  const inertProps = props.inert === true ? { inert: true } : {};
+  return /* @__PURE__ */ import_react36.default.createElement(
+    "div",
+    {
+      className: classes,
+      "data-wvt-preview": props.previewId,
+      role: props.role,
+      "aria-label": props.ariaLabel,
+      ...inertProps
+    },
+    /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-frame-stage" }, props.children)
+  );
+}
+
+// src/client/ui/workspace/workspace-preview.tsx
+var import_react37 = __toESM(require("react"), 1);
+
+// src/client/ui/workspace/metrics.ts
+var WORKSPACE_VIEW_METRICS = Object.freeze({
+  rowHeight: 32,
+  titleSize: 14,
+  titleLine: 20,
+  leadingWidth: 16,
+  leadingHeight: 20,
+  rowGap: 2,
+  groupGap: 4,
+  rowPadding: 12,
+  labelGap: 6,
+  paintInset: 3,
+  indent: 12,
+  headerHeight: 36,
+  headerLabelSize: 14,
+  headerLabelLine: 20,
+  headerButton: 28,
+  panelPaddingBlock: 6,
+  panelPaddingInline: 8,
+  panelWidth: 300
+});
+
+// src/client/ui/workspace/workspace-preview.tsx
+var METRICS_STYLE = {
+  "--wvt-wp-row-height": `${WORKSPACE_VIEW_METRICS.rowHeight}px`,
+  "--wvt-wp-title-size": `${WORKSPACE_VIEW_METRICS.titleSize}px`,
+  "--wvt-wp-title-line": `${WORKSPACE_VIEW_METRICS.titleLine}px`,
+  "--wvt-wp-leading-width": `${WORKSPACE_VIEW_METRICS.leadingWidth}px`,
+  "--wvt-wp-leading-height": `${WORKSPACE_VIEW_METRICS.leadingHeight}px`,
+  "--wvt-wp-row-gap": `${WORKSPACE_VIEW_METRICS.rowGap}px`,
+  "--wvt-wp-group-gap": `${WORKSPACE_VIEW_METRICS.groupGap}px`,
+  "--wvt-wp-row-padding": `${WORKSPACE_VIEW_METRICS.rowPadding}px`,
+  "--wvt-wp-label-gap": `${WORKSPACE_VIEW_METRICS.labelGap}px`,
+  "--wvt-wp-paint-inset": `${WORKSPACE_VIEW_METRICS.paintInset}px`,
+  "--wvt-wp-indent-step": `${WORKSPACE_VIEW_METRICS.indent}px`,
+  "--wvt-wp-header-height": `${WORKSPACE_VIEW_METRICS.headerHeight}px`,
+  "--wvt-wp-header-label-size": `${WORKSPACE_VIEW_METRICS.headerLabelSize}px`,
+  "--wvt-wp-header-label-line": `${WORKSPACE_VIEW_METRICS.headerLabelLine}px`,
+  "--wvt-wp-header-button": `${WORKSPACE_VIEW_METRICS.headerButton}px`,
+  "--wvt-wp-panel-padding-block": `${WORKSPACE_VIEW_METRICS.panelPaddingBlock}px`,
+  "--wvt-wp-panel-padding-inline": `${WORKSPACE_VIEW_METRICS.panelPaddingInline}px`,
+  "--wvt-wp-panel-width": `${WORKSPACE_VIEW_METRICS.panelWidth}px`
+};
+function sessionState(model, session2) {
+  const status = model.tree.statuses.get(session2.id);
+  const subagents = runningSubagentCount(model.tree, session2.id);
+  return sessionActivity(status, session2.state === "ongoing", subagents, true).state ?? "idle";
+}
+function WorkspacePreview(props) {
+  const { model, settings, t, actions, selectedId, onSelectRow, interactive = false, showHeader = true } = props;
+  const graph = (0, import_react37.useMemo)(() => buildGraph(model.tree.workspaces), [model.tree.workspaces]);
+  const fixtureById = (0, import_react37.useMemo)(() => new Map(model.fixture.workspaces.map((workspace) => [workspace.id, workspace])), [model.fixture.workspaces]);
+  const archivedFilter = model.tree.view.archivedFilter;
+  const policy = viewPolicy(model.tree.view.groupBy);
+  function renderSession(workspace, row, session2) {
+    const visible = archivedFilter === "show" || archivedFilter === "only" ? true : !session2.archived;
+    if (!visible) return null;
+    if (archivedFilter === "only" && !session2.archived) return null;
+    const state = sessionState(model, session2);
+    const selected = selectedId === `session:${session2.id}`;
+    const style = { "--wvt-wp-indent": `${row.depth * WORKSPACE_VIEW_METRICS.indent}px` };
+    return /* @__PURE__ */ import_react37.default.createElement(
+      "div",
+      {
+        key: session2.id,
+        className: "wvt-wp-row wvt-wp-session-row" + (selected ? " is-selected" : "") + (session2.archived ? " is-archived" : ""),
+        style,
+        "data-row-key": `session:${session2.id}`,
+        "data-wvt-session": session2.id,
+        "data-state": state,
+        role: "treeitem",
+        "aria-selected": selected,
+        tabIndex: 0,
+        onClick: () => onSelectRow?.(`session:${session2.id}`)
+      },
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-session-slot", "aria-hidden": "true" }, state === "idle" ? null : /* @__PURE__ */ import_react37.default.createElement(StateDot, { state })),
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-session-title" }, session2.title),
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-session-rest" }, model.sessionTimes.get(session2.id) ?? session2.time)
+    );
+  }
+  function renderWorkspace(workspace) {
+    const row = model.projection.rows.get(workspace.workspaceId);
+    if (row === void 0 || row.hidden) return null;
+    const source = fixtureById.get(workspace.workspaceId);
+    if (source === void 0) return null;
+    const children = graph.children.get(workspace.workspaceId) ?? [];
+    const childOrder = model.projection.order.get(workspace.workspaceId) ?? children.map((child) => child.workspaceId);
+    const orderedChildren = childOrder.map((id) => graph.byId.get(id)).filter((child) => child !== void 0);
+    const selected = selectedId === row.id;
+    const menuOpen = props.menuOpenId === row.id;
+    const collapsed = props.collapsedIds?.has(workspace.workspaceId) === true;
+    const collapsible = props.onToggleCollapse !== void 0;
+    const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== void 0;
+    const previewActions = props.previewActions === true;
+    const hasRowActions = hasMenu || previewActions;
+    const style = {
+      "--wvt-wp-indent": `${row.depth * WORKSPACE_VIEW_METRICS.indent}px`
+    };
+    const classes = "wvt-wp-row wvt-wp-project-row" + (selected ? " is-selected" : "") + (menuOpen ? " is-menu-open" : "") + (hasRowActions ? " wvt-wp-has-actions" : "") + (previewActions ? " wvt-wp-preview-actions" : "") + (row.dim ? " wvt-dim" : "");
+    return /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-wp-group", key: workspace.workspaceId, "data-wvt-workspace": workspace.workspaceId }, /* @__PURE__ */ import_react37.default.createElement(
+      "div",
+      {
+        className: classes,
+        style,
+        "data-row-key": `workspace:${workspace.workspaceId}`,
+        "data-wvt-row": "",
+        "data-wvt-color": row.colorId,
+        "data-wvt-color-glyph": row.colorId !== void 0 && row.iconColor === true ? "" : void 0,
+        "data-wvt-color-title": row.colorId !== void 0 && row.colorTitle === true ? "" : void 0,
+        "data-wvt-icon": row.iconKey !== void 0 ? "" : void 0,
+        "data-wvt-icon-color": row.iconKey !== void 0 && row.colorId !== void 0 && row.iconColor === true ? "" : void 0,
+        role: "treeitem",
+        "aria-expanded": !collapsed,
+        "aria-selected": selected,
+        tabIndex: 0,
+        onClick: () => onSelectRow?.(row.id)
+      },
+      /* @__PURE__ */ import_react37.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "wvt-wp-toggle",
+          "data-wvt-collapse": workspace.workspaceId,
+          "aria-label": t(collapsed ? "preview.expand" : "preview.collapse", { title: row.title }),
+          "aria-expanded": !collapsed,
+          tabIndex: collapsible ? 0 : -1,
+          onClick: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            props.onToggleCollapse?.(workspace.workspaceId);
+          }
+        },
+        /* @__PURE__ */ import_react37.default.createElement(
+          "span",
+          {
+            className: "wvt-wp-slot wvt-wp-folder" + (selected ? " is-active" : ""),
+            "aria-hidden": "true",
+            style: row.colorId !== void 0 && row.iconColor === true ? { color: "var(--wvt-accent)" } : void 0
+          },
+          settings.featureFolderIcons && row.iconKey !== void 0 ? /* @__PURE__ */ import_react37.default.createElement(FolderIconGlyph, { icon: row.iconKey }) : collapsed ? /* @__PURE__ */ import_react37.default.createElement(FolderCloseIcon, null) : /* @__PURE__ */ import_react37.default.createElement(FolderOpenIcon, null)
+        ),
+        /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-slot wvt-wp-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react37.default.createElement(ChevronRightIcon, null))
+      ),
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-projectText" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-title" }, row.title)),
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-resting", "data-wvt-resting": true }, /* @__PURE__ */ import_react37.default.createElement(RowRestingWidgets, { row, settings, t, actions })),
+      hasRowActions ? /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-rowActions" }, hasMenu ? /* @__PURE__ */ import_react37.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "wvt-wp-menu-button",
+          "data-wvt-workspace-menu": row.id,
+          "aria-label": t("preview.actions"),
+          "aria-haspopup": "menu",
+          onClick: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            props.onOpenMenu?.(row.id, event.currentTarget);
+          }
+        },
+        /* @__PURE__ */ import_react37.default.createElement(MoreIcon, { size: 14 })
+      ) : null, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-actions", "data-wvt-actions": true }, /* @__PURE__ */ import_react37.default.createElement(RowActionWidgets, { row, settings, t, actions }))) : null
+    ), collapsed ? null : /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, null, props.commentPreview === true && row.note !== void 0 ? /* @__PURE__ */ import_react37.default.createElement(
+      "div",
+      {
+        className: "wvt-wp-comment-preview is-" + settings.commentDisplay,
+        style,
+        "data-wvt-preview-comment": settings.commentDisplay
+      },
+      /* @__PURE__ */ import_react37.default.createElement(
+        CommentCard,
+        {
+          row,
+          t,
+          markdown: settings.commentMarkdown,
+          variant: settings.commentDisplay === "dialog" ? "dialog" : "popover",
+          preview: true
+        }
+      )
+    ) : null, policy.nest && orderedChildren.length > 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { role: "group" }, orderedChildren.map((child) => renderWorkspace(child))) : null, source.sessions.map((session2) => renderSession(workspace, row, session2))));
+  }
+  const rootOrder = model.projection.order.get(ROOT_ORDER_KEY) ?? graph.roots.map((workspace) => workspace.workspaceId);
+  const roots = rootOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
+  const listOrder = model.projection.order.get(LIST_ORDER_KEY) ?? graph.items.map((workspace) => workspace.workspaceId);
+  const listWorkspaces = listOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
+  const flat = model.tree.view.groupBy === "flat";
+  const flatSessions = model.fixture.workspaces.flatMap((workspace) => workspace.sessions.map((session2) => ({ workspace, session: session2 }))).filter(({ session: session2 }) => archivedFilter === "show" ? true : archivedFilter === "only" ? session2.archived : !session2.archived);
+  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-wp" + (props.className === void 0 ? "" : " " + props.className), style: METRICS_STYLE, "data-wvt-preview-host": true, "data-wvt-preview-view": model.viewMode }, showHeader ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-wp-header", "data-wvt-preview-header": true }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-heading" }, t(flat ? "preview.headingSessions" : "preview.heading")), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-head-actions" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-head-button", "aria-hidden": "true" }, /* @__PURE__ */ import_react37.default.createElement(SearchIcon, { size: 14 })), props.onOpenViewOptions === void 0 ? /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-head-button", "aria-hidden": "true" }, /* @__PURE__ */ import_react37.default.createElement(SlidersIcon, { size: 16 })) : /* @__PURE__ */ import_react37.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-wp-head-button wvt-wp-head-button-action",
+      "data-wvt-preview-options-button": true,
+      "aria-label": props.viewOptionsLabel ?? t("preview.view"),
+      "aria-haspopup": "menu",
+      "aria-expanded": props.viewOptionsOpen === true,
+      onClick: (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        props.onOpenViewOptions?.(event.currentTarget);
+      }
+    },
+    /* @__PURE__ */ import_react37.default.createElement(SlidersIcon, { size: 16 })
+  ), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-head-button", "aria-hidden": "true" }, /* @__PURE__ */ import_react37.default.createElement(ProjectAddIcon, { size: 16 })))) : null, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-wp-body", role: flat ? "list" : "tree" }, flat ? flatSessions.map(({ session: session2 }) => {
+    const selected = selectedId === `session:${session2.id}`;
+    const state = sessionState(model, session2);
+    return /* @__PURE__ */ import_react37.default.createElement(
+      "div",
+      {
+        key: session2.id,
+        className: "wvt-wp-row wvt-wp-session-row wvt-wp-flat-session-row" + (selected ? " is-selected" : "") + (session2.archived ? " is-archived" : ""),
+        "data-row-key": `session:${session2.id}`,
+        "data-wvt-session": session2.id,
+        "data-state": state,
+        role: "listitem",
+        "aria-selected": selected,
+        tabIndex: 0,
+        onClick: () => onSelectRow?.(`session:${session2.id}`)
+      },
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-session-slot", "aria-hidden": "true" }, state === "idle" ? null : /* @__PURE__ */ import_react37.default.createElement(StateDot, { state })),
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-session-title" }, session2.title),
+      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-wp-session-rest" }, model.sessionTimes.get(session2.id) ?? session2.time)
+    );
+  }) : (policy.nest ? roots : listWorkspaces).map((workspace) => renderWorkspace(workspace))));
+}
+
 // src/client/ui/settings/InteractivePreview.tsx
+var GROUP_OPTIONS = [
+  { mode: "tree", labelKey: "preview.groupWorkspaceTree" },
+  { mode: "list", labelKey: "preview.groupWorkspace" },
+  { mode: "flat", labelKey: "preview.groupFlat" }
+];
+var FILTER_OPTIONS = [
+  { filter: "default", labelKey: "preview.filterHideArchived" },
+  { filter: "show", labelKey: "preview.filterShowArchived" },
+  { filter: "only", labelKey: "preview.filterOnlyArchived" }
+];
 function PreviewWorkspaceMenu(props) {
   const { settings, t } = props;
-  const item = (label, icon, onClick, key) => /* @__PURE__ */ import_react36.default.createElement("button", { key: key ?? label, type: "button", role: "menuitem", className: "wvt-tag-option", onClick }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, icon), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-tag-option-label" }, label));
+  const item = (label, icon, onClick, key) => /* @__PURE__ */ import_react38.default.createElement("button", { key: key ?? label, type: "button", role: "menuitem", className: "wvt-tag-option", onClick }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-tag-option-icon", "aria-hidden": "true" }, icon), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-tag-option-label" }, label));
   const items = [];
-  if (settings.featurePins) items.push(item(t("menu.pin"), /* @__PURE__ */ import_react36.default.createElement(PinMenuIcon, null), props.onPin, "pin"));
-  if (settings.featureFolderColors) items.push(item(t("menu.color"), /* @__PURE__ */ import_react36.default.createElement(PaletteIcon, null), () => props.onPick("color"), "color"));
-  if (settings.featureTags) items.push(item(t("menu.tag"), /* @__PURE__ */ import_react36.default.createElement(TagIcon, null), () => props.onPick("tag"), "tag"));
+  if (settings.featurePins) items.push(item(t("menu.pin"), /* @__PURE__ */ import_react38.default.createElement(PinMenuIcon, null), props.onPin, "pin"));
+  if (settings.featureFolderColors) items.push(item(t("menu.color"), /* @__PURE__ */ import_react38.default.createElement(PaletteIcon, null), () => props.onPick("color"), "color"));
+  if (settings.featureTags) items.push(item(t("menu.tag"), /* @__PURE__ */ import_react38.default.createElement(TagIcon, null), () => props.onPick("tag"), "tag"));
+  if (settings.featureFolderIcons) items.push(item(t("menu.icon"), /* @__PURE__ */ import_react38.default.createElement(FolderIconGlyph, { icon: "folder" }), () => props.onPick("icon"), "icon"));
   if (settings.featureComments) {
-    items.push(item(props.hasComment ? t("menu.commentOpen") : t("menu.comment"), /* @__PURE__ */ import_react36.default.createElement(CommentIcon, null), () => props.onPick("note"), "note"));
+    items.push(item(props.hasComment ? t("menu.commentOpen") : t("menu.comment"), /* @__PURE__ */ import_react38.default.createElement(CommentIcon, null), () => props.onPick("note"), "note"));
   }
-  if (settings.featureIndicators && props.canStatus) items.push(item(t("menu.status"), /* @__PURE__ */ import_react36.default.createElement(StatusIcon, null), () => props.onPick("status"), "status"));
+  if (settings.featureIndicators && props.canStatus) items.push(item(t("menu.status"), /* @__PURE__ */ import_react38.default.createElement(StatusIcon, null), () => props.onPick("status"), "status"));
   if (items.length === 0) return null;
-  return /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react38.default.createElement(
     MenuCard,
     {
       anchor: props.state.anchor,
@@ -21814,24 +23802,25 @@ function PreviewWorkspaceMenu(props) {
       className: "wvt-popover-tag",
       onClose: props.onClose
     },
-    /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-tag-list" }, items)
+    /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-tag-list" }, items)
   );
 }
 function InteractivePreview(props) {
   const { draft, t } = props;
-  const [fixture, setFixture] = (0, import_react36.useState)(() => createPreviewFixture(t));
-  const [disabledAll, setDisabledAll] = (0, import_react36.useState)(false);
-  const [showArchived, setShowArchived] = (0, import_react36.useState)(true);
-  const [viewMode, setViewMode] = (0, import_react36.useState)("tree");
-  const [selectedId, setSelectedId] = (0, import_react36.useState)();
-  const [collapsedIds, setCollapsedIds] = (0, import_react36.useState)(() => /* @__PURE__ */ new Set());
-  const [overlay, setOverlay] = (0, import_react36.useState)();
-  const [menu, setMenu] = (0, import_react36.useState)();
-  const [layoutSizes, setLayoutSizes] = (0, import_react36.useState)({});
+  const [fixture, setFixture] = (0, import_react38.useState)(() => createPreviewFixture(t));
+  const [disabledAll, setDisabledAll] = (0, import_react38.useState)(false);
+  const [archivedFilter, setArchivedFilter] = (0, import_react38.useState)("default");
+  const [viewMode, setViewMode] = (0, import_react38.useState)("tree");
+  const [viewMenu, setViewMenu] = (0, import_react38.useState)();
+  const [selectedId, setSelectedId] = (0, import_react38.useState)();
+  const [collapsedIds, setCollapsedIds] = (0, import_react38.useState)(() => /* @__PURE__ */ new Set());
+  const [overlay, setOverlay] = (0, import_react38.useState)();
+  const [menu, setMenu] = (0, import_react38.useState)();
+  const [layoutSizes, setLayoutSizes] = (0, import_react38.useState)({});
   const settings = disabledAll ? allPreviewFeaturesOff(draft) : draft;
-  const model = (0, import_react36.useMemo)(
-    () => buildPreviewModel(fixture, settings, showArchived ? "show" : "default", viewMode),
-    [fixture, settings, showArchived, viewMode]
+  const model = (0, import_react38.useMemo)(
+    () => buildPreviewModel(fixture, settings, archivedFilter, viewMode),
+    [fixture, settings, archivedFilter, viewMode]
   );
   const patchWorkspace = (workspaceId, patch) => {
     setFixture((current) => updatePreviewWorkspace(current, workspaceId, patch));
@@ -21847,11 +23836,16 @@ function InteractivePreview(props) {
     editNote: (workspaceId) => {
       setOverlay({ kind: "note", workspaceId, mode: "edit" });
     },
+    downloadNote: () => {
+    },
     setTag: (workspaceId, tagId) => {
       patchWorkspace(workspaceId, { tagId });
     },
     setColor: (workspaceId, colorId) => {
       patchWorkspace(workspaceId, { colorId });
+    },
+    setIcon: (workspaceId, iconId) => {
+      patchWorkspace(workspaceId, { iconId });
     },
     focusWorkspace: (workspaceId) => {
       setOverlay(void 0);
@@ -21869,9 +23863,14 @@ function InteractivePreview(props) {
     togglePin: (workspaceId) => setFixture((current) => togglePreviewPin(current, workspaceId)),
     setColor: overlayActions.setColor,
     setTag: overlayActions.setTag,
+    setIcon: overlayActions.setIcon,
     openTag: (workspaceId, anchor) => {
       setMenu(void 0);
       setOverlay({ kind: "tag", workspaceId, ...anchor === void 0 ? {} : { anchor } });
+    },
+    openIcon: (workspaceId, anchor) => {
+      setMenu(void 0);
+      setOverlay({ kind: "icon", workspaceId, ...anchor === void 0 ? {} : { anchor } });
     },
     openStatus: (workspaceId, anchor) => {
       setMenu(void 0);
@@ -21881,6 +23880,10 @@ function InteractivePreview(props) {
       setMenu(void 0);
       setOverlay({ kind: "note", workspaceId, ...anchor === void 0 ? {} : { anchor } });
     },
+    editNote: (workspaceId, anchor) => {
+      setMenu(void 0);
+      setOverlay({ kind: "note", workspaceId, mode: "edit", ...anchor === void 0 ? {} : { anchor } });
+    },
     focusWorkspace: overlayActions.focusWorkspace,
     openSession: overlayActions.openSession
   };
@@ -21889,8 +23892,9 @@ function InteractivePreview(props) {
   const resetDemo = () => {
     setFixture(createPreviewFixture(t));
     setDisabledAll(false);
-    setShowArchived(true);
+    setArchivedFilter("default");
     setViewMode("tree");
+    setViewMenu(void 0);
     setSelectedId(void 0);
     setCollapsedIds(/* @__PURE__ */ new Set());
     setOverlay(void 0);
@@ -21899,6 +23903,7 @@ function InteractivePreview(props) {
   };
   const changeView = (next) => {
     setMenu(void 0);
+    setViewMenu(void 0);
     setOverlay(void 0);
     setViewMode(next);
     setSelectedId((current) => {
@@ -21909,24 +23914,18 @@ function InteractivePreview(props) {
       return next === "flat" ? void 0 : current;
     });
   };
+  const changeArchivedFilter = (next) => {
+    setViewMenu(void 0);
+    setOverlay(void 0);
+    setArchivedFilter(next);
+  };
   const selectOverlay = (kind) => {
     if (menu === void 0) return;
     const { workspaceId, anchor } = menu;
     setMenu(void 0);
     setOverlay({ kind, workspaceId, anchor });
   };
-  return /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-views", role: "group", "aria-label": t("preview.view") }, ["tree", "list", "flat"].map((mode) => /* @__PURE__ */ import_react36.default.createElement(
-    "button",
-    {
-      key: mode,
-      type: "button",
-      className: "wvt-preview-chip",
-      "aria-pressed": viewMode === mode,
-      "data-wvt-preview-view-option": mode,
-      onClick: () => changeView(mode)
-    },
-    t("preview.view" + mode.charAt(0).toUpperCase() + mode.slice(1))
-  ))), /* @__PURE__ */ import_react36.default.createElement(
+  return /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react38.default.createElement(
     Button,
     {
       size: "sm",
@@ -21940,7 +23939,7 @@ function InteractivePreview(props) {
       }
     },
     disabledAll ? t("settings.sandboxEnable") : t("settings.sandboxDisable")
-  ), /* @__PURE__ */ import_react36.default.createElement(Button, { size: "sm", variant: "ghost", "data-wvt-preview-reset": true, onClick: resetDemo }, t("settings.sandboxReset"))), disabledAll ? /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-disabled-hint", role: "status" }, t("settings.sandboxDisabledHint")) : null, /* @__PURE__ */ import_react36.default.createElement(PreviewFrame, { variant: "full", role: "region", ariaLabel: t("settings.sandboxAria") }, /* @__PURE__ */ import_react36.default.createElement(
+  ), /* @__PURE__ */ import_react38.default.createElement(Button, { size: "sm", variant: "ghost", "data-wvt-preview-reset": true, onClick: resetDemo }, t("settings.sandboxReset"))), disabledAll ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-preview-disabled-hint", role: "status" }, t("settings.sandboxDisabledHint")) : null, /* @__PURE__ */ import_react38.default.createElement(PreviewFrame, { variant: "full", role: "region", ariaLabel: t("settings.sandboxAria") }, /* @__PURE__ */ import_react38.default.createElement(
     WorkspacePreview,
     {
       model,
@@ -21963,21 +23962,14 @@ function InteractivePreview(props) {
       menuOpenId: menu?.workspaceId,
       onOpenMenu: (workspaceId, anchor) => {
         setMenu({ workspaceId, anchor });
-      }
+      },
+      onOpenViewOptions: (anchor) => {
+        setViewMenu((current) => current === void 0 ? { anchor } : void 0);
+      },
+      viewOptionsOpen: viewMenu !== void 0,
+      viewOptionsLabel: t("preview.view")
     }
-  )), /* @__PURE__ */ import_react36.default.createElement("div", { className: "wvt-preview-footer" }, /* @__PURE__ */ import_react36.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "wvt-preview-chip",
-      "aria-pressed": showArchived,
-      "data-wvt-preview-show-archived": true,
-      onClick: () => {
-        setShowArchived((current) => !current);
-      }
-    },
-    showArchived ? t("settings.sandboxHideArchived") : t("settings.sandboxShowArchived")
-  ), selectedSession !== void 0 ? /* @__PURE__ */ import_react36.default.createElement(import_react36.default.Fragment, null, /* @__PURE__ */ import_react36.default.createElement(
+  )), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-preview-footer" }, selectedSession !== void 0 ? /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, null, /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -21988,7 +23980,7 @@ function InteractivePreview(props) {
       }
     },
     t("settings.sandboxCycleStatus", { title: selectedSession.node.title })
-  ), /* @__PURE__ */ import_react36.default.createElement(
+  ), /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
       type: "button",
@@ -22000,7 +23992,51 @@ function InteractivePreview(props) {
       }
     },
     selectedSession.node.archived ? t("settings.sandboxRestore") : t("settings.sandboxArchive")
-  )) : null, /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-preview-tip" }, t("settings.sandboxTip"))), menu !== void 0 && menuRow !== void 0 ? /* @__PURE__ */ import_react36.default.createElement(
+  )) : null, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-preview-tip" }, t("settings.sandboxTip"))), viewMenu !== void 0 ? /* @__PURE__ */ import_react38.default.createElement(
+    MenuCard,
+    {
+      anchor: viewMenu.anchor,
+      placement: "below-end",
+      gap: 4,
+      role: "menu",
+      ariaLabel: t("preview.view"),
+      className: "wvt-popover-tag wvt-popover-view-options",
+      onClose: () => {
+        setViewMenu(void 0);
+      }
+    },
+    /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-view-options" }, /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-view-options-label" }, t("preview.groupBy")), GROUP_OPTIONS.map((option) => /* @__PURE__ */ import_react38.default.createElement(
+      "button",
+      {
+        key: option.mode,
+        type: "button",
+        role: "menuitemradio",
+        "aria-checked": viewMode === option.mode,
+        className: "wvt-tag-option wvt-select-option",
+        "data-wvt-preview-view-option": option.mode,
+        onClick: () => {
+          changeView(option.mode);
+        }
+      },
+      /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-tag-option-label" }, t(option.labelKey)),
+      viewMode === option.mode ? /* @__PURE__ */ import_react38.default.createElement(MenuCheckGlyph, null) : null
+    )), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-tag-separator" }), /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-view-options-label" }, t("preview.filterSessions")), FILTER_OPTIONS.map((option) => /* @__PURE__ */ import_react38.default.createElement(
+      "button",
+      {
+        key: option.filter,
+        type: "button",
+        role: "menuitemradio",
+        "aria-checked": archivedFilter === option.filter,
+        className: "wvt-tag-option wvt-select-option",
+        "data-wvt-preview-archived-filter": option.filter,
+        onClick: () => {
+          changeArchivedFilter(option.filter);
+        }
+      },
+      /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-tag-option-label" }, t(option.labelKey)),
+      archivedFilter === option.filter ? /* @__PURE__ */ import_react38.default.createElement(MenuCheckGlyph, null) : null
+    )))
+  ) : null, menu !== void 0 && menuRow !== void 0 ? /* @__PURE__ */ import_react38.default.createElement(
     PreviewWorkspaceMenu,
     {
       state: menu,
@@ -22015,16 +24051,19 @@ function InteractivePreview(props) {
       },
       onPick: selectOverlay
     }
-  ) : null, overlay !== void 0 ? /* @__PURE__ */ import_react36.default.createElement(
+  ) : null, overlay !== void 0 ? /* @__PURE__ */ import_react38.default.createElement(
     OverlayLayer,
     {
       overlay,
       rows: model.projection.rows,
       tags: settings.tagPalette,
       palette: settings.palette,
+      icons: settings.iconPalette,
       markdown: settings.commentMarkdown,
       commentDisplay: settings.commentDisplay,
       commentMaxChars: settings.commentMaxChars,
+      syntaxHighlight: settings.commentSyntaxHighlight,
+      commentRightClickEdit: settings.commentRightClickEdit,
       statusDisplay: settings.statusDisplay,
       statusCollapse: settings.statusCollapse,
       includeSubagents: settings.featureSubagentActivity,
@@ -22041,34 +24080,1533 @@ function InteractivePreview(props) {
   ) : null);
 }
 
+// src/client/ui/settings/PreviewDock.tsx
+var import_react43 = __toESM(require("react"), 1);
+
+// src/client/ui/settings/PreviewFocus.tsx
+var import_react39 = __toESM(require("react"), 1);
+var PreviewFocusContext = (0, import_react39.createContext)(void 0);
+function PreviewFocusProvider(props) {
+  return /* @__PURE__ */ import_react39.default.createElement(PreviewFocusContext.Provider, { value: props.store }, props.children);
+}
+function usePreviewFocusStore() {
+  const store = (0, import_react39.useContext)(PreviewFocusContext);
+  if (store === void 0) throw new Error("PreviewFocusStore is missing its provider");
+  return store;
+}
+function usePreviewTarget() {
+  const store = usePreviewFocusStore();
+  return (0, import_react39.useSyncExternalStore)(store.subscribe, store.getSnapshot, store.getSnapshot);
+}
+function usePreviewIndex(targetId) {
+  const store = usePreviewFocusStore();
+  return (0, import_react39.useSyncExternalStore)(
+    store.subscribe,
+    () => {
+      const target = store.getSnapshot();
+      return target.id === targetId ? target.itemIndex : void 0;
+    },
+    () => void 0
+  );
+}
+function usePreviewActive(targetId) {
+  const store = usePreviewFocusStore();
+  return (0, import_react39.useSyncExternalStore)(
+    store.subscribe,
+    () => store.getSnapshot().id === targetId,
+    () => false
+  );
+}
+function PreviewTargetRow(props) {
+  const store = usePreviewFocusStore();
+  const active = usePreviewActive(props.targetId);
+  const previewable = props.previewable !== false;
+  const activate = () => {
+    if (previewable) store.set({ id: props.targetId, labelKey: props.labelKey });
+  };
+  return /* @__PURE__ */ import_react39.default.createElement(
+    "div",
+    {
+      className: "wvt-settings-row" + (props.className === void 0 ? "" : " " + props.className) + (previewable && props.previewsEnabled !== false && active ? " is-preview-target" : ""),
+      "data-preview-target": props.targetId,
+      onMouseEnter: previewable ? activate : void 0,
+      onFocusCapture: previewable ? activate : void 0,
+      onClick: previewable ? activate : void 0
+    },
+    props.children
+  );
+}
+function PreviewEditorTarget(props) {
+  const store = usePreviewFocusStore();
+  const previewable = props.previewable !== false;
+  const activate = () => {
+    if (!previewable) return;
+    if (store.getSnapshot().id !== props.targetId) {
+      store.set({ id: props.targetId, labelKey: props.labelKey, itemIndex: 0 });
+    }
+  };
+  return /* @__PURE__ */ import_react39.default.createElement(
+    "div",
+    {
+      className: "wvt-editor-target",
+      "data-preview-target": props.targetId,
+      onMouseEnter: previewable ? activate : void 0,
+      onFocusCapture: previewable ? activate : void 0,
+      onClick: previewable ? activate : void 0
+    },
+    props.children
+  );
+}
+
+// src/client/ui/settings/PreviewStage.tsx
+var import_react42 = __toESM(require("react"), 1);
+
+// src/client/ui/settings/SettingsPreview.tsx
+var import_react41 = __toESM(require("react"), 1);
+
+// src/client/application/preview-scenarios.ts
+var PREVIEW_SCENARIOS = Object.freeze({
+  pins: {
+    workspaceIds: ["ws-design", "ws-research"],
+    sessionIds: ["s-polish", "s-plan"],
+    pinActions: true
+  },
+  indicators: {
+    workspaceIds: ["ws-research"],
+    sessionIds: ["s-plan", "s-interviews"]
+  },
+  "root-indicator": {
+    workspaceIds: ["ws-projects", "ws-design"],
+    sessionIds: ["s-polish"]
+  },
+  "subagent-activity": {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish", "s-review"]
+  },
+  "status-display": {
+    workspaceIds: ["ws-projects", "ws-design"],
+    sessionIds: ["s-polish", "s-review"]
+  },
+  "status-collapse": {
+    workspaceIds: ["ws-projects", "ws-design"],
+    sessionIds: ["s-polish", "s-review"]
+  },
+  "folder-colors": {
+    workspaceIds: ["ws-design", "ws-website"],
+    sessionIds: ["s-polish", "s-landing"]
+  },
+  "folder-icons": {
+    workspaceIds: ["ws-design", "ws-research"],
+    sessionIds: ["s-polish", "s-plan"]
+  },
+  "folder-icon-color": {
+    workspaceIds: ["ws-design", "ws-website"],
+    sessionIds: ["s-polish", "s-landing"]
+  },
+  "color-title": {
+    workspaceIds: ["ws-design", "ws-research"],
+    sessionIds: ["s-polish", "s-plan"]
+  },
+  tags: {
+    workspaceIds: ["ws-design", "ws-research"],
+    sessionIds: ["s-polish", "s-plan"]
+  },
+  comments: {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish"],
+    commentPreview: true
+  },
+  "comment-display": {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish"],
+    commentPreview: true
+  },
+  "comment-limit": {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish"],
+    commentPreview: true
+  },
+  "comment-markdown": {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish"],
+    commentPreview: true
+  },
+  "comment-syntax-highlight": {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish"],
+    commentPreview: true
+  },
+  "comment-right-click": {
+    workspaceIds: ["ws-design"],
+    sessionIds: ["s-polish"],
+    commentPreview: true
+  },
+  "archive-hiding": {
+    workspaceIds: ["ws-design", "ws-old"],
+    sessionIds: ["s-polish", "s-review", "s-prototype"],
+    archivedSessionIds: ["s-review", "s-prototype"],
+    archivedFilter: "show"
+  },
+  "palette-editor": {
+    workspaceIds: ["ws-design", "ws-research", "ws-website"],
+    sessionIds: ["s-polish", "s-plan"],
+    colorByPalette: true
+  },
+  "tags-editor": {
+    workspaceIds: ["ws-design", "ws-research"],
+    sessionIds: ["s-polish", "s-plan"],
+    tagByPalette: true
+  },
+  "icons-editor": {
+    workspaceIds: ["ws-design", "ws-research", "ws-website"],
+    sessionIds: ["s-polish", "s-plan"],
+    iconByPalette: true
+  }
+});
+function buildScenarioModel(id, draft, t, itemIndex) {
+  const scenario = PREVIEW_SCENARIOS[id];
+  const full = createPreviewFixture(t);
+  let fixture = filterPreviewFixture(full, scenario.workspaceIds, scenario.sessionIds);
+  if (scenario.archivedSessionIds !== void 0) {
+    const archived = new Set(scenario.archivedSessionIds);
+    fixture = {
+      workspaces: fixture.workspaces.map((workspace) => ({
+        ...workspace,
+        sessions: workspace.sessions.map((session2) => archived.has(session2.id) ? { ...session2, archived: true } : session2)
+      }))
+    };
+  }
+  let visualIndex;
+  if (itemIndex !== void 0 && (scenario.colorByPalette === true || scenario.tagByPalette === true || scenario.iconByPalette === true)) {
+    const base = buildPreviewModel(fixture, draft, scenario.archivedFilter ?? "default");
+    const fixtureOrder = fixture.workspaces.map((workspace) => workspace.id);
+    const projected = (base.projection.order.get(ROOT_ORDER_KEY) ?? []).filter((workspaceId) => fixtureOrder.includes(workspaceId));
+    const order = [...projected, ...fixtureOrder.filter((workspaceId) => !projected.includes(workspaceId))];
+    visualIndex = new Map(order.map((workspaceId, position) => [workspaceId, position]));
+  }
+  if (scenario.colorByPalette === true) {
+    fixture = {
+      workspaces: fixture.workspaces.map((workspace, index) => {
+        const position = visualIndex?.get(workspace.id) ?? index;
+        const entryIndex = itemIndex === void 0 ? index : itemIndex + position;
+        const entry = draft.palette.length === 0 ? void 0 : draft.palette[entryIndex % draft.palette.length];
+        const { colorId: _removed, ...rest } = workspace;
+        return entry === void 0 ? rest : { ...rest, colorId: entry.id };
+      })
+    };
+  }
+  if (scenario.tagByPalette === true) {
+    fixture = {
+      workspaces: fixture.workspaces.map((workspace, index) => {
+        const position = visualIndex?.get(workspace.id) ?? index;
+        const entryIndex = itemIndex === void 0 ? index : itemIndex + position;
+        const entry = draft.tagPalette.length === 0 ? void 0 : draft.tagPalette[entryIndex % draft.tagPalette.length];
+        const { tagId: _removed, ...rest } = workspace;
+        return entry === void 0 ? rest : { ...rest, tagId: entry.id };
+      })
+    };
+  }
+  if (scenario.iconByPalette === true) {
+    fixture = {
+      workspaces: fixture.workspaces.map((workspace, index) => {
+        const position = visualIndex?.get(workspace.id) ?? index;
+        const entryIndex = itemIndex === void 0 ? index : itemIndex + position;
+        const entry = draft.iconPalette.length === 0 ? void 0 : draft.iconPalette[entryIndex % draft.iconPalette.length];
+        const { iconId: _removed, ...rest } = workspace;
+        return entry === void 0 ? rest : { ...rest, iconId: entry.id };
+      })
+    };
+  }
+  const model = buildPreviewModel(fixture, draft, scenario.archivedFilter ?? "default");
+  return { model, scenario, settings: draft };
+}
+
+// src/client/ui/settings/CommentSettingPreview.tsx
+var import_react40 = __toESM(require("react"), 1);
+function EditorSnippet(props) {
+  const tokens = props.syntaxHighlight ? tokenizeMarkdown(props.text) : void 0;
+  return /* @__PURE__ */ import_react40.default.createElement("div", { className: "wvt-preview-editor", "data-wvt-preview-editor": true, "data-syntax-highlight": props.syntaxHighlight ? "true" : "false" }, /* @__PURE__ */ import_react40.default.createElement("div", { className: "wvt-preview-editor-surface" }, tokens === void 0 ? /* @__PURE__ */ import_react40.default.createElement("pre", { className: "wvt-preview-editor-plain" }, props.text) : /* @__PURE__ */ import_react40.default.createElement("pre", { className: "wvt-comment-highlight is-preview", "aria-hidden": "true" }, /* @__PURE__ */ import_react40.default.createElement("code", null, tokens.map((token, index) => /* @__PURE__ */ import_react40.default.createElement("span", { key: index, className: "wvt-md-token is-" + token.kind }, token.text))))), props.maxChars === void 0 ? null : /* @__PURE__ */ import_react40.default.createElement("div", { className: "wvt-preview-editor-foot" }, /* @__PURE__ */ import_react40.default.createElement("span", { className: "wvt-comment-meta", "data-wvt-comment-counter": true }, props.t("note.counter", { count: countGraphemes(props.text), max: props.maxChars }))));
+}
+function CommentSettingPreview(props) {
+  const { draft, model, t } = props;
+  const row = model.projection.rows.get("ws-design") ?? [...model.projection.rows.values()].find((candidate) => candidate.note !== void 0);
+  if (row?.note === void 0) return null;
+  const ariaLabel = t("settings.previewAria", { label: props.label });
+  const frame = (className, previewId, children) => /* @__PURE__ */ import_react40.default.createElement(
+    PreviewFrame,
+    {
+      variant: "compact",
+      className,
+      previewId,
+      role: "img",
+      ariaLabel,
+      inert: true
+    },
+    children
+  );
+  if (props.id === "comment-syntax-highlight") {
+    return frame(
+      "is-comment-setting-preview is-editor-preview",
+      "comment-syntax-highlight",
+      /* @__PURE__ */ import_react40.default.createElement(EditorSnippet, { text: row.note.text, syntaxHighlight: draft.commentSyntaxHighlight, t })
+    );
+  }
+  if (props.id === "comment-limit") {
+    return frame(
+      "is-comment-setting-preview is-editor-preview",
+      "comment-limit",
+      /* @__PURE__ */ import_react40.default.createElement(
+        EditorSnippet,
+        {
+          text: row.note.text,
+          syntaxHighlight: draft.commentSyntaxHighlight,
+          maxChars: draft.commentMaxChars,
+          t
+        }
+      )
+    );
+  }
+  if (props.id === "comment-right-click" && draft.commentRightClickEdit) {
+    return frame(
+      "is-comment-setting-preview is-editor-preview",
+      "comment-right-click",
+      /* @__PURE__ */ import_react40.default.createElement("div", { className: "wvt-preview-editor-frame", "data-wvt-comment-context": "editor" }, /* @__PURE__ */ import_react40.default.createElement(
+        CommentEditor,
+        {
+          value: row.note.text,
+          onChange: () => {
+          },
+          maxChars: draft.commentMaxChars,
+          syntaxHighlight: draft.commentSyntaxHighlight,
+          t
+        }
+      ))
+    );
+  }
+  const variant = draft.commentDisplay === "popover" ? "popover" : "dialog";
+  return frame(
+    "is-comment-setting-preview is-" + variant,
+    props.id === "comment-right-click" ? "comment-right-click" : props.id,
+    /* @__PURE__ */ import_react40.default.createElement(
+      "div",
+      {
+        className: "wvt-comment-setting-card is-" + variant,
+        "data-wvt-comment-preview": props.id,
+        "data-variant": variant,
+        ...props.id === "comment-right-click" ? { "data-wvt-comment-context": "card" } : {}
+      },
+      /* @__PURE__ */ import_react40.default.createElement(
+        CommentCard,
+        {
+          row,
+          t,
+          markdown: draft.commentMarkdown,
+          variant,
+          preview: true,
+          onClose: () => {
+          }
+        }
+      )
+    )
+  );
+}
+
+// src/client/ui/settings/SettingsPreview.tsx
+var STATIC_ACTIONS = {
+  togglePin() {
+  },
+  setColor() {
+  },
+  setTag() {
+  },
+  setIcon() {
+  },
+  openTag() {
+  },
+  openIcon() {
+  },
+  openStatus() {
+  },
+  openNote() {
+  },
+  editNote() {
+  },
+  focusWorkspace() {
+  },
+  openSession() {
+  }
+};
+var COMMENT_SETTINGS = /* @__PURE__ */ new Set([
+  "comment-display",
+  "comment-limit",
+  "comment-markdown",
+  "comment-syntax-highlight",
+  "comment-right-click"
+]);
+function isCommentSetting(id) {
+  return COMMENT_SETTINGS.has(id);
+}
+var SettingsPreview = import_react41.default.memo(function SettingsPreview2(props) {
+  const { model, scenario, settings } = (0, import_react41.useMemo)(
+    () => buildScenarioModel(props.id, props.draft, props.t, props.itemIndex),
+    [props.id, props.draft, props.t, props.itemIndex]
+  );
+  const ariaLabel = props.t("settings.previewAria", { label: props.label });
+  const workspaceFrame = (className) => /* @__PURE__ */ import_react41.default.createElement(
+    PreviewFrame,
+    {
+      variant: "compact",
+      ...className === void 0 ? {} : { className },
+      previewId: props.id,
+      role: "img",
+      ariaLabel,
+      inert: true
+    },
+    /* @__PURE__ */ import_react41.default.createElement(
+      WorkspacePreview,
+      {
+        model,
+        settings,
+        t: props.t,
+        actions: STATIC_ACTIONS,
+        commentPreview: scenario.commentPreview === true,
+        previewActions: scenario.pinActions === true
+      }
+    )
+  );
+  if (isCommentSetting(props.id) && settings.featureComments) {
+    return /* @__PURE__ */ import_react41.default.createElement(CommentSettingPreview, { id: props.id, draft: settings, model, label: props.label, t: props.t });
+  }
+  if ((props.id === "status-display" || props.id === "status-collapse" || props.id === "subagent-activity") && settings.featureIndicators) {
+    const root = model.projection.rows.get("ws-projects") ?? model.projection.rows.get("ws-design");
+    if (root?.status !== void 0) {
+      const display = settings.statusDisplay;
+      const subagentPreview = props.id === "subagent-activity";
+      const collapse = subagentPreview ? "top-folders" : settings.statusCollapse;
+      return /* @__PURE__ */ import_react41.default.createElement(
+        PreviewFrame,
+        {
+          variant: "compact",
+          className: "is-status-preview is-" + display,
+          previewId: props.id,
+          role: "img",
+          ariaLabel,
+          inert: true
+        },
+        /* @__PURE__ */ import_react41.default.createElement(
+          "div",
+          {
+            className: "wvt-status-preview is-" + display,
+            "data-status-display": display,
+            "data-status-collapse": collapse
+          },
+          display === "dialog" ? /* @__PURE__ */ import_react41.default.createElement("div", { className: "wvt-status-preview-dialog-title" }, props.t("status.details")) : null,
+          /* @__PURE__ */ import_react41.default.createElement(
+            StatusTree,
+            {
+              root,
+              rows: model.projection.rows,
+              tree: model.tree,
+              collapse,
+              includeSubagents: settings.featureSubagentActivity,
+              preview: true,
+              t: props.t,
+              focusWorkspace: () => {
+              },
+              openSession: () => {
+              }
+            }
+          )
+        )
+      );
+    }
+  }
+  if (isCommentSetting(props.id) && !settings.featureComments) return workspaceFrame("is-comments-off-preview");
+  return workspaceFrame(
+    props.id === "archive-hiding" ? "is-archive-preview" : scenario.commentPreview === true ? "is-comment-preview" : void 0
+  );
+});
+
+// src/client/ui/settings/PreviewStage.tsx
+function PreviewStage(props) {
+  return /* @__PURE__ */ import_react42.default.createElement(
+    "div",
+    {
+      className: "wvt-preview-stage",
+      "data-wvt-preview-stage": "settings",
+      "data-preview-focus": props.targetId
+    },
+    /* @__PURE__ */ import_react42.default.createElement("div", { className: "wvt-preview-stage-head" }, /* @__PURE__ */ import_react42.default.createElement("span", { className: "wvt-preview-stage-label" }, props.t("settings.preview")), /* @__PURE__ */ import_react42.default.createElement("span", { className: "wvt-preview-stage-target" }, props.targetLabel)),
+    /* @__PURE__ */ import_react42.default.createElement("div", { className: "wvt-preview-stage-body" }, /* @__PURE__ */ import_react42.default.createElement(SettingsPreview, { id: props.targetId, draft: props.draft, label: props.targetLabel, ...props.itemIndex === void 0 ? {} : { itemIndex: props.itemIndex }, t: props.t }))
+  );
+}
+
+// src/client/ui/settings/PreviewDock.tsx
+var PreviewDock = import_react43.default.memo(function PreviewDock2(props) {
+  const target = usePreviewTarget();
+  return /* @__PURE__ */ import_react43.default.createElement("div", { className: "wvt-preview-dock", "data-wvt-preview-dock": true }, /* @__PURE__ */ import_react43.default.createElement(
+    PreviewStage,
+    {
+      targetId: target.id,
+      targetLabel: target.itemLabel === void 0 ? props.t(target.labelKey) : props.t(target.labelKey) + " \xB7 " + target.itemLabel,
+      ...target.itemIndex === void 0 ? {} : { itemIndex: target.itemIndex },
+      draft: props.draft,
+      t: props.t
+    }
+  ));
+});
+
+// src/client/ui/settings/LibraryEditors.tsx
+var import_react47 = __toESM(require("react"), 1);
+
+// src/client/application/reorder.ts
+function moveItem(items, from, to) {
+  if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) return items;
+  const next = [...items];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}
+
+// src/client/ui/settings/ColorPicker.tsx
+var import_react44 = __toESM(require("react"), 1);
+
+// src/client/domain/color.ts
+var HEX = /^#[0-9a-fA-F]{6}$/;
+function normalizeHex(value) {
+  const trimmed = value.trim();
+  return HEX.test(trimmed) ? trimmed.toLowerCase() : void 0;
+}
+function clamp3(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+function channelHex(value) {
+  return Math.round(clamp3(value, 0, 255)).toString(16).padStart(2, "0");
+}
+function hexToRgb(hex) {
+  const value = normalizeHex(hex);
+  if (value === void 0) return { r: 0, g: 0, b: 0 };
+  return {
+    r: Number.parseInt(value.slice(1, 3), 16),
+    g: Number.parseInt(value.slice(3, 5), 16),
+    b: Number.parseInt(value.slice(5, 7), 16)
+  };
+}
+function rgbToHex(rgb) {
+  return "#" + channelHex(rgb.r) + channelHex(rgb.g) + channelHex(rgb.b);
+}
+function hexToHsv(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const rn2 = r / 255;
+  const gn2 = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn2, gn2, bn);
+  const min = Math.min(rn2, gn2, bn);
+  const delta = max - min;
+  let h3 = 0;
+  if (delta !== 0) {
+    if (max === rn2) h3 = (gn2 - bn) / delta % 6;
+    else if (max === gn2) h3 = (bn - rn2) / delta + 2;
+    else h3 = (rn2 - gn2) / delta + 4;
+    h3 *= 60;
+    if (h3 < 0) h3 += 360;
+  }
+  return { h: h3, s: max === 0 ? 0 : delta / max, v: max };
+}
+function hsvToHex(hsv) {
+  const h3 = (hsv.h % 360 + 360) % 360;
+  const s = clamp3(hsv.s, 0, 1);
+  const v = clamp3(hsv.v, 0, 1);
+  const c = v * s;
+  const x2 = c * (1 - Math.abs(h3 / 60 % 2 - 1));
+  const m = v - c;
+  let rgb;
+  if (h3 < 60) rgb = { r: c, g: x2, b: 0 };
+  else if (h3 < 120) rgb = { r: x2, g: c, b: 0 };
+  else if (h3 < 180) rgb = { r: 0, g: c, b: x2 };
+  else if (h3 < 240) rgb = { r: 0, g: x2, b: c };
+  else if (h3 < 300) rgb = { r: x2, g: 0, b: c };
+  else rgb = { r: c, g: 0, b: x2 };
+  return rgbToHex({ r: (rgb.r + m) * 255, g: (rgb.g + m) * 255, b: (rgb.b + m) * 255 });
+}
+
+// src/client/ui/settings/ColorPicker.tsx
+var PRESETS = [
+  "#4b4fc4",
+  "#a5b4ff",
+  "#7c3aed",
+  "#c4b5fd",
+  "#0f766e",
+  "#5eead4",
+  "#0e7490",
+  "#67e8f9",
+  "#be123c",
+  "#fda4af",
+  "#9a542f",
+  "#e7b08c",
+  "#d97706",
+  "#fbbf24",
+  "#15803d",
+  "#86efac"
+];
+function defaultColorChannel() {
+  if (typeof document === "undefined") return "light";
+  if (document.body?.hasAttribute("data-ds-dark-theme")) return "dark";
+  const source = document.documentElement?.getAttribute("data-ds-theme-source");
+  if (source === "dark" || source === "light") return source;
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+  return "light";
+}
+function clamp4(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+function ColorPicker(props) {
+  const { entry, t, onClose } = props;
+  const [channel, setChannel] = (0, import_react44.useState)(props.channel);
+  const [hsv, setHsv] = (0, import_react44.useState)(() => hexToHsv(entry[props.channel]));
+  const [hexText, setHexText] = (0, import_react44.useState)(entry[props.channel]);
+  const sv = (0, import_react44.useRef)(null);
+  const hue = (0, import_react44.useRef)(null);
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 8, width: 248 });
+  const hex = hsvToHex(hsv);
+  const apply2 = (next) => {
+    setHsv(next);
+    const value = hsvToHex(next);
+    setHexText(value);
+    props.onChange(channel, value);
+  };
+  (0, import_react44.useEffect)(() => {
+    const first = position.ref.current?.querySelector("input");
+    if (typeof window.matchMedia === "function") first?.focus();
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    const anchorElement = position.snapshot?.element;
+    const onPointer = (event) => {
+      if (position.ref.current !== null && event.target instanceof Node && !position.ref.current.contains(event.target) && !anchorElement?.contains(event.target)) onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, [onClose, position.ref, position.snapshot]);
+  const updateSv = (event) => {
+    const element = sv.current;
+    if (element === null) return;
+    const rect = element.getBoundingClientRect();
+    const s = clamp4((event.clientX - rect.left) / rect.width, 0, 1);
+    const v = 1 - clamp4((event.clientY - rect.top) / rect.height, 0, 1);
+    apply2({ ...hsv, s, v });
+  };
+  const updateHue = (event) => {
+    const element = hue.current;
+    if (element === null) return;
+    const rect = element.getBoundingClientRect();
+    const h3 = clamp4((event.clientX - rect.left) / rect.width, 0, 1) * 360;
+    apply2({ ...hsv, h: h3 });
+  };
+  const selectChannel = (next) => {
+    setChannel(next);
+    setHsv(hexToHsv(entry[next]));
+    setHexText(entry[next]);
+    props.onChannelChange?.(next);
+  };
+  const hueColor = hsvToHex({ h: hsv.h, s: 1, v: 1 });
+  return /* @__PURE__ */ import_react44.default.createElement("div", { ref: position.ref, className: "wvt-picker", role: "dialog", "aria-label": t("settings.pickColor"), style: position.style }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-picker-head" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-picker-title" }, t("settings.pickColor")), /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-picker-tabs", role: "tablist" }, ["light", "dark"].map((option) => /* @__PURE__ */ import_react44.default.createElement(
+    "button",
+    {
+      key: option,
+      type: "button",
+      role: "tab",
+      "aria-selected": channel === option,
+      className: "wvt-picker-tab",
+      onClick: () => selectChannel(option)
+    },
+    t("settings." + option)
+  )))), /* @__PURE__ */ import_react44.default.createElement(
+    "div",
+    {
+      ref: sv,
+      className: "wvt-picker-sv",
+      style: { backgroundColor: hueColor },
+      onPointerDown: (event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        updateSv(event);
+      },
+      onPointerMove: (event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) updateSv(event);
+      }
+    },
+    /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-picker-sv-white" }),
+    /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-picker-sv-black" }),
+    /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-picker-knob", style: { left: hsv.s * 100 + "%", top: (1 - hsv.v) * 100 + "%" } })
+  ), /* @__PURE__ */ import_react44.default.createElement(
+    "div",
+    {
+      ref: hue,
+      className: "wvt-picker-hue",
+      onPointerDown: (event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        updateHue(event);
+      },
+      onPointerMove: (event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) updateHue(event);
+      }
+    },
+    /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-picker-hue-knob", style: { left: hsv.h / 360 * 100 + "%" } })
+  ), /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-picker-foot" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-chip-dot", style: { background: hex }, "aria-hidden": "true" }), /* @__PURE__ */ import_react44.default.createElement(
+    "input",
+    {
+      className: "wvt-input wvt-picker-hex",
+      value: hexText,
+      maxLength: 7,
+      "aria-label": t("settings.hex"),
+      onChange: (event) => {
+        setHexText(event.target.value);
+        const normalized = normalizeHex(event.target.value);
+        if (normalized !== void 0) {
+          setHsv(hexToHsv(normalized));
+          props.onChange(channel, normalized);
+        }
+      },
+      onBlur: () => setHexText(hex)
+    }
+  ), /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-picker-preview", style: { background: "var(--dsw-specific-sidebar-fill)", color: hex } }, "Aa")), /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-picker-presets" }, PRESETS.map((preset) => /* @__PURE__ */ import_react44.default.createElement(
+    "button",
+    {
+      key: preset,
+      type: "button",
+      className: "wvt-picker-preset",
+      style: { background: preset },
+      "aria-label": preset,
+      onClick: () => {
+        setHsv(hexToHsv(preset));
+        setHexText(preset);
+        props.onChange(channel, preset);
+      }
+    }
+  ))), /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-picker-foot" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.contrast"), " ", channel === "light" ? "light" : "dark"), /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react44.default.createElement("button", { type: "button", className: "wvt-btn wvt-btn-ghost wvt-btn-sm", onClick: onClose }, t("common.close"))));
+}
+
+// src/client/ui/settings/ReorderList.tsx
+var import_react45 = __toESM(require("react"), 1);
+function GripIcon() {
+  return /* @__PURE__ */ import_react45.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "currentColor", "aria-hidden": "true" }, /* @__PURE__ */ import_react45.default.createElement("circle", { cx: "3", cy: "2.5", r: "1" }), /* @__PURE__ */ import_react45.default.createElement("circle", { cx: "9", cy: "2.5", r: "1" }), /* @__PURE__ */ import_react45.default.createElement("circle", { cx: "3", cy: "6", r: "1" }), /* @__PURE__ */ import_react45.default.createElement("circle", { cx: "9", cy: "6", r: "1" }), /* @__PURE__ */ import_react45.default.createElement("circle", { cx: "3", cy: "9.5", r: "1" }), /* @__PURE__ */ import_react45.default.createElement("circle", { cx: "9", cy: "9.5", r: "1" }));
+}
+function ArrowIcon(props) {
+  return /* @__PURE__ */ import_react45.default.createElement("svg", { width: "12", height: "12", viewBox: "0 0 12 12", fill: "none", "aria-hidden": "true", style: { transform: props.up ? void 0 : "rotate(180deg)" } }, /* @__PURE__ */ import_react45.default.createElement("path", { d: "m3 7.5 3-3 3 3", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round", strokeLinejoin: "round" }));
+}
+function createDragGhost(row) {
+  const ghost = row.cloneNode(true);
+  const originals = row.querySelectorAll("input, textarea");
+  const copies = ghost.querySelectorAll("input, textarea");
+  originals.forEach((original, index) => {
+    const copy = copies[index];
+    if (copy === void 0) return;
+    copy.value = original.value;
+    if (original.tagName === "INPUT" && copy.tagName === "INPUT") {
+      ;
+      copy.checked = original.checked;
+    }
+  });
+  ghost.classList.add("wvt-reorder-drag-ghost");
+  ghost.style.width = Math.max(120, Math.round(row.getBoundingClientRect().width)) + "px";
+  ghost.style.position = "fixed";
+  ghost.style.top = "-9999px";
+  ghost.style.left = "-9999px";
+  ghost.style.pointerEvents = "none";
+  ghost.setAttribute("aria-hidden", "true");
+  document.body.append(ghost);
+  return ghost;
+}
+function ReorderList(props) {
+  const { items, t } = props;
+  const [dragFrom, setDragFrom] = (0, import_react45.useState)();
+  const [dragOver, setDragOver] = (0, import_react45.useState)();
+  const [announcement, setAnnouncement] = (0, import_react45.useState)("");
+  const disabled = props.disabled === true;
+  const move = (from, to) => {
+    if (disabled || from === to || to < 0 || to >= items.length) return;
+    props.onMove(from, to);
+    const item = items[from];
+    if (item !== void 0) {
+      setAnnouncement(t("settings.moved", {
+        label: props.itemLabel(item, from),
+        position: to + 1,
+        total: items.length
+      }));
+    }
+  };
+  const activateItem = (index) => {
+    if (disabled) return;
+    props.onItemClick?.(index);
+  };
+  return /* @__PURE__ */ import_react45.default.createElement("div", { className: "wvt-reorder-list", role: "list", "aria-label": props.label }, items.map((item, index) => {
+    const previewActive = props.previewIndex === index;
+    const dragging = dragFrom === index;
+    const dropTarget = dragOver === index && dragFrom !== void 0 && dragFrom !== index;
+    return /* @__PURE__ */ import_react45.default.createElement(
+      "div",
+      {
+        key: props.itemKey(item, index),
+        className: "wvt-reorder-item" + (previewActive ? " is-preview-target" : "") + (dragging ? " is-dragging" : "") + (dropTarget ? " is-drop-target" : ""),
+        role: "listitem",
+        "data-reorder-index": index,
+        "data-wvt-list-item": true,
+        onMouseEnter: () => {
+          if (!disabled) props.onItemHover?.(index);
+        },
+        onFocusCapture: () => {
+          if (!disabled) props.onItemFocus?.(index);
+        },
+        onClick: () => activateItem(index),
+        onDragOver: (event) => {
+          if (disabled) return;
+          event.preventDefault();
+          if (event.dataTransfer !== void 0) event.dataTransfer.dropEffect = "move";
+          setDragOver(index);
+        },
+        onDragLeave: () => {
+          setDragOver((current) => current === index ? void 0 : current);
+        },
+        onDrop: (event) => {
+          if (disabled) return;
+          event.preventDefault();
+          const transferred = event.dataTransfer?.getData("application/x-wvt-reorder");
+          const from = dragFrom ?? (transferred !== void 0 && transferred !== "" ? Number(transferred) : void 0);
+          setDragFrom(void 0);
+          setDragOver(void 0);
+          if (from !== void 0 && Number.isInteger(from)) move(from, index);
+        }
+      },
+      /* @__PURE__ */ import_react45.default.createElement(
+        "span",
+        {
+          className: "wvt-reorder-handle",
+          draggable: !disabled,
+          "aria-label": t("settings.reorderHandle", { label: props.itemLabel(item, index) }),
+          title: t("settings.reorderHandle", { label: props.itemLabel(item, index) }),
+          onDragStart: (event) => {
+            if (disabled) {
+              event.preventDefault();
+              return;
+            }
+            const rowElement = event.currentTarget.closest(".wvt-reorder-item");
+            setDragFrom(index);
+            if (event.dataTransfer !== void 0) {
+              event.dataTransfer.effectAllowed = "move";
+              event.dataTransfer.setData("application/x-wvt-reorder", String(index));
+              if (rowElement instanceof HTMLElement && typeof event.dataTransfer.setDragImage === "function") {
+                const rect = rowElement.getBoundingClientRect();
+                const offsetX = Math.min(Math.max(0, event.clientX - rect.left), Math.max(1, rect.width));
+                const offsetY = Math.min(Math.max(0, event.clientY - rect.top), Math.max(1, rect.height));
+                const ghost = createDragGhost(rowElement);
+                event.dataTransfer.setDragImage(ghost, offsetX, offsetY);
+                window.setTimeout(() => ghost.remove(), 0);
+              }
+            }
+          },
+          onDragEnd: () => {
+            setDragFrom(void 0);
+            setDragOver(void 0);
+          }
+        },
+        /* @__PURE__ */ import_react45.default.createElement(GripIcon, null)
+      ),
+      /* @__PURE__ */ import_react45.default.createElement("span", { className: "wvt-reorder-buttons" }, /* @__PURE__ */ import_react45.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "wvt-reorder-btn",
+          "aria-label": t("settings.moveUp", { label: props.itemLabel(item, index) }),
+          title: t("settings.moveUp", { label: props.itemLabel(item, index) }),
+          disabled: disabled || index === 0,
+          onClick: () => move(index, index - 1)
+        },
+        /* @__PURE__ */ import_react45.default.createElement(ArrowIcon, { up: true })
+      ), /* @__PURE__ */ import_react45.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "wvt-reorder-btn",
+          "aria-label": t("settings.moveDown", { label: props.itemLabel(item, index) }),
+          title: t("settings.moveDown", { label: props.itemLabel(item, index) }),
+          disabled: disabled || index === items.length - 1,
+          onClick: () => move(index, index + 1)
+        },
+        /* @__PURE__ */ import_react45.default.createElement(ArrowIcon, { up: false })
+      )),
+      /* @__PURE__ */ import_react45.default.createElement("div", { className: "wvt-reorder-content" }, props.children(item, index))
+    );
+  }), /* @__PURE__ */ import_react45.default.createElement("span", { className: "wvt-sr-only", "aria-live": "polite", role: "status" }, announcement));
+}
+
+// src/client/ui/settings/TagEmojiPicker.tsx
+var import_react46 = __toESM(require("react"), 1);
+var EMOJI = [
+  "\u{1F3AF}",
+  "\u{1F9EA}",
+  "\u{1F4DA}",
+  "\u{1F4A1}",
+  "\u{1F6E0}",
+  "\u{1F3A8}",
+  "\u{1F9E9}",
+  "\u{1F525}",
+  "\u{1F6A7}",
+  "\u{1F331}",
+  "\u2B50",
+  "\u2699\uFE0F",
+  "\u{1F4CC}",
+  "\u{1F9ED}",
+  "\u{1F5C2}",
+  "\u2705",
+  "\u{1F9E0}",
+  "\u{1F52C}",
+  "\u{1F4DD}",
+  "\u{1F680}",
+  "\u{1F41B}",
+  "\u{1F512}",
+  "\u{1F4AC}",
+  "\u2615",
+  "\u{1F3F7}",
+  "\u{1F4E6}",
+  "\u{1F516}",
+  "\u{1F4CA}",
+  "\u{1F5D3}",
+  "\u{1F514}",
+  "\u{1F48E}",
+  "\u{1F31F}"
+];
+function TagEmojiPicker(props) {
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 6, width: 300 });
+  const [custom, setCustom] = (0, import_react46.useState)("");
+  const [invalid, setInvalid] = (0, import_react46.useState)(false);
+  (0, import_react46.useEffect)(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        props.onClose();
+      }
+    };
+    const anchorElement = position.snapshot?.element;
+    const onPointer = (event) => {
+      if (position.ref.current !== null && event.target instanceof Node && !position.ref.current.contains(event.target) && !anchorElement?.contains(event.target)) props.onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, [props, position.ref, position.snapshot]);
+  const submitCustom = () => {
+    const value = custom.trim();
+    if (!isSingleEmojiGrapheme(value)) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    props.onPick(value);
+    props.onClose();
+  };
+  return /* @__PURE__ */ import_react46.default.createElement("div", { ref: position.ref, className: "wvt-emoji-pop", role: "dialog", "aria-label": props.t("settings.emoji"), style: position.style }, /* @__PURE__ */ import_react46.default.createElement("div", { className: "wvt-emoji-grid" }, EMOJI.map((emoji) => /* @__PURE__ */ import_react46.default.createElement(
+    "button",
+    {
+      key: emoji,
+      type: "button",
+      className: "wvt-emoji-cell",
+      "aria-label": emoji,
+      onClick: () => {
+        props.onPick(emoji);
+        props.onClose();
+      }
+    },
+    emoji
+  ))), /* @__PURE__ */ import_react46.default.createElement("div", { className: "wvt-emoji-custom" }, /* @__PURE__ */ import_react46.default.createElement(
+    "input",
+    {
+      className: "wvt-input wvt-emoji-input" + (invalid ? " invalid" : ""),
+      value: custom,
+      "aria-label": props.t("settings.customEmoji"),
+      placeholder: props.t("settings.customEmojiPlaceholder"),
+      onChange: (event) => {
+        setCustom(event.target.value);
+        setInvalid(false);
+      },
+      onKeyDown: (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          submitCustom();
+        }
+      }
+    }
+  ), /* @__PURE__ */ import_react46.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-btn wvt-btn-outline wvt-btn-sm",
+      onClick: submitCustom
+    },
+    props.t("settings.emojiUse")
+  )), invalid ? /* @__PURE__ */ import_react46.default.createElement("div", { className: "wvt-comment-error", role: "alert" }, props.t("settings.emojiInvalid")) : null);
+}
+
+// src/client/ui/settings/LibraryEditors.tsx
+function CloseGlyph3() {
+  return /* @__PURE__ */ import_react47.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react47.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }));
+}
+function PaletteEditor(props) {
+  const { draft, t, onChange } = props;
+  const [picker, setPicker] = (0, import_react47.useState)();
+  const [listOpen, setListOpen] = (0, import_react47.useState)(true);
+  const previewFocus = usePreviewFocusStore();
+  const previewIndex = usePreviewIndex("palette-editor");
+  const enabled = draft.featureFolderColors;
+  const previewItem = (index) => {
+    if (!enabled) return;
+    previewFocus.set({ id: "palette-editor", labelKey: "settings.colors", itemIndex: index, itemLabel: draft.palette[index]?.label ?? "" });
+  };
+  const listId = "wvt-palette-list";
+  const taken = (0, import_react47.useMemo)(() => new Set(draft.palette.map((entry) => entry.id)), [draft.palette]);
+  const errors = draft.palette.map((entry, index) => validatePaletteDraft(
+    entry,
+    draft.palette.filter((_, other) => other !== index).map((candidate) => candidate.id)
+  ));
+  const invalid = errors.some((entry) => Object.keys(entry).length > 0);
+  const edit = (index, patch) => {
+    onChange(draft.palette.map((entry, position) => position === index ? { ...entry, ...patch } : entry));
+  };
+  const pickerEntry = picker === void 0 ? void 0 : draft.palette[picker.index];
+  return /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-library-shell wvt-editor-card" + (enabled ? "" : " is-disabled"), "data-wvt-editor": "palette" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-library-toggle",
+      "aria-expanded": listOpen,
+      "aria-controls": listId,
+      "aria-label": t(listOpen ? "settings.optionsCollapse" : "settings.options", { label: t("settings.colors") }),
+      onClick: () => {
+        setListOpen((current) => !current);
+      }
+    },
+    /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-settings-group-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react47.default.createElement(ChevronIcon, { open: listOpen, size: 14 })),
+    /* @__PURE__ */ import_react47.default.createElement("h3", { className: "wvt-card-title" }, t("settings.palette", { count: draft.palette.length }))
+  ), /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-btn wvt-btn-ghost wvt-btn-sm",
+      disabled: !enabled,
+      onClick: () => onChange(DEFAULT_PALETTE.map((entry) => ({ ...entry })))
+    },
+    t("settings.reset")
+  ), /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-btn wvt-btn-outline wvt-btn-sm",
+      disabled: !enabled || draft.palette.length >= LIMITS.paletteEntries,
+      onClick: () => {
+        const label = t("settings.newColor");
+        onChange([...draft.palette, { id: uniqueId(label, taken), label, light: "#4b4fc4", dark: "#a5b4ff" }]);
+      }
+    },
+    t("settings.add")
+  )), listOpen ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-card-body", id: listId, "aria-disabled": !enabled }, enabled ? null : /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.colorsDisabled")), draft.palette.length === 0 ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyPalette")) : null, /* @__PURE__ */ import_react47.default.createElement(
+    ReorderList,
+    {
+      items: draft.palette,
+      itemKey: (entry, index) => entry.id + ":" + index,
+      label: t("settings.colors"),
+      itemLabel: (entry) => entry.label,
+      t,
+      disabled: !enabled,
+      ...enabled && previewIndex !== void 0 ? { previewIndex } : {},
+      onItemHover: previewItem,
+      onItemFocus: previewItem,
+      onItemClick: previewItem,
+      onMove: (from, to) => onChange(moveItem(draft.palette, from, to))
+    },
+    (entry, index) => /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-color-row" }, /* @__PURE__ */ import_react47.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "wvt-swatch",
+        style: { background: entry.light },
+        "aria-label": t("settings.editColor", { label: entry.label }),
+        disabled: !enabled,
+        onClick: (event) => setPicker({ index, channel: defaultColorChannel(), anchor: event.currentTarget })
+      }
+    ), /* @__PURE__ */ import_react47.default.createElement(
+      "input",
+      {
+        className: "wvt-input wvt-color-name" + (errors[index]?.label === void 0 ? "" : " invalid"),
+        value: entry.label,
+        "aria-label": t("settings.label"),
+        disabled: !enabled,
+        onChange: (event) => edit(index, { label: event.target.value })
+      }
+    ), ["light", "dark"].map((channel) => /* @__PURE__ */ import_react47.default.createElement(
+      "button",
+      {
+        key: channel,
+        type: "button",
+        className: "wvt-chip" + (picker?.index === index && picker.channel === channel ? " active" : ""),
+        disabled: !enabled,
+        onClick: (event) => setPicker({ index, channel, anchor: event.currentTarget })
+      },
+      /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-chip-dot", style: { background: entry[channel] }, "aria-hidden": "true" }),
+      t("settings." + channel),
+      " ",
+      entry[channel]
+    )), /* @__PURE__ */ import_react47.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "wvt-iconbtn",
+        "aria-label": t("settings.remove"),
+        disabled: !enabled,
+        onClick: () => onChange(draft.palette.filter((_, position) => position !== index))
+      },
+      /* @__PURE__ */ import_react47.default.createElement(CloseGlyph3, null)
+    ))
+  ), /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-settings-hint" }, invalid ? t("settings.invalid") : t("settings.limitsColors", { max: LIMITS.paletteEntries })))) : null, picker !== void 0 && pickerEntry !== void 0 ? /* @__PURE__ */ import_react47.default.createElement(
+    ColorPicker,
+    {
+      entry: pickerEntry,
+      channel: picker.channel,
+      anchor: picker.anchor,
+      t,
+      onChange: (channel, hex) => edit(picker.index, { [channel]: hex }),
+      onChannelChange: (channel) => {
+        setPicker((current) => current === void 0 || current.channel === channel ? current : { ...current, channel });
+      },
+      onClose: () => setPicker(void 0)
+    }
+  ) : null);
+}
+function TagEditor(props) {
+  const { draft, t, onChange } = props;
+  const [emojiAt, setEmojiAt] = (0, import_react47.useState)();
+  const [listOpen, setListOpen] = (0, import_react47.useState)(true);
+  const previewFocus = usePreviewFocusStore();
+  const previewIndex = usePreviewIndex("tags-editor");
+  const enabled = draft.featureTags;
+  const previewItem = (index) => {
+    if (!enabled) return;
+    previewFocus.set({ id: "tags-editor", labelKey: "settings.tags", itemIndex: index, itemLabel: draft.tagPalette[index]?.label ?? "" });
+  };
+  const listId = "wvt-tags-list";
+  const taken = (0, import_react47.useMemo)(() => new Set(draft.tagPalette.map((entry) => entry.id)), [draft.tagPalette]);
+  const errors = draft.tagPalette.map((entry, index) => validateTagDraft(
+    entry,
+    draft.tagPalette.filter((_, other) => other !== index).map((candidate) => candidate.id)
+  ));
+  const invalid = errors.some((entry) => Object.keys(entry).length > 0);
+  const edit = (index, patch) => {
+    onChange(draft.tagPalette.map((entry, position) => position === index ? { ...entry, ...patch } : entry));
+  };
+  const emojiEntry = emojiAt === void 0 ? void 0 : draft.tagPalette[emojiAt.index];
+  return /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-library-shell wvt-editor-card" + (enabled ? "" : " is-disabled"), "data-wvt-editor": "tags" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-library-toggle",
+      "aria-expanded": listOpen,
+      "aria-controls": listId,
+      "aria-label": t(listOpen ? "settings.optionsCollapse" : "settings.options", { label: t("settings.tags") }),
+      onClick: () => {
+        setListOpen((current) => !current);
+      }
+    },
+    /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-settings-group-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react47.default.createElement(ChevronIcon, { open: listOpen, size: 14 })),
+    /* @__PURE__ */ import_react47.default.createElement("h3", { className: "wvt-card-title" }, t("settings.tagsList", { count: draft.tagPalette.length }))
+  ), /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-btn wvt-btn-ghost wvt-btn-sm",
+      disabled: !enabled,
+      onClick: () => onChange(DEFAULT_TAGS.map((entry) => ({ ...entry })))
+    },
+    t("settings.reset")
+  ), /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-btn wvt-btn-outline wvt-btn-sm",
+      disabled: !enabled || draft.tagPalette.length >= LIMITS.tagEntries,
+      onClick: () => {
+        const label = t("settings.newTag");
+        onChange([...draft.tagPalette, { id: uniqueId(label, taken), label, emoji: "\u{1F3F7}" }]);
+      }
+    },
+    t("settings.add")
+  )), listOpen ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-card-body", id: listId, "aria-disabled": !enabled }, enabled ? null : /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.tagsDisabled")), draft.tagPalette.length === 0 ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyTags")) : null, /* @__PURE__ */ import_react47.default.createElement(
+    ReorderList,
+    {
+      items: draft.tagPalette,
+      itemKey: (entry, index) => entry.id + ":" + index,
+      label: t("settings.tags"),
+      itemLabel: (entry) => entry.label,
+      t,
+      disabled: !enabled,
+      ...enabled && previewIndex !== void 0 ? { previewIndex } : {},
+      onItemHover: previewItem,
+      onItemFocus: previewItem,
+      onItemClick: previewItem,
+      onMove: (from, to) => onChange(moveItem(draft.tagPalette, from, to))
+    },
+    (entry, index) => /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-tag-row" }, /* @__PURE__ */ import_react47.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "wvt-emoji-button" + (errors[index]?.emoji === void 0 ? "" : " invalid"),
+        "aria-label": t("settings.emoji"),
+        disabled: !enabled,
+        onClick: (event) => setEmojiAt({ index, anchor: event.currentTarget })
+      },
+      entry.emoji
+    ), /* @__PURE__ */ import_react47.default.createElement(
+      "input",
+      {
+        className: "wvt-input wvt-tag-name" + (errors[index]?.label === void 0 ? "" : " invalid"),
+        value: entry.label,
+        "aria-label": t("settings.label"),
+        disabled: !enabled,
+        onChange: (event) => edit(index, { label: event.target.value })
+      }
+    ), /* @__PURE__ */ import_react47.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "wvt-iconbtn",
+        "aria-label": t("settings.remove"),
+        disabled: !enabled,
+        onClick: () => onChange(draft.tagPalette.filter((_, position) => position !== index))
+      },
+      /* @__PURE__ */ import_react47.default.createElement(CloseGlyph3, null)
+    ))
+  ), /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-settings-hint" }, invalid ? t("settings.invalid") : t("settings.limitsTags", { max: LIMITS.tagEntries })))) : null, emojiAt !== void 0 && emojiEntry !== void 0 ? /* @__PURE__ */ import_react47.default.createElement(
+    TagEmojiPicker,
+    {
+      anchor: emojiAt.anchor,
+      t,
+      onPick: (emoji) => edit(emojiAt.index, { emoji }),
+      onClose: () => setEmojiAt(void 0)
+    }
+  ) : null);
+}
+function IconPicker(props) {
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 6, width: 248 });
+  const [selected, setSelected] = import_react47.default.useState();
+  import_react47.default.useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        props.onClose();
+      }
+    };
+    const anchorElement = position.snapshot?.element;
+    const onPointer = (event) => {
+      if (position.ref.current !== null && event.target instanceof Node && !position.ref.current.contains(event.target) && !anchorElement?.contains(event.target)) props.onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, [props, position.ref, position.snapshot]);
+  return /* @__PURE__ */ import_react47.default.createElement("div", { ref: position.ref, className: "wvt-emoji-pop wvt-icon-picker", role: "dialog", "aria-label": props.t("settings.iconPickerTitle"), style: position.style }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-icon-grid" }, ICON_KEYS.map((key) => /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      key,
+      type: "button",
+      className: "wvt-icon-cell" + (selected === key ? " is-selected" : ""),
+      "aria-label": key,
+      title: key,
+      onClick: () => {
+        props.onPick(key);
+        setSelected(key);
+      }
+    },
+    /* @__PURE__ */ import_react47.default.createElement(FolderIconGlyph, { icon: key, size: 18 })
+  ))));
+}
+function IconEditor(props) {
+  const { draft, t, onChange } = props;
+  const [pickerAt, setPickerAt] = (0, import_react47.useState)();
+  const [listOpen, setListOpen] = (0, import_react47.useState)(true);
+  const previewFocus = usePreviewFocusStore();
+  const previewIndex = usePreviewIndex("icons-editor");
+  const enabled = draft.featureFolderIcons;
+  const previewItem = (index) => {
+    if (!enabled) return;
+    previewFocus.set({ id: "icons-editor", labelKey: "settings.icons", itemIndex: index, itemLabel: draft.iconPalette[index]?.label ?? "" });
+  };
+  const listId = "wvt-icons-list";
+  const errors = draft.iconPalette.map((entry, index) => validateIconDraft(
+    entry,
+    draft.iconPalette.filter((_, other) => other !== index).map((candidate) => candidate.id)
+  ));
+  const invalid = errors.some((entry) => Object.keys(entry).length > 0);
+  const edit = (index, patch) => {
+    onChange(draft.iconPalette.map((entry, position) => position === index ? { ...entry, ...patch } : entry));
+  };
+  const pickerEntry = pickerAt === void 0 ? void 0 : draft.iconPalette[pickerAt.index];
+  return /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-library-shell wvt-editor-card" + (enabled ? "" : " is-disabled"), "data-wvt-editor": "icons" }, /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-library-toggle",
+      "aria-expanded": listOpen,
+      "aria-controls": listId,
+      "aria-label": t(listOpen ? "settings.optionsCollapse" : "settings.options", { label: t("settings.icons") }),
+      onClick: () => {
+        setListOpen((current) => !current);
+      }
+    },
+    /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-settings-group-chevron", "aria-hidden": "true" }, /* @__PURE__ */ import_react47.default.createElement(ChevronIcon, { open: listOpen, size: 14 })),
+    /* @__PURE__ */ import_react47.default.createElement("h3", { className: "wvt-card-title" }, t("settings.iconsList", { count: draft.iconPalette.length }))
+  ), /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-btn wvt-btn-ghost wvt-btn-sm",
+      disabled: !enabled,
+      onClick: () => onChange(DEFAULT_ICONS.map((entry) => ({ ...entry })))
+    },
+    t("settings.reset")
+  ), /* @__PURE__ */ import_react47.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "wvt-btn wvt-btn-outline wvt-btn-sm",
+      disabled: !enabled || draft.iconPalette.length >= LIMITS.iconEntries,
+      onClick: () => {
+        const used = new Set(draft.iconPalette.map((entry) => entry.icon));
+        const nextIcon = ICON_KEYS.find((key) => !used.has(key)) ?? ICON_KEYS[0];
+        const label = t("settings.newIcon");
+        const taken = new Set(draft.iconPalette.map((entry) => entry.id));
+        onChange([...draft.iconPalette, { id: uniqueId(label, taken), label, icon: nextIcon }]);
+      }
+    },
+    t("settings.add")
+  )), listOpen ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-card-body", id: listId, "aria-disabled": !enabled }, enabled ? null : /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.iconsDisabled")), draft.iconPalette.length === 0 ? /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyIcons")) : null, /* @__PURE__ */ import_react47.default.createElement(
+    ReorderList,
+    {
+      items: draft.iconPalette,
+      itemKey: (entry, index) => entry.id + ":" + index,
+      label: t("settings.icons"),
+      itemLabel: (entry) => entry.label,
+      t,
+      disabled: !enabled,
+      ...enabled && previewIndex !== void 0 ? { previewIndex } : {},
+      onItemHover: previewItem,
+      onItemFocus: previewItem,
+      onItemClick: previewItem,
+      onMove: (from, to) => onChange(moveItem(draft.iconPalette, from, to))
+    },
+    (entry, index) => /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-icon-row" }, /* @__PURE__ */ import_react47.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "wvt-glyph-button",
+        "aria-label": t("settings.iconGlyphAria", { label: entry.label }),
+        disabled: !enabled,
+        onClick: (event) => setPickerAt({ index, anchor: event.currentTarget })
+      },
+      /* @__PURE__ */ import_react47.default.createElement(FolderIconGlyph, { icon: entry.icon, size: 18 })
+    ), /* @__PURE__ */ import_react47.default.createElement(
+      "input",
+      {
+        className: "wvt-input wvt-icon-name" + (errors[index]?.label === void 0 ? "" : " invalid"),
+        value: entry.label,
+        "aria-label": t("settings.label"),
+        disabled: !enabled,
+        onChange: (event) => edit(index, { label: event.target.value })
+      }
+    ), /* @__PURE__ */ import_react47.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "wvt-iconbtn",
+        "aria-label": t("settings.remove"),
+        disabled: !enabled,
+        onClick: () => onChange(draft.iconPalette.filter((_, position) => position !== index))
+      },
+      /* @__PURE__ */ import_react47.default.createElement(CloseGlyph3, null)
+    ))
+  ), /* @__PURE__ */ import_react47.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react47.default.createElement("span", { className: "wvt-settings-hint" }, invalid ? t("settings.invalid") : t("settings.limitsIcons", { max: LIMITS.iconEntries })))) : null, pickerAt !== void 0 && pickerEntry !== void 0 ? /* @__PURE__ */ import_react47.default.createElement(
+    IconPicker,
+    {
+      anchor: pickerAt.anchor,
+      t,
+      onPick: (icon) => edit(pickerAt.index, { icon }),
+      onClose: () => setPickerAt(void 0)
+    }
+  ) : null);
+}
+
+// src/client/ui/settings/JsonEditorDialog.tsx
+var import_react48 = __toESM(require("react"), 1);
+
+// src/client/domain/json-highlight.ts
+var JSON_TOKEN = /("(?:\\.|[^"\\])*")|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b|([\s\S])/g;
+function tokenizeJson(text2) {
+  const tokens = [];
+  let match;
+  JSON_TOKEN.lastIndex = 0;
+  while ((match = JSON_TOKEN.exec(text2)) !== null) {
+    const value = match[0];
+    let kind = "plain";
+    if (match[1] !== void 0) {
+      const rest = text2.slice(match.index + value.length);
+      kind = /^\s*:/.test(rest) ? "key" : "string";
+    } else if (match[2] !== void 0) kind = "number";
+    else if (match[3] !== void 0) kind = "literal";
+    if (kind === "plain" && tokens.length > 0 && tokens[tokens.length - 1].kind === "plain") {
+      tokens[tokens.length - 1] = { kind: "plain", text: tokens[tokens.length - 1].text + value };
+    } else {
+      tokens.push({ kind, text: value });
+    }
+  }
+  return tokens;
+}
+
+// src/client/ui/settings/JsonEditorDialog.tsx
+function JsonEditorDialog(props) {
+  const { t } = props;
+  const [text2, setText] = (0, import_react48.useState)(() => formatSettingsJson(props.settings));
+  const [status, setStatus] = (0, import_react48.useState)();
+  const textareaRef = (0, import_react48.useRef)(null);
+  const preRef = (0, import_react48.useRef)(null);
+  const parsed = (0, import_react48.useMemo)(() => parseSettingsJson(text2), [text2]);
+  const tokens = (0, import_react48.useMemo)(() => tokenizeJson(text2), [text2]);
+  const diff = parsed.ok ? diffSettings(props.settings, parsed.settings) : void 0;
+  const prune = parsed.ok ? predictPrunedReferences(props.workspaces, parsed.settings) : void 0;
+  const canApply = parsed.ok && diff !== void 0 && diff.changedKeys.length > 0;
+  const format = () => {
+    const current = parseSettingsJson(text2);
+    if (current.ok) setText(formatSettingsJson(current.settings));
+    else setStatus(t("settings.jsonCannotFormat"));
+  };
+  const copy = async () => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard !== void 0) {
+        await navigator.clipboard.writeText(text2);
+        setStatus(t("settings.copied"));
+      } else setStatus(t("settings.copyFailed"));
+    } catch {
+      setStatus(t("settings.copyFailed"));
+    }
+  };
+  const download = () => {
+    downloadTextFile("workspace-view-tools-settings.json", text2, "application/json;charset=utf-8");
+  };
+  const footer = /* @__PURE__ */ import_react48.default.createElement(import_react48.default.Fragment, null, /* @__PURE__ */ import_react48.default.createElement(Button, { variant: "ghost", size: "sm", onClick: () => {
+    setText(formatSettingsJson(props.settings));
+    setStatus(void 0);
+  } }, t("settings.jsonReset")), /* @__PURE__ */ import_react48.default.createElement(Button, { variant: "ghost", size: "sm", onClick: format }, t("settings.jsonFormat")), /* @__PURE__ */ import_react48.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react48.default.createElement(Button, { variant: "outline", size: "sm", onClick: props.onClose }, t("common.cancel")), /* @__PURE__ */ import_react48.default.createElement(
+    Button,
+    {
+      variant: "primary",
+      size: "sm",
+      disabled: !canApply,
+      onClick: () => {
+        if (!parsed.ok || diff === void 0 || diff.changedKeys.length === 0) return;
+        props.onApply(parsed.settings);
+        props.onClose();
+      }
+    },
+    t("settings.jsonApply")
+  ));
+  return /* @__PURE__ */ import_react48.default.createElement(
+    DialogShell,
+    {
+      title: t("settings.jsonTitle"),
+      closeLabel: t("common.close"),
+      onClose: props.onClose,
+      className: "wvt-json-dialog",
+      footer,
+      resizable: true,
+      surfaceId: "settings-json",
+      defaultSize: { width: 760, height: 600 },
+      minWidth: 420,
+      minHeight: 360,
+      resizeLabel: t("common.resize")
+    },
+    /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-modal-body" }, /* @__PURE__ */ import_react48.default.createElement("p", { className: "wvt-settings-hint" }, t("settings.jsonLead")), /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-json-toolbar" }, /* @__PURE__ */ import_react48.default.createElement(Button, { variant: "ghost", size: "sm", onClick: () => {
+      void copy();
+    } }, t("settings.copy")), /* @__PURE__ */ import_react48.default.createElement(Button, { variant: "ghost", size: "sm", onClick: download }, t("note.download")), status === void 0 ? null : /* @__PURE__ */ import_react48.default.createElement("span", { className: "wvt-settings-hint", role: "status" }, status)), /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-editor-surface wvt-json-surface is-highlighted" }, /* @__PURE__ */ import_react48.default.createElement("pre", { ref: preRef, className: "wvt-comment-highlight wvt-json-highlight", "aria-hidden": "true", "data-wvt-json-highlight": true }, /* @__PURE__ */ import_react48.default.createElement("code", null, tokens.map((token, index) => /* @__PURE__ */ import_react48.default.createElement("span", { key: index, className: "wvt-json-token is-" + token.kind }, token.text)))), /* @__PURE__ */ import_react48.default.createElement(
+      "textarea",
+      {
+        ref: textareaRef,
+        className: "wvt-textarea wvt-editor-textarea wvt-json-textarea is-highlighted",
+        value: text2,
+        spellCheck: false,
+        "aria-label": t("settings.jsonTitle"),
+        "data-wvt-json-textarea": true,
+        "data-wvt-autofocus": true,
+        onChange: (event) => {
+          setText(event.target.value);
+          setStatus(void 0);
+        },
+        onScroll: () => {
+          const textarea = textareaRef.current;
+          const pre = preRef.current;
+          if (textarea !== null && pre !== null) {
+            pre.scrollTop = textarea.scrollTop;
+            pre.scrollLeft = textarea.scrollLeft;
+          }
+        }
+      }
+    )), parsed.ok ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-json-summary", role: "status" }, diff !== void 0 && diff.changedKeys.length > 0 ? /* @__PURE__ */ import_react48.default.createElement(import_react48.default.Fragment, null, /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-settings-label" }, t("settings.jsonChanges", { count: diff.changedKeys.length })), /* @__PURE__ */ import_react48.default.createElement("ul", { className: "wvt-json-diff" }, diff.summary.slice(0, 8).map((line) => /* @__PURE__ */ import_react48.default.createElement("li", { key: line }, line)))) : /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.jsonNoChanges")), prune !== void 0 && prune.total > 0 ? /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-settings-error", role: "alert" }, t("settings.jsonPruneWarning", { count: prune.total })) : null) : /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-json-summary", role: "alert" }, /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-settings-error" }, parsed.parseError ? t("settings.jsonParseError", { message: parsed.message }) + (parsed.line === void 0 ? "" : " (" + t("settings.jsonLine", { line: parsed.line }) + ")") : t("settings.jsonInvalid")), parsed.issues.length > 0 ? /* @__PURE__ */ import_react48.default.createElement("ul", { className: "wvt-json-issues" }, parsed.issues.slice(0, 5).map((issue, index) => /* @__PURE__ */ import_react48.default.createElement("li", { key: index }, /* @__PURE__ */ import_react48.default.createElement("code", null, issue.path), " ", issue.message))) : null))
+  );
+}
+
 // src/client/ui/settings/SettingsSection.tsx
-function entryKey(entry, index) {
-  return entry.id + ":" + index;
+var GROUP_META = {
+  sidebar: { attr: "sidebar-rows", titleKey: "settings.groupSidebar", hintKey: "settings.groupSidebarHint" },
+  appearance: { attr: "appearance", titleKey: "settings.groupAppearance", hintKey: "settings.groupAppearanceHint" },
+  comments: { attr: "comments", titleKey: "settings.groupComments", hintKey: "settings.groupCommentsHint" },
+  data: { attr: "data-advanced", titleKey: "settings.groupData", hintKey: "settings.groupDataHint" }
+};
+function featureById(id) {
+  return FEATURES.find((feature) => feature.id === id);
 }
 function SettingsSection(props) {
   const { t, service } = props;
-  const [snapshot, setSnapshot] = (0, import_react37.useState)(() => service.getSnapshot());
-  const [draft, setDraft] = (0, import_react37.useState)(() => normalizeSettings(snapshot.settings));
-  const [baseRevision, setBaseRevision] = (0, import_react37.useState)(snapshot.revision);
-  const [dirty, setDirty] = (0, import_react37.useState)(false);
-  const [saving, setSaving] = (0, import_react37.useState)(false);
-  const [notice, setNotice] = (0, import_react37.useState)();
-  const [page, setPage] = (0, import_react37.useState)(() => props.page.getSnapshot());
-  const [picker, setPicker] = (0, import_react37.useState)(null);
-  const [emojiAt, setEmojiAt] = (0, import_react37.useState)(null);
-  const [openGroups, setOpenGroups] = (0, import_react37.useState)(() => /* @__PURE__ */ new Set());
-  const [tab, setTab] = (0, import_react37.useState)("settings");
-  const [openFeatures, setOpenFeatures] = (0, import_react37.useState)(true);
-  const [openEditors, setOpenEditors] = (0, import_react37.useState)({ palette: true, tags: true });
-  const dirtyRef = (0, import_react37.useRef)(false);
+  const [snapshot, setSnapshot] = (0, import_react49.useState)(() => service.getSnapshot());
+  const [draft, setDraft] = (0, import_react49.useState)(() => normalizeSettings(snapshot.settings));
+  const [baseRevision, setBaseRevision] = (0, import_react49.useState)(snapshot.revision);
+  const [dirty, setDirty] = (0, import_react49.useState)(false);
+  const [saving, setSaving] = (0, import_react49.useState)(false);
+  const [notice, setNotice] = (0, import_react49.useState)();
+  const [page, setPage] = (0, import_react49.useState)(() => props.page.getSnapshot());
+  const [tab, setTab] = (0, import_react49.useState)("settings");
+  const [previewFocus] = (0, import_react49.useState)(createPreviewFocusStore);
+  const [collapsedFeatures, setCollapsedFeatures] = (0, import_react49.useState)(() => /* @__PURE__ */ new Set());
+  const [jsonOpen, setJsonOpen] = (0, import_react49.useState)(false);
+  const [pendingImport, setPendingImport] = (0, import_react49.useState)();
+  const [importError, setImportError] = (0, import_react49.useState)();
+  const [importBusy, setImportBusy] = (0, import_react49.useState)(false);
+  const importInput = (0, import_react49.useRef)(null);
+  const dirtyRef = (0, import_react49.useRef)(false);
   dirtyRef.current = dirty;
-  const savingRef = (0, import_react37.useRef)(false);
-  (0, import_react37.useEffect)(() => service.subscribe(() => setSnapshot(service.getSnapshot())), [service]);
-  (0, import_react37.useEffect)(() => {
+  const savingRef = (0, import_react49.useRef)(false);
+  (0, import_react49.useEffect)(() => service.subscribe(() => setSnapshot(service.getSnapshot())), [service]);
+  (0, import_react49.useEffect)(() => {
     setPage(props.page.getSnapshot());
     return props.page.subscribe(() => setPage(props.page.getSnapshot()));
   }, [props.page]);
-  (0, import_react37.useEffect)(() => {
+  (0, import_react49.useEffect)(() => {
     if (snapshot.revision === void 0) return;
     if (savingRef.current) {
       setBaseRevision(snapshot.revision);
@@ -22083,79 +25621,239 @@ function SettingsSection(props) {
     setDraft(normalizeSettings(snapshot.settings));
     setBaseRevision(snapshot.revision);
     setDirty(false);
-    setNotice(dirtyRef.current ? "conflict" : void 0);
+    if (dirtyRef.current) setNotice({ kind: "conflict" });
   }, [snapshot.revision, snapshot.settings, baseRevision]);
   const update = (field, value) => {
     setDraft((current) => ({ ...current, [field]: value }));
     setDirty(true);
     setNotice(void 0);
   };
-  const toggleGroup = (id) => {
-    setOpenGroups((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-  const toggleEditor = (key) => {
-    setOpenEditors((current) => ({ ...current, [key]: !current[key] }));
-  };
   const invalidPalette = draft.palette.some((entry, index) => Object.keys(
-    validatePaletteDraft(entry, draft.palette.filter((_, other) => other !== index).map((candidate) => candidate.id))
+    validatePaletteDraftSafe(entry, draft, index)
   ).length > 0);
   const invalidTags = draft.tagPalette.some((entry, index) => Object.keys(
-    validateTagDraft(entry, draft.tagPalette.filter((_, other) => other !== index).map((candidate) => candidate.id))
+    validateTagDraftSafe(entry, draft, index)
+  ).length > 0);
+  const invalidIcons = draft.iconPalette.some((entry, index) => Object.keys(
+    validateIconDraftSafe(entry, draft, index)
   ).length > 0);
   const invalidCommentLimit = !isValidCommentMaxChars(draft.commentMaxChars);
-  const invalid = invalidPalette || invalidTags || invalidCommentLimit;
-  const paletteEnabled = draft.featureFolderColors;
-  const tagsEnabled = draft.featureTags;
+  const invalid = invalidPalette || invalidTags || invalidIcons || invalidCommentLimit;
   const available = snapshot.status === "ready" && snapshot.writable;
   const canSave = available && dirty && !saving && !invalid;
-  const onChangeBoolean = (field, value) => {
-    update(field, value);
-  };
+  const previewsEnabled = draft.settingsPreviews;
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
     savingRef.current = true;
     setNotice(void 0);
     try {
-      const accepted = await service.write(draft, snapshot.revision);
+      const outcome = await service.writeSettings(normalizeSettings(draft), snapshot.revision);
       const next = service.getSnapshot();
-      if (accepted) {
+      if (outcome.ok) {
         setDraft(normalizeSettings(next.settings));
         setDirty(false);
-        setNotice("saved");
         setBaseRevision(next.revision);
-      } else {
+        const pruned = outcome.pruned === void 0 ? 0 : outcome.pruned.colors + outcome.pruned.tags + outcome.pruned.icons;
+        setNotice(pruned > 0 ? { kind: "savedPruned", count: pruned } : { kind: "saved" });
+      } else if (outcome.error === "conflict") {
         setDraft(normalizeSettings(next.settings));
         setBaseRevision(next.revision ?? snapshot.revision);
         setDirty(false);
-        setNotice("conflict");
+        setNotice({ kind: "conflict" });
+      } else if (outcome.error === "invalid") {
+        setNotice({ kind: "invalid" });
+      } else {
+        setNotice({ kind: "conflict" });
       }
     } catch {
-      setNotice("conflict");
+      setNotice({ kind: "conflict" });
     } finally {
       savingRef.current = false;
       setSaving(false);
     }
   };
   const discard = () => {
-    setDraft(normalizeSettings(snapshot.settings));
+    setDraft(normalizeSettings(service.getSnapshot().settings));
     setDirty(false);
     setNotice(void 0);
   };
-  const paletteTaken = new Set(draft.palette.map((entry) => entry.id));
-  const tagTaken = new Set(draft.tagPalette.map((entry) => entry.id));
-  const pickerEntry = picker === null ? void 0 : draft.palette[picker.index];
-  const emojiEntry = emojiAt === null ? void 0 : draft.tagPalette[emojiAt.index];
-  const editPalette = (index, patch) => {
-    update("palette", draft.palette.map((entry, position) => position === index ? { ...entry, ...patch } : entry));
+  const renderSub = (sub2, feature, group) => {
+    const viewDisabled = sub2.kind === "toggle" && sub2.toggle === "featureRootIndicator" && page.viewMode !== void 0 && page.viewMode !== "tree";
+    const enabled = subSettingEnabled(sub2, draft, feature.toggle) && !viewDisabled;
+    const hintId = "wvt-sub-hint-" + sub2.id;
+    const label = t(sub2.labelKey);
+    const viewHint = !enabled && viewDisabled ? t("settings.rootIndicatorTreeOnly") : void 0;
+    return /* @__PURE__ */ import_react49.default.createElement(
+      PreviewTargetRow,
+      {
+        key: sub2.id,
+        targetId: sub2.id,
+        labelKey: sub2.labelKey,
+        previewable: enabled,
+        previewsEnabled
+      },
+      /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-label" }, label), /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-desc" }, t(sub2.descriptionKey)), sub2.kind === "number" ? /* @__PURE__ */ import_react49.default.createElement(import_react49.default.Fragment, null, /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.commentMaxCharsRange", { min: sub2.min, max: sub2.max })), enabled && !isValidCommentMaxChars(draft.commentMaxChars) ? /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-error", role: "status" }, t("settings.commentMaxCharsInvalid", { min: sub2.min, max: sub2.max })) : null) : null, viewHint === void 0 ? null : /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-hint", id: hintId }, viewHint)),
+      sub2.kind === "select" ? /* @__PURE__ */ import_react49.default.createElement(
+        SelectButton,
+        {
+          value: draft[sub2.select],
+          options: sub2.options.map((option) => ({ value: option.value, label: t(option.labelKey) })),
+          label,
+          describedBy: viewHint === void 0 ? void 0 : hintId,
+          disabled: !enabled,
+          onChange: (value) => update(sub2.select, value)
+        }
+      ) : sub2.kind === "number" ? /* @__PURE__ */ import_react49.default.createElement(
+        "input",
+        {
+          type: "number",
+          className: "wvt-input wvt-number-input" + (enabled && !isValidCommentMaxChars(draft.commentMaxChars) ? " invalid" : ""),
+          min: sub2.min,
+          max: sub2.max,
+          step: 1,
+          value: draft[sub2.number],
+          "aria-label": label,
+          "aria-describedby": viewHint === void 0 ? void 0 : hintId,
+          disabled: !enabled,
+          onChange: (event) => update(sub2.number, Number(event.target.value))
+        }
+      ) : /* @__PURE__ */ import_react49.default.createElement(
+        Switch,
+        {
+          checked: draft[sub2.toggle],
+          disabled: !enabled,
+          label,
+          describedBy: viewHint === void 0 ? void 0 : hintId,
+          onChange: (value) => update(sub2.toggle, value)
+        }
+      )
+    );
   };
-  const editTag = (index, patch) => {
-    update("tagPalette", draft.tagPalette.map((entry, position) => position === index ? { ...entry, ...patch } : entry));
+  const toggleFeature = (featureId) => {
+    setCollapsedFeatures((current) => {
+      const next = new Set(current);
+      if (next.has(featureId)) next.delete(featureId);
+      else next.add(featureId);
+      return next;
+    });
+  };
+  const renderFeatureBlock = (featureId, group, editor) => {
+    const feature = featureById(featureId);
+    if (feature === void 0) return null;
+    const subs = subSettingsOf(feature.id);
+    const label = t(feature.labelKey);
+    const hasBody = subs.length > 0 || editor !== void 0;
+    const bodyId = "wvt-feature-body-" + feature.id;
+    const labelId = "wvt-feature-label-" + feature.id;
+    const bodyDisabled = draft[feature.toggle] !== true;
+    const collapsed = collapsedFeatures.has(feature.id);
+    return /* @__PURE__ */ import_react49.default.createElement(
+      "div",
+      {
+        key: feature.id,
+        className: "wvt-feature-block" + (collapsed ? " is-collapsed" : "") + (hasBody && bodyDisabled ? " is-disabled" : ""),
+        "data-feature": feature.id,
+        "data-collapsed": collapsed ? "true" : "false"
+      },
+      /* @__PURE__ */ import_react49.default.createElement(
+        PreviewTargetRow,
+        {
+          targetId: feature.id,
+          labelKey: feature.labelKey,
+          previewsEnabled
+        },
+        hasBody ? /* @__PURE__ */ import_react49.default.createElement(
+          "button",
+          {
+            type: "button",
+            className: "wvt-settings-disclosure wvt-feature-disclosure",
+            "aria-expanded": !collapsed,
+            "aria-controls": bodyId,
+            "aria-label": t(collapsed ? "settings.options" : "settings.optionsCollapse", { label }),
+            onClick: (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              toggleFeature(feature.id);
+            }
+          },
+          /* @__PURE__ */ import_react49.default.createElement(ChevronIcon, { open: !collapsed, size: 14 })
+        ) : null,
+        /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-label", id: labelId }, label), /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-desc" }, t(feature.descriptionKey))),
+        /* @__PURE__ */ import_react49.default.createElement(
+          Switch,
+          {
+            checked: draft[feature.toggle],
+            label,
+            onChange: (value) => update(feature.toggle, value)
+          }
+        )
+      ),
+      hasBody && !collapsed ? /* @__PURE__ */ import_react49.default.createElement(
+        "div",
+        {
+          className: "wvt-feature-body" + (bodyDisabled ? " is-disabled" : ""),
+          id: bodyId,
+          role: "group",
+          "aria-labelledby": labelId,
+          "aria-disabled": bodyDisabled ? "true" : void 0
+        },
+        subs.length > 0 ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-subpanel" }, subs.map((sub2) => renderSub(sub2, feature, group))) : null,
+        editor
+      ) : null
+    );
+  };
+  const selectImportFile = async (file) => {
+    if (file === void 0) return;
+    setImportError(void 0);
+    setNotice(void 0);
+    let text2;
+    try {
+      text2 = typeof file.text === "function" ? await file.text() : await new Response(file).text();
+    } catch {
+      setImportError({ message: t("settings.importReadFailed"), issues: [] });
+      return;
+    }
+    const parsed = parseStateImport(text2);
+    if (!parsed.ok) {
+      setImportError({ message: parsed.message, issues: parsed.issues });
+      setNotice({ kind: "importInvalid" });
+      return;
+    }
+    setPendingImport(parsed.state);
+  };
+  const confirmImport = async () => {
+    if (pendingImport === void 0 || importBusy || !available) return;
+    setImportBusy(true);
+    savingRef.current = true;
+    setImportError(void 0);
+    try {
+      const outcome = await service.importState(pendingImport);
+      const next = service.getSnapshot();
+      if (outcome.ok) {
+        setPendingImport(void 0);
+        setDraft(normalizeSettings(next.settings));
+        setBaseRevision(next.revision);
+        setDirty(false);
+        setNotice({ kind: "importSaved" });
+      } else if (outcome.error === "conflict") {
+        setPendingImport(void 0);
+        setDraft(normalizeSettings(next.settings));
+        setBaseRevision(next.revision);
+        setDirty(false);
+        setNotice({ kind: "conflict" });
+      } else if (outcome.error === "invalid") {
+        setImportError({ message: t("settings.importInvalid"), issues: outcome.issues });
+        setNotice({ kind: "importInvalid" });
+      } else {
+        setNotice({ kind: "importUnavailable" });
+      }
+    } catch {
+      setNotice({ kind: "importUnavailable" });
+    } finally {
+      savingRef.current = false;
+      setImportBusy(false);
+    }
   };
   const onTabKeyDown = (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
@@ -22167,7 +25865,42 @@ function SettingsSection(props) {
       tablist?.querySelectorAll('[role="tab"]')[next === "settings" ? 0 : 1]?.focus();
     });
   };
-  return /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-page" }, /* @__PURE__ */ import_react37.default.createElement("h1", { className: "wvt-settings-title" }, t("settings.title")), /* @__PURE__ */ import_react37.default.createElement("p", { className: "wvt-settings-lead" }, t("settings.lead")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-tabs", role: "tablist", "aria-label": t("settings.tabs") }, /* @__PURE__ */ import_react37.default.createElement(
+  const renderGroup = (group, children) => {
+    const meta = GROUP_META[group];
+    const panelId = "wvt-group-panel-" + group;
+    const titleId = "wvt-group-" + meta.attr;
+    return /* @__PURE__ */ import_react49.default.createElement(
+      "section",
+      {
+        className: "wvt-settings-group",
+        "data-settings-group": meta.attr,
+        "aria-labelledby": titleId
+      },
+      /* @__PURE__ */ import_react49.default.createElement("h2", { className: "wvt-settings-group-heading" }, /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-group-title", id: titleId }, t(meta.titleKey)), /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-group-hint" }, t(meta.hintKey))),
+      /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-group-body", id: panelId }, children)
+    );
+  };
+  const noticeText = () => {
+    if (notice === void 0) return invalid ? t("settings.invalid") : dirty ? t("settings.unsaved") : "";
+    switch (notice.kind) {
+      case "saved":
+        return t("settings.saved");
+      case "savedPruned":
+        return t("settings.savedPruned", { count: notice.count });
+      case "conflict":
+        return t("settings.conflict");
+      case "invalid":
+        return t("settings.invalid");
+      case "importSaved":
+        return t("settings.importSaved");
+      case "importInvalid":
+        return t("settings.importInvalid");
+      case "importUnavailable":
+        return t("settings.importUnavailable");
+    }
+  };
+  const diagnostics = /* @__PURE__ */ import_react49.default.createElement("dl", { className: "wvt-diagnostics" }, /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.stateStatus")), /* @__PURE__ */ import_react49.default.createElement("dd", null, snapshot.status)), /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.stateRevision")), /* @__PURE__ */ import_react49.default.createElement("dd", null, snapshot.revision ?? t("settings.unknown"))), /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.writable")), /* @__PURE__ */ import_react49.default.createElement("dd", null, snapshot.writable ? t("common.yes") : t("common.no"))), /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.runningLabel")), /* @__PURE__ */ import_react49.default.createElement("dd", null, page.version === void 0 ? t("settings.unknown") : page.version)), /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.contract")), /* @__PURE__ */ import_react49.default.createElement("dd", { className: page.contract === "failed" ? "wvt-settings-error" : void 0 }, page.contract === "ok" ? t("settings.contractOk") : page.contract === "failed" ? t("settings.contractFailed") : t("settings.contractPending"))), page.viewMode === void 0 ? null : /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.viewMode")), /* @__PURE__ */ import_react49.default.createElement("dd", null, page.viewMode)), page.viewMode === "flat" ? /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dd", { className: "wvt-settings-hint" }, t("settings.flat"))) : null, snapshot.message === void 0 ? null : /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.stateMessage")), /* @__PURE__ */ import_react49.default.createElement("dd", { className: "wvt-settings-error" }, snapshot.message)), page.failure === void 0 ? null : /* @__PURE__ */ import_react49.default.createElement("div", null, /* @__PURE__ */ import_react49.default.createElement("dt", null, t("settings.failureLabel")), /* @__PURE__ */ import_react49.default.createElement("dd", { className: "wvt-settings-error" }, t("settings.failure", { message: page.failure }))));
+  return /* @__PURE__ */ import_react49.default.createElement(PreviewFocusProvider, { store: previewFocus }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-page" }, /* @__PURE__ */ import_react49.default.createElement("h1", { className: "wvt-settings-title" }, t("settings.title")), /* @__PURE__ */ import_react49.default.createElement("p", { className: "wvt-settings-lead" }, t("settings.lead")), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-tabs", role: "tablist", "aria-label": t("settings.tabs") }, /* @__PURE__ */ import_react49.default.createElement(
     "button",
     {
       type: "button",
@@ -22181,7 +25914,7 @@ function SettingsSection(props) {
       onKeyDown: onTabKeyDown
     },
     t("settings.tabSettings")
-  ), /* @__PURE__ */ import_react37.default.createElement(
+  ), /* @__PURE__ */ import_react49.default.createElement(
     "button",
     {
       type: "button",
@@ -22195,227 +25928,106 @@ function SettingsSection(props) {
       onKeyDown: onTabKeyDown
     },
     t("settings.tabPreview")
-  )), tab === "settings" ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-settings", "aria-labelledby": "wvt-tab-settings" }, /* @__PURE__ */ import_react37.default.createElement("section", { className: "wvt-card", "aria-labelledby": "wvt-support-title" }, /* @__PURE__ */ import_react37.default.createElement("h2", { className: "wvt-card-title", id: "wvt-support-title" }, t("settings.support")), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-support" }, /* @__PURE__ */ import_react37.default.createElement("span", null, page.version === void 0 ? t("settings.unknown") : t("settings.running", { version: page.version })), /* @__PURE__ */ import_react37.default.createElement("span", { className: page.contract === "failed" ? "wvt-settings-error" : "wvt-settings-hint" }, page.contract === "ok" ? t("settings.contractOk") : page.contract === "failed" ? t("settings.contractFailed") : t("settings.contractPending")), page.viewMode === "flat" ? /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.flat")) : null, page.failure === void 0 ? null : /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-error" }, t("settings.failure", { message: page.failure })))), /* @__PURE__ */ import_react37.default.createElement("section", { className: "wvt-card", "aria-labelledby": "wvt-features-title" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react37.default.createElement(
-    "button",
+  )), tab === "settings" ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-settings", "aria-labelledby": "wvt-tab-settings" }, previewsEnabled ? /* @__PURE__ */ import_react49.default.createElement(PreviewDock, { draft, t }) : null, renderGroup("sidebar", /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("pins", "sidebar"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card-divider" }), renderFeatureBlock("indicators", "sidebar"), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card-divider" }), renderFeatureBlock("archive-hiding", "sidebar"))), renderGroup("appearance", /* @__PURE__ */ import_react49.default.createElement(import_react49.default.Fragment, null, /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("folder-colors", "appearance", /* @__PURE__ */ import_react49.default.createElement(PreviewEditorTarget, { targetId: "palette-editor", labelKey: "settings.colors", previewable: draft.featureFolderColors }, /* @__PURE__ */ import_react49.default.createElement(
+    PaletteEditor,
     {
-      type: "button",
-      className: "wvt-settings-disclosure",
-      "aria-expanded": openFeatures,
-      "aria-controls": "wvt-features-body",
-      "aria-label": openFeatures ? t("settings.optionsCollapse", { label: t("settings.features") }) : t("settings.options", { label: t("settings.features") }),
-      onClick: () => setOpenFeatures((current) => !current)
-    },
-    /* @__PURE__ */ import_react37.default.createElement(ChevronIcon, { open: openFeatures })
-  ), /* @__PURE__ */ import_react37.default.createElement("h2", { className: "wvt-card-title", id: "wvt-features-title" }, t("settings.features"))), openFeatures ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-body", id: "wvt-features-body" }, FEATURES.map((feature) => {
-    const subs = subSettingsOf(feature.id);
-    const open2 = openGroups.has(feature.id);
-    const labelId = "wvt-feature-" + feature.id;
-    const panelId = "wvt-sub-" + feature.id;
-    const featureLabel = t(feature.labelKey);
-    return /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, { key: feature.id }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-row wvt-feature-row" }, subs.length === 0 ? /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-disclosure-spacer", "aria-hidden": "true" }) : /* @__PURE__ */ import_react37.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "wvt-settings-disclosure",
-        "aria-expanded": open2,
-        "aria-controls": panelId,
-        "aria-label": open2 ? t("settings.optionsCollapse", { label: featureLabel }) : t("settings.options", { label: featureLabel }),
-        onClick: () => toggleGroup(feature.id)
-      },
-      /* @__PURE__ */ import_react37.default.createElement(ChevronIcon, { open: open2 })
-    ), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-label", id: labelId }, featureLabel), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-desc" }, t(feature.descriptionKey))), /* @__PURE__ */ import_react37.default.createElement(
-      Switch,
-      {
-        checked: draft[feature.toggle],
-        label: featureLabel,
-        onChange: (value) => onChangeBoolean(feature.toggle, value)
+      draft,
+      t,
+      onChange: (palette) => update("palette", palette.map((entry) => ({ ...entry })))
+    }
+  )))), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("folder-icons", "appearance", /* @__PURE__ */ import_react49.default.createElement(PreviewEditorTarget, { targetId: "icons-editor", labelKey: "settings.icons", previewable: draft.featureFolderIcons }, /* @__PURE__ */ import_react49.default.createElement(
+    IconEditor,
+    {
+      draft,
+      t,
+      onChange: (icons) => {
+        update("iconPalette", icons.map((entry) => ({ ...entry })));
       }
-    ), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-feature-preview" }, /* @__PURE__ */ import_react37.default.createElement(SettingsPreview, { id: feature.id, draft, t, label: featureLabel, muted: draft[feature.toggle] !== true }))), subs.length > 0 && open2 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subpanel", id: panelId, role: "group", "aria-labelledby": labelId }, subs.map((sub2) => {
-      const viewDisabled = sub2.kind === "toggle" && sub2.toggle === "featureRootIndicator" && page.viewMode !== void 0 && page.viewMode !== "tree";
-      const enabled = subSettingEnabled(sub2, draft, feature.toggle) && !viewDisabled;
-      const hintId = "wvt-sub-hint-" + sub2.id;
-      return /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subrow", key: sub2.id }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-label" }, t(sub2.labelKey)), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-desc" }, t(sub2.descriptionKey)), sub2.kind === "number" ? /* @__PURE__ */ import_react37.default.createElement(import_react37.default.Fragment, null, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-hint" }, t("settings.commentMaxCharsRange", { min: sub2.min, max: sub2.max })), enabled && !isValidCommentMaxChars(draft.commentMaxChars) ? /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-error", role: "status" }, t("settings.commentMaxCharsInvalid", { min: sub2.min, max: sub2.max })) : null) : null, enabled ? null : /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-hint", id: hintId }, viewDisabled ? t("settings.rootIndicatorTreeOnly") : t("settings.requires", { feature: featureLabel }))), sub2.kind === "select" ? /* @__PURE__ */ import_react37.default.createElement(
-        SelectButton,
-        {
-          value: draft[sub2.select],
-          options: sub2.options.map((option) => ({ value: option.value, label: t(option.labelKey) })),
-          label: t(sub2.labelKey),
-          describedBy: enabled ? void 0 : hintId,
-          disabled: !enabled,
-          onChange: (value) => update(sub2.select, value)
-        }
-      ) : sub2.kind === "number" ? /* @__PURE__ */ import_react37.default.createElement(
-        "input",
-        {
-          type: "number",
-          className: "wvt-input wvt-number-input" + (enabled && !isValidCommentMaxChars(draft.commentMaxChars) ? " invalid" : ""),
-          min: sub2.min,
-          max: sub2.max,
-          step: 1,
-          value: draft[sub2.number],
-          "aria-label": t(sub2.labelKey),
-          disabled: !enabled,
-          onChange: (event) => update(sub2.number, Number(event.target.value))
-        }
-      ) : /* @__PURE__ */ import_react37.default.createElement(
-        Switch,
-        {
-          checked: draft[sub2.toggle],
-          disabled: !enabled,
-          label: t(sub2.labelKey),
-          describedBy: enabled ? void 0 : hintId,
-          onChange: (value) => update(sub2.toggle, value)
-        }
-      ), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-subrow-preview" }, /* @__PURE__ */ import_react37.default.createElement(SettingsPreview, { id: sub2.id, draft, t, label: t(sub2.labelKey), muted: !enabled })));
-    })) : null);
-  })) : null), /* @__PURE__ */ import_react37.default.createElement("section", { className: "wvt-card wvt-editor-card" + (paletteEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-palette-title" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react37.default.createElement(
-    "button",
+    }
+  )))), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("tags", "appearance", /* @__PURE__ */ import_react49.default.createElement(PreviewEditorTarget, { targetId: "tags-editor", labelKey: "settings.tags", previewable: draft.featureTags }, /* @__PURE__ */ import_react49.default.createElement(
+    TagEditor,
     {
-      type: "button",
-      className: "wvt-settings-disclosure",
-      "aria-expanded": openEditors.palette,
-      "aria-controls": "wvt-palette-body",
-      "aria-label": openEditors.palette ? t("settings.optionsCollapse", { label: t("settings.colors") }) : t("settings.options", { label: t("settings.colors") }),
-      onClick: () => toggleEditor("palette")
-    },
-    /* @__PURE__ */ import_react37.default.createElement(ChevronIcon, { open: openEditors.palette })
-  ), /* @__PURE__ */ import_react37.default.createElement("h2", { className: "wvt-card-title", id: "wvt-palette-title" }, t("settings.colors")), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-count" }, draft.palette.length), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react37.default.createElement(Button, { size: "sm", disabled: !paletteEnabled, onClick: () => update("palette", DEFAULT_PALETTE.map((entry) => ({ ...entry }))) }, t("settings.reset")), /* @__PURE__ */ import_react37.default.createElement(
+      draft,
+      t,
+      onChange: (tags) => {
+        update("tagPalette", tags.map((entry) => ({ ...entry })));
+      }
+    }
+  )))))), renderGroup("comments", /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("comments", "comments"))), renderGroup("data", /* @__PURE__ */ import_react49.default.createElement(import_react49.default.Fragment, null, /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-row" }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-label" }, t("settings.previews")), /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.previewsHint"))), /* @__PURE__ */ import_react49.default.createElement(
+    Switch,
+    {
+      checked: draft.settingsPreviews,
+      label: t("settings.previews"),
+      onChange: (value) => update("settingsPreviews", value)
+    }
+  )), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card-divider" }), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-data-actions" }, /* @__PURE__ */ import_react49.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => setJsonOpen(true) }, t("settings.jsonEdit")), /* @__PURE__ */ import_react49.default.createElement(
     Button,
     {
-      size: "sm",
       variant: "outline",
-      disabled: !paletteEnabled || draft.palette.length >= LIMITS.paletteEntries,
+      size: "sm",
+      disabled: snapshot.state === void 0,
       onClick: () => {
-        const label = t("settings.newColor");
-        update("palette", [...draft.palette, { id: uniqueId(label, paletteTaken), label, light: "#4b4fc4", dark: "#a5b4ff" }]);
+        if (snapshot.state !== void 0) downloadJson(stateExportFilename(), snapshot.state);
       }
     },
-    t("settings.add")
-  )), openEditors.palette ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-body", id: "wvt-palette-body", "aria-disabled": !paletteEnabled }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-editor-preview" }, /* @__PURE__ */ import_react37.default.createElement(SettingsPreview, { id: "palette-editor", draft, t, label: t("settings.colors"), muted: !paletteEnabled })), paletteEnabled ? null : /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.colorsDisabled")), draft.palette.length === 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyPalette")) : null, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-palette" }, draft.palette.map((entry, index) => {
-    const errors = validatePaletteDraft(entry, draft.palette.filter((_, other) => other !== index).map((candidate) => candidate.id));
-    return /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-color-row", key: entryKey(entry, index) }, /* @__PURE__ */ import_react37.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "wvt-swatch",
-        style: { background: entry.light },
-        "aria-label": t("settings.editColor", { label: entry.label }),
-        disabled: !paletteEnabled,
-        onClick: (event) => setPicker({ index, channel: "light", anchor: event.currentTarget })
-      }
-    ), /* @__PURE__ */ import_react37.default.createElement(
-      "input",
-      {
-        className: "wvt-input wvt-color-name" + (errors.label === void 0 ? "" : " invalid"),
-        value: entry.label,
-        "aria-label": t("settings.label"),
-        disabled: !paletteEnabled,
-        onChange: (event) => editPalette(index, { label: event.target.value })
-      }
-    ), ["light", "dark"].map((channel) => /* @__PURE__ */ import_react37.default.createElement(
-      "button",
-      {
-        key: channel,
-        type: "button",
-        className: "wvt-chip" + (picker?.index === index && picker.channel === channel ? " active" : ""),
-        disabled: !paletteEnabled,
-        onClick: (event) => setPicker({ index, channel, anchor: event.currentTarget })
-      },
-      /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-chip-dot", style: { background: entry[channel] }, "aria-hidden": "true" }),
-      t("settings." + channel),
-      " ",
-      entry[channel]
-    )), /* @__PURE__ */ import_react37.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "wvt-iconbtn",
-        "aria-label": t("settings.remove"),
-        disabled: !paletteEnabled,
-        onClick: () => update("palette", draft.palette.filter((_, position) => position !== index))
-      },
-      /* @__PURE__ */ import_react37.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react37.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }))
-    ));
-  })), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-hint" }, invalidPalette ? t("settings.invalid") : t("settings.limits", { palette: LIMITS.paletteEntries, tags: LIMITS.tagEntries })))) : null), /* @__PURE__ */ import_react37.default.createElement("section", { className: "wvt-card wvt-editor-card" + (tagsEnabled ? "" : " is-disabled"), "aria-labelledby": "wvt-tags-title" }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-head" }, /* @__PURE__ */ import_react37.default.createElement(
-    "button",
+    t("settings.exportState")
+  ), /* @__PURE__ */ import_react49.default.createElement(Button, { variant: "outline", size: "sm", disabled: !available || importBusy, onClick: () => importInput.current?.click() }, t("settings.importState")), /* @__PURE__ */ import_react49.default.createElement(
+    "input",
     {
-      type: "button",
-      className: "wvt-settings-disclosure",
-      "aria-expanded": openEditors.tags,
-      "aria-controls": "wvt-tags-body",
-      "aria-label": openEditors.tags ? t("settings.optionsCollapse", { label: t("settings.tags") }) : t("settings.options", { label: t("settings.tags") }),
-      onClick: () => toggleEditor("tags")
-    },
-    /* @__PURE__ */ import_react37.default.createElement(ChevronIcon, { open: openEditors.tags })
-  ), /* @__PURE__ */ import_react37.default.createElement("h2", { className: "wvt-card-title", id: "wvt-tags-title" }, t("settings.tags")), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-count" }, draft.tagPalette.length), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react37.default.createElement(Button, { size: "sm", disabled: !tagsEnabled, onClick: () => update("tagPalette", DEFAULT_TAGS.map((entry) => ({ ...entry }))) }, t("settings.reset")), /* @__PURE__ */ import_react37.default.createElement(
+      ref: importInput,
+      type: "file",
+      hidden: true,
+      accept: "application/json,.json",
+      "aria-label": t("settings.importState"),
+      onChange: (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        void selectImportFile(file);
+      }
+    }
+  ), /* @__PURE__ */ import_react49.default.createElement(
     Button,
     {
+      variant: "ghost",
       size: "sm",
-      variant: "outline",
-      disabled: !tagsEnabled || draft.tagPalette.length >= LIMITS.tagEntries,
       onClick: () => {
-        const label = t("settings.newTag");
-        update("tagPalette", [...draft.tagPalette, { id: uniqueId(label, tagTaken), label, emoji: "\u{1F3F7}" }]);
+        setDraft(normalizeSettings(DEFAULT_SETTINGS));
+        setDirty(true);
+        setNotice(void 0);
       }
     },
-    t("settings.add")
-  )), openEditors.tags ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-card-body", id: "wvt-tags-body", "aria-disabled": !tagsEnabled }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-editor-preview" }, /* @__PURE__ */ import_react37.default.createElement(SettingsPreview, { id: "tags-editor", draft, t, label: t("settings.tags"), muted: !tagsEnabled })), tagsEnabled ? null : /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.tagsDisabled")), draft.tagPalette.length === 0 ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.emptyTags")) : null, /* @__PURE__ */ import_react37.default.createElement("div", null, draft.tagPalette.map((entry, index) => {
-    const errors = validateTagDraft(entry, draft.tagPalette.filter((_, other) => other !== index).map((candidate) => candidate.id));
-    return /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-tag-row", key: entryKey(entry, index) }, /* @__PURE__ */ import_react37.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "wvt-emoji-button",
-        "aria-label": t("settings.emoji"),
-        disabled: !tagsEnabled,
-        onClick: (event) => setEmojiAt({ index, anchor: event.currentTarget })
-      },
-      entry.emoji
-    ), /* @__PURE__ */ import_react37.default.createElement(
-      "input",
-      {
-        className: "wvt-input wvt-tag-name" + (errors.label === void 0 ? "" : " invalid"),
-        value: entry.label,
-        "aria-label": t("settings.label"),
-        disabled: !tagsEnabled,
-        onChange: (event) => editTag(index, { label: event.target.value })
-      }
-    ), /* @__PURE__ */ import_react37.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "wvt-iconbtn",
-        "aria-label": t("settings.remove"),
-        disabled: !tagsEnabled,
-        onClick: () => update("tagPalette", draft.tagPalette.filter((_, position) => position !== index))
-      },
-      /* @__PURE__ */ import_react37.default.createElement("svg", { width: "14", height: "14", viewBox: "0 0 14 14", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react37.default.createElement("path", { d: "m3.5 3.5 7 7m0-7-7 7", stroke: "currentColor", strokeWidth: "1.2", strokeLinecap: "round" }))
-    ));
-  })), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-toolbar" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-settings-hint" }, invalidTags ? t("settings.invalid") : t("settings.limits", { palette: LIMITS.paletteEntries, tags: LIMITS.tagEntries })))) : null), /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-actions" }, /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-notice" + (invalid ? " error" : ""), "aria-live": "polite" }, notice === "saved" ? t("settings.saved") : notice === "conflict" ? t("settings.conflict") : invalid ? t("settings.invalid") : dirty ? t("settings.unsaved") : ""), /* @__PURE__ */ import_react37.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react37.default.createElement(Button, { size: "sm", disabled: !dirty || saving, onClick: discard }, t("settings.discard")), /* @__PURE__ */ import_react37.default.createElement(Button, { size: "sm", variant: "primary", disabled: !canSave, onClick: () => {
+    t("settings.resetSettings")
+  )), pendingImport === void 0 ? null : /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-import-confirm", role: "alertdialog", "aria-label": t("settings.importConfirm") }, /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-label" }, t("settings.importConfirm")), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.importBackupHint")), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-data-actions" }, /* @__PURE__ */ import_react49.default.createElement(Button, { variant: "ghost", size: "sm", onClick: () => setPendingImport(void 0) }, t("common.cancel")), /* @__PURE__ */ import_react49.default.createElement(Button, { variant: "danger", size: "sm", disabled: importBusy, onClick: () => {
+    void confirmImport();
+  } }, t("settings.importReplace")))), importError === void 0 ? null : /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-error", role: "alert" }, /* @__PURE__ */ import_react49.default.createElement("div", null, importError.message), importError.issues.slice(0, 5).map((issue, index) => /* @__PURE__ */ import_react49.default.createElement("div", { key: index }, /* @__PURE__ */ import_react49.default.createElement("code", null, issue.path), " ", issue.message)))), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-card" }, /* @__PURE__ */ import_react49.default.createElement("h3", { className: "wvt-card-title" }, t("settings.diagnostics")), diagnostics))), /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-actions" }, /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-notice" + (invalid ? " error" : ""), "aria-live": "polite" }, noticeText()), /* @__PURE__ */ import_react49.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react49.default.createElement(Button, { size: "sm", disabled: !dirty || saving, onClick: discard }, t("settings.discard")), /* @__PURE__ */ import_react49.default.createElement(Button, { size: "sm", variant: "primary", disabled: !canSave, onClick: () => {
     void save();
-  } }, saving ? t("settings.saving") : t("settings.save"))), !available ? /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.unavailable")) : null) : /* @__PURE__ */ import_react37.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-preview", "aria-labelledby": "wvt-tab-preview" }, /* @__PURE__ */ import_react37.default.createElement(InteractivePreview, { draft, t })), picker !== null && pickerEntry !== void 0 ? /* @__PURE__ */ import_react37.default.createElement(
-    ColorPicker,
+  } }, saving ? t("settings.saving") : t("settings.save"))), !available ? /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.unavailable")) : null) : /* @__PURE__ */ import_react49.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-preview", "aria-labelledby": "wvt-tab-preview" }, /* @__PURE__ */ import_react49.default.createElement(InteractivePreview, { draft, t })), jsonOpen ? /* @__PURE__ */ import_react49.default.createElement(
+    JsonEditorDialog,
     {
-      entry: pickerEntry,
-      channel: picker.channel,
-      anchor: picker.anchor,
       t,
-      onChange: (channel, hex) => editPalette(picker.index, { [channel]: hex }),
-      onClose: () => setPicker(null)
+      settings: { ...draft, palette: draft.palette.map((entry) => ({ ...entry })), tagPalette: draft.tagPalette.map((entry) => ({ ...entry })), iconPalette: draft.iconPalette.map((entry) => ({ ...entry })) },
+      ...snapshot.state === void 0 ? {} : { workspaces: snapshot.state.workspaces },
+      onApply: (settings) => {
+        setDraft(normalizeSettings(settings));
+        setDirty(true);
+        setNotice(void 0);
+      },
+      onClose: () => setJsonOpen(false)
     }
-  ) : null, emojiAt !== null && emojiEntry !== void 0 ? /* @__PURE__ */ import_react37.default.createElement(
-    TagEmojiPicker,
-    {
-      anchor: emojiAt.anchor,
-      t,
-      onPick: (emoji) => editTag(emojiAt.index, { emoji }),
-      onClose: () => setEmojiAt(null)
-    }
-  ) : null);
+  ) : null));
+}
+function validatePaletteDraftSafe(entry, draft, index) {
+  return validatePaletteDraft(entry, draft.palette.filter((_, other) => other !== index).map((candidate) => candidate.id));
+}
+function validateTagDraftSafe(entry, draft, index) {
+  return validateTagDraft(entry, draft.tagPalette.filter((_, other) => other !== index).map((candidate) => candidate.id));
+}
+function validateIconDraftSafe(entry, draft, index) {
+  return validateIconDraft(entry, draft.iconPalette.filter((_, other) => other !== index).map((candidate) => candidate.id));
 }
 
 // src/client/composition/slots.tsx
-var import_react38 = __toESM(require("react"), 1);
+var import_react50 = __toESM(require("react"), 1);
 var SlotRegistryImpl = class {
   slots = /* @__PURE__ */ new Map();
   register(slot, renderer) {
@@ -22432,7 +26044,7 @@ var SlotRegistryImpl = class {
   render(slot, props) {
     const set = this.slots.get(slot);
     if (set === void 0 || set.size === 0) return null;
-    return /* @__PURE__ */ import_react38.default.createElement(import_react38.default.Fragment, null, [...set].map((renderer, index) => /* @__PURE__ */ import_react38.default.createElement(import_react38.Fragment, { key: index }, renderer(props))));
+    return /* @__PURE__ */ import_react50.default.createElement(import_react50.default.Fragment, null, [...set].map((renderer, index) => /* @__PURE__ */ import_react50.default.createElement(import_react50.Fragment, { key: index }, renderer(props))));
   }
 };
 function toMenuItem(item) {
@@ -22479,13 +26091,15 @@ var Runtime = class {
   constructor(ctx) {
     this.ctx = ctx;
     this.t = ctx.locale.bind(LOCALE_NS);
-    this.settingsPort = new ConfigFormSettingsPort(ctx);
-    this.settingsService = new SettingsService(this.settingsPort);
-    this.prefsPort = new LocalPreferencePort();
-    this.preferences = new PreferenceService(this.prefsPort);
+    this.statePort = new FetchHostStatePort();
+    this.stateService = new WorkspaceStateService(this.statePort);
     this.layout = new LocalLayoutPort();
     this.treePort = new StoreTreePort(ctx);
     this.menus = new MenuRegistry(ctx);
+    this.surface = new DomRowSurface({
+      requireFolderSlot: () => this.settings?.featureFolderIcons === true,
+      onDiagnostic: (message) => this.fail(message)
+    });
     this.host = new FeatureHost({
       modules: FEATURE_MODULES,
       createContext: (settings) => this.createFeatureContext(settings),
@@ -22497,28 +26111,26 @@ var Runtime = class {
         this.overlay = void 0;
         this.schedule();
       },
-      saveNote: (workspaceId, text2) => this.prefsPort.update((current) => ({
-        ...current,
-        notes: {
-          ...current.notes,
-          [workspaceId]: {
-            text: text2.slice(0, this.settings?.commentMaxChars ?? NOTE_LIMITS.default),
-            updatedAt: Date.now()
-          }
-        }
-      })),
-      deleteNote: (workspaceId) => this.prefsPort.update((current) => {
-        const notes = { ...current.notes };
-        delete notes[workspaceId];
-        return { ...current, notes };
-      }),
+      saveNote: async (workspaceId, text2) => {
+        const result = await this.patchWorkspace(workspaceId, {
+          note: { text: text2.slice(0, this.settings?.commentMaxChars ?? NOTE_LIMITS.default) }
+        });
+        return result;
+      },
+      deleteNote: (workspaceId) => this.patchWorkspace(workspaceId, { note: null }),
       editNote: (workspaceId) => {
         const anchor = this.overlay?.kind === "note" ? this.overlay.anchor : void 0;
         this.overlay = { kind: "note", workspaceId, mode: "edit", ...anchor === void 0 ? {} : { anchor } };
         this.schedule();
       },
-      setTag: (workspaceId, tagId) => this.actions.setTag(workspaceId, tagId),
-      setColor: (workspaceId, colorId) => this.actions.setColor(workspaceId, colorId),
+      downloadNote: (workspaceId) => {
+        const row = this.rows?.rows.get(workspaceId);
+        if (row?.note === void 0) return;
+        downloadMarkdownComment(row.title, row.note.text);
+      },
+      setTag: (workspaceId, tagId) => this.patchWorkspace(workspaceId, { tagId: tagId ?? null }),
+      setColor: (workspaceId, colorId) => this.patchWorkspace(workspaceId, { colorId: colorId ?? null }),
+      setIcon: (workspaceId, iconId) => this.patchWorkspace(workspaceId, { iconId: iconId ?? null }),
       focusWorkspace: (workspaceId) => {
         this.overlay = void 0;
         this.actions.focusWorkspace(workspaceId);
@@ -22537,15 +26149,13 @@ var Runtime = class {
     };
   }
   slots = new SlotRegistryImpl();
-  settingsPort;
-  settingsService;
-  prefsPort;
-  preferences;
+  statePort;
+  stateService;
   layout;
   treePort;
   menus;
   host;
-  rowSurface = new DomRowSurface();
+  surface;
   t;
   actions;
   overlayActions;
@@ -22557,21 +26167,28 @@ var Runtime = class {
   frame;
   disposed = false;
   revision = 0;
+  pinTail = Promise.resolve();
   storeListeners = /* @__PURE__ */ new Set();
   readySlots = /* @__PURE__ */ new Set();
-  page = { contract: "pending" };
+  page = { contract: "pending", stateStatus: "loading" };
   pageListeners = /* @__PURE__ */ new Set();
   start() {
-    this.ctx.effect(() => this.ctx.locale.register(LOCALE_NS, { en }), "wvt: locale");
-    const offSettings = this.settingsService.subscribe(() => this.schedule());
-    const offPreferences = this.preferences.subscribe(() => this.schedule());
+    this.ctx.effect(() => this.ctx.locale.register(LOCALE_NS, { en, ru, zh }), "wvt: locale");
+    this.ctx.effect(() => {
+      const locale = this.ctx.locale;
+      if (typeof locale.subscribe !== "function") return;
+      return locale.subscribe(() => {
+        if (!this.disposed) this.schedule();
+      });
+    }, "wvt: locale sync");
+    const offState = this.stateService.subscribe(() => this.schedule());
     const offTree = this.treePort.subscribe(() => this.schedule());
     this.registerSettingsSection();
     this.registerNativeSlots();
+    this.statePort.start();
     this.schedule();
     this.ctx.effect(() => () => {
-      offSettings();
-      offPreferences();
+      offState();
       offTree();
     }, "wvt: subscriptions");
   }
@@ -22580,11 +26197,10 @@ var Runtime = class {
     if (this.frame !== void 0) cancelAnimationFrame(this.frame);
     this.frame = void 0;
     this.host.dispose();
-    this.rowSurface.dispose();
+    this.surface.dispose();
     this.treePort.dispose();
-    this.prefsPort.dispose();
-    this.settingsService.dispose();
-    this.settingsPort.dispose();
+    this.stateService.dispose();
+    this.statePort.dispose();
     this.storeListeners.clear();
     this.pageListeners.clear();
   }
@@ -22626,15 +26242,17 @@ var Runtime = class {
       name: "settings.section",
       id: ROW_ID,
       order: 100,
+      locale: LOCALE_NS,
       label: () => this.t("settings.title"),
-      inject: () => ({ t: this.t, service: this.settingsService, page })
+      inject: () => ({ t: this.t, service: this.stateService, page })
     }, SettingsSection)), "wvt: settings section");
     this.ctx.effect(() => this.ctx.slots.inject("settings.section.icon", () => this.ctx.slots.register({
       name: "settings.section.icon",
       id: ROW_ID,
       order: 100,
+      locale: LOCALE_NS,
       label: () => this.t("settings.title")
-    }, (props) => /* @__PURE__ */ import_react39.default.createElement(IconWorkspaceViewTools, { size: props.size }))), "wvt: settings icon");
+    }, (props) => /* @__PURE__ */ import_react51.default.createElement(IconWorkspaceViewTools, { size: props.size }))), "wvt: settings icon");
   }
   schedule() {
     if (this.disposed || this.frame !== void 0) return;
@@ -22650,22 +26268,24 @@ var Runtime = class {
   }
   flush() {
     if (this.failure !== void 0) return;
-    const settingsView = this.settingsService.getSnapshot();
-    const settings = settingsView.settings;
+    const stateView = this.stateService.getSnapshot();
+    const settings = stateView.settings;
     this.settings = settings;
     const tree = this.treePort.getSnapshot();
     const version2 = this.ctx.modules.manifest.release?.version;
     const policy = tree === void 0 ? void 0 : viewPolicy(tree.view.groupBy);
     const slotsReady = ROW_SLOT_NAMES.every((name) => this.readySlots.has(name));
-    const active = settingsView.available && slotsReady && tree !== void 0 && policy?.decorate === true;
+    const active = stateView.available && stateView.state !== void 0 && slotsReady && tree !== void 0 && policy?.decorate === true;
     this.updatePage({
       ...version2 === void 0 ? {} : { version: version2 },
       contract: policy?.mode === "flat" || slotsReady ? "ok" : "pending",
-      ...policy === void 0 ? {} : { viewMode: policy.mode }
+      ...policy === void 0 ? {} : { viewMode: policy.mode },
+      stateStatus: stateView.status,
+      ...stateView.message === void 0 ? {} : { stateMessage: stateView.message }
     });
-    if (!active) {
+    if (!active || stateView.state === void 0) {
       this.host.sync(false, settings);
-      this.rowSurface.clear();
+      this.surface.clear();
       this.overlay = void 0;
       this.tree = void 0;
       this.rows = void 0;
@@ -22674,14 +26294,14 @@ var Runtime = class {
     }
     const projection = projectRows({
       tree,
-      preferences: this.preferences.getSnapshot(),
+      preferences: preferencesOfState(stateView.state),
       settings,
       active: true
     });
     this.rows = projection;
     this.tree = tree;
     this.host.sync(true, settings);
-    this.rowSurface.apply(projection);
+    this.surface.apply(projection);
     if (this.overlay !== void 0) {
       const row = projection.rows.get(this.overlay.workspaceId);
       if (row === void 0) this.overlay = void 0;
@@ -22695,7 +26315,6 @@ var Runtime = class {
   createFeatureContext(settings) {
     return {
       settings,
-      preferences: this.prefsPort,
       t: this.t,
       slots: this.slots,
       menus: this.menus,
@@ -22703,38 +26322,63 @@ var Runtime = class {
       getRow: (workspaceId) => this.rows?.rows.get(workspaceId)
     };
   }
+  async patchWorkspace(workspaceId, patch) {
+    const result = await this.stateService.patchWorkspace(workspaceId, patch);
+    if (!result.ok) {
+      this.ctx.logger.warn(`[workspace-view-tools] workspace update failed: ${result.error}`);
+      return false;
+    }
+    return true;
+  }
   createActions() {
     return {
-      togglePin: (workspaceId) => this.prefsPort.update((current) => {
-        const pinned = current.pins.includes(workspaceId);
-        return {
-          ...current,
-          pins: pinned ? current.pins.filter((id) => id !== workspaceId) : [workspaceId, ...current.pins.filter((id) => id !== workspaceId)]
-        };
-      }),
-      setColor: (workspaceId, colorId) => this.prefsPort.update((current) => {
-        const colors = { ...current.colors };
-        if (colorId === void 0) delete colors[workspaceId];
-        else colors[workspaceId] = colorId;
-        return { ...current, colors };
-      }),
-      setTag: (workspaceId, tagId) => this.prefsPort.update((current) => {
-        const tags = { ...current.tags };
-        if (tagId === void 0) delete tags[workspaceId];
-        else tags[workspaceId] = tagId;
-        return { ...current, tags };
-      }),
+      togglePin: (workspaceId) => {
+        this.pinTail = this.pinTail.then(async () => {
+          const snapshot = this.stateService.getSnapshot();
+          if (!snapshot.available || snapshot.state === void 0) return;
+          const current = snapshot.state.pins;
+          const pinned = current.includes(workspaceId);
+          const pins = pinned ? current.filter((id) => id !== workspaceId) : [workspaceId, ...current.filter((id) => id !== workspaceId)];
+          const result = await this.stateService.replacePins(pins);
+          if (!result.ok) this.ctx.logger.warn(`[workspace-view-tools] pin update failed: ${result.error}`);
+        }).catch((reason) => {
+          this.ctx.logger.warn(`[workspace-view-tools] pin update failed: ${reason instanceof Error ? reason.message : String(reason)}`);
+        });
+      },
+      setColor: (workspaceId, colorId) => {
+        void this.patchWorkspace(workspaceId, { colorId: colorId ?? null });
+      },
+      setTag: (workspaceId, tagId) => {
+        void this.patchWorkspace(workspaceId, { tagId: tagId ?? null });
+      },
+      setIcon: (workspaceId, iconId) => {
+        void this.patchWorkspace(workspaceId, { iconId: iconId ?? null });
+      },
       openTag: (workspaceId, anchor) => {
-        this.overlay = { kind: "tag", workspaceId, ...anchor === void 0 ? {} : { anchor } };
+        const captured = captureAnchor(anchor);
+        this.overlay = { kind: "tag", workspaceId, ...captured === void 0 ? {} : { anchor: captured } };
+        this.schedule();
+      },
+      openIcon: (workspaceId, anchor) => {
+        const captured = captureAnchor(anchor);
+        this.overlay = { kind: "icon", workspaceId, ...captured === void 0 ? {} : { anchor: captured } };
         this.schedule();
       },
       openStatus: (workspaceId, anchor) => {
-        this.overlay = { kind: "status", workspaceId, ...anchor === void 0 ? {} : { anchor } };
+        const captured = captureAnchor(anchor);
+        this.overlay = { kind: "status", workspaceId, ...captured === void 0 ? {} : { anchor: captured } };
         this.schedule();
       },
       openNote: (workspaceId, anchor) => {
         const target = anchor ?? commentAnchorOf(workspaceId);
-        this.overlay = { kind: "note", workspaceId, ...target === void 0 ? {} : { anchor: target } };
+        const captured = captureAnchor(target);
+        this.overlay = { kind: "note", workspaceId, ...captured === void 0 ? {} : { anchor: captured } };
+        this.schedule();
+      },
+      editNote: (workspaceId, anchor) => {
+        const target = anchor ?? commentAnchorOf(workspaceId);
+        const captured = captureAnchor(target);
+        this.overlay = { kind: "note", workspaceId, mode: "edit", ...captured === void 0 ? {} : { anchor: captured } };
         this.schedule();
       },
       focusWorkspace: (workspaceId) => {
@@ -22752,7 +26396,7 @@ var Runtime = class {
   renderSlots(names, row) {
     if (this.settings === void 0) return null;
     const props = { row, settings: this.settings, t: this.t, actions: this.actions };
-    return /* @__PURE__ */ import_react39.default.createElement(import_react39.default.Fragment, null, names.map((name) => /* @__PURE__ */ import_react39.default.createElement(import_react39.default.Fragment, { key: name }, this.slots.render(name, props))));
+    return /* @__PURE__ */ import_react51.default.createElement(import_react51.default.Fragment, null, names.map((name) => /* @__PURE__ */ import_react51.default.createElement(import_react51.default.Fragment, { key: name }, this.slots.render(name, props))));
   }
   openNativeSession(sessionId) {
     const target = this.ctx.sessions.subagentAddress?.(sessionId) ?? sessionId;
@@ -22761,7 +26405,7 @@ var Runtime = class {
   renderActions(row) {
     if (this.settings === void 0) return null;
     if (!this.settings.featurePins) return null;
-    return /* @__PURE__ */ import_react39.default.createElement("span", { className: "wvt-actions", "data-wvt-slot": "actions" }, this.renderSlots(PROJECTION_SLOTS.action, row));
+    return /* @__PURE__ */ import_react51.default.createElement("span", { className: "wvt-actions", "data-wvt-slot": "actions" }, this.renderSlots(PROJECTION_SLOTS.action, row));
   }
   renderHover(row) {
     if (this.settings === void 0 || row.status === void 0) return null;
@@ -22770,20 +26414,23 @@ var Runtime = class {
       ...row.status.subagentCount > 0 ? [subagentLine(this.t, row.status.subagentCount)] : []
     ];
     if (lines.length === 0) return null;
-    return /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-hover-status", "data-wvt-slot": "hover" }, lines.map((line) => /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-hover-status-line", key: line.state + ":" + line.label }, /* @__PURE__ */ import_react39.default.createElement(StateDot, { state: line.state, size: line.state === "ongoing" ? 14 : 10 }), /* @__PURE__ */ import_react39.default.createElement("span", { className: "wvt-hover-status-label" }, line.label))));
+    return /* @__PURE__ */ import_react51.default.createElement("div", { className: "wvt-hover-status", "data-wvt-slot": "hover" }, lines.map((line) => /* @__PURE__ */ import_react51.default.createElement("div", { className: "wvt-hover-status-line", key: line.state + ":" + line.label }, /* @__PURE__ */ import_react51.default.createElement(StateDot, { state: line.state, size: line.state === "ongoing" ? 14 : 10 }), /* @__PURE__ */ import_react51.default.createElement("span", { className: "wvt-hover-status-label" }, line.label))));
   }
   renderOverlay() {
     if (this.overlay === void 0 || this.rows === void 0) return null;
-    return /* @__PURE__ */ import_react39.default.createElement(
+    return /* @__PURE__ */ import_react51.default.createElement(
       OverlayLayer,
       {
         overlay: this.overlay,
         rows: this.rows.rows,
         tags: this.settings?.tagPalette ?? [],
         palette: this.settings?.palette ?? [],
+        icons: this.settings?.iconPalette ?? [],
         markdown: this.settings?.commentMarkdown ?? true,
         commentDisplay: this.settings?.commentDisplay ?? "dialog",
         commentMaxChars: this.settings?.commentMaxChars ?? NOTE_LIMITS.default,
+        syntaxHighlight: this.settings?.commentSyntaxHighlight ?? true,
+        commentRightClickEdit: this.settings?.commentRightClickEdit ?? true,
         statusDisplay: this.settings?.statusDisplay ?? "popover",
         statusCollapse: this.settings?.statusCollapse ?? "subagents",
         includeSubagents: this.settings?.featureSubagentActivity ?? true,
@@ -22795,7 +26442,7 @@ var Runtime = class {
     );
   }
   updatePage(next) {
-    const changed = next.version !== this.page.version || next.contract !== this.page.contract || next.viewMode !== this.page.viewMode || next.failure !== this.page.failure;
+    const changed = next.version !== this.page.version || next.contract !== this.page.contract || next.viewMode !== this.page.viewMode || next.failure !== this.page.failure || next.stateStatus !== this.page.stateStatus || next.stateMessage !== this.page.stateMessage;
     if (!changed) return;
     this.page = next;
     for (const listener of this.pageListeners) listener();
@@ -22805,7 +26452,7 @@ var Runtime = class {
     this.failure = message;
     this.ctx.logger.error(`[workspace-view-tools] ${message}`);
     this.host.stopAll();
-    this.rowSurface.clear();
+    this.surface.clear();
     this.overlay = void 0;
     this.tree = void 0;
     this.rows = void 0;
@@ -22815,7 +26462,7 @@ var Runtime = class {
 };
 
 // src/client/main.ts
-var inject = ["slots", "locale", "configForms", "contextMenus", "workspaces", "sessions", "uiSession", "uiSession.sessionStatus", "uiWorkspace", "modules"];
+var inject = ["slots", "locale", "contextMenus", "workspaces", "sessions", "uiSession", "uiSession.sessionStatus", "uiWorkspace", "modules"];
 function apply(ctx) {
   const runtime = new Runtime(ctx);
   runtime.start();

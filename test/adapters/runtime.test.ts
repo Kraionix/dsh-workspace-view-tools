@@ -5,6 +5,9 @@ import React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { apply } from '../../src/client/main.ts'
 import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
+import { createStateRoute } from '../../src/host/http.ts'
+import { HostStateStore } from '../../src/host/store.ts'
+import type { PluginStateDocument } from '../../src/shared/types.ts'
 
 type Disposer = () => void
 
@@ -21,24 +24,45 @@ function fakeContext(options: {
   mark?: (sessionId: string, unread: boolean) => Promise<void>
   subagentAddress?: (sessionId: string) => unknown
   uiWorkspace?: { openSession(sessionId: string): void; openWorkspace?(workspaceId: string): Promise<void> }
-} = {}): { ctx: any; disposers: Disposer[]; registered: RegisteredEntry[] } {
+} = {}): { ctx: any; disposers: Disposer[]; registered: RegisteredEntry[]; errors: string[]; state: () => PluginStateDocument | undefined } {
   const disposers: Disposer[] = []
   const registered: RegisteredEntry[] = []
+  const errors: string[] = []
   const listeners = new Set<() => void>()
   const store = <T>(snapshot: T) => ({
     getSnapshot: () => snapshot,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } },
   })
-  const form = {
-    getSnapshot: () => ({ status: 'ready', value: { ...DEFAULT_SETTINGS, ...options.settings }, revision: 1, writable: true }),
-    subscribe: () => () => {},
-    mutate: async () => true,
-  }
-  const describe = {
-    getSnapshot: () => ({ view: { namespaces: [{ ns: 'workspace-view-tools', schema: { dict: { featurePins: {} } } }] } }),
-    subscribe: () => () => {},
-    ensure: async () => undefined,
-  }
+  const merged = { ...DEFAULT_SETTINGS, ...options.settings } as Record<string, unknown>
+  const config: Record<string, { get: () => unknown }> = {}
+  for (const field of [
+    'featurePins', 'featureArchiveHiding', 'featureIndicators', 'featureRootIndicator',
+    'featureSubagentActivity', 'featureFolderColors', 'folderColorTitle',
+    'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay', 'commentMaxChars',
+    'statusDisplay', 'statusCollapse', 'palette', 'tagPalette',
+  ]) config[field] = { get: () => merged[field] }
+  const hostStore = new HostStateStore(config, { warn: () => {}, error: (message: string) => { errors.push(message) } })
+  hostStore.start({
+    open: async (spec: unknown) => {
+      const domainSpec = spec as { global: { schema: { parse(value: unknown): unknown }; initial: unknown } }
+      let value = domainSpec.global.initial
+      return {
+        global: {
+          get: () => value,
+          set: async (next: unknown) => { domainSpec.global.schema.parse(next); value = next },
+        },
+        close: async () => {},
+      }
+    },
+  } as never)
+  const route = createStateRoute(hostStore)
+  const previousFetch = globalThis.fetch
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const request = new Request(new URL(raw, 'http://localhost').href, init)
+    return route.fetch(request)
+  }) as typeof fetch
+  disposers.push(() => { globalThis.fetch = previousFetch; void hostStore.close() })
   const ctx = {
     effect: (run: () => Disposer | void) => { const off = run(); if (typeof off === 'function') disposers.push(off) },
     slots: {
@@ -50,7 +74,6 @@ function fakeContext(options: {
       entries: () => [], getVersion: () => 0, subscribe: () => () => {},
     },
     locale: { register: () => () => {}, bind: () => (key: string) => key, getSnapshot: () => ({ active: 'en', revision: 0 }) },
-    configForms: { get: () => form, describe: () => describe },
     contextMenus: { register: () => () => {} },
     workspaces: { list: store({ phase: 'ready', items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: [] }, { workspaceId: 'child', title: 'Child', path: '/root/child', sessionIds: [] }], archivedSessionIds: [] }) },
     sessions: {
@@ -65,13 +88,32 @@ function fakeContext(options: {
     },
     ...(options.uiWorkspace === undefined ? {} : { uiWorkspace: options.uiWorkspace }),
     modules: { manifest: { release: { version: '0.3.0-rc.2' } } },
-    logger: { warn: () => {}, error: () => {} },
+    logger: { warn: () => {}, error: (message: string) => { errors.push(message) } },
   }
-  return { ctx, disposers, registered }
+  return {
+    ctx, disposers, registered, errors,
+    state: () => { const ready = hostStore.readyState(); return ready.ok ? ready.state : undefined },
+  }
 }
 
 const wait = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 60))
 const mounted: { root: Root; host: HTMLElement }[] = []
+
+function rowMarkup(id: string, title: string): string {
+  return `
+    <div class="groupSection_x" id="sec-${id}">
+      <div data-row-key="workspace:${id}" role="treeitem" id="row-${id}">
+        <span class="slot_x folder_x"></span>
+        <span class="projectText_x"><span class="title_x">${title}</span></span>
+        <span class="rowActions_x"><button type="button" class="native-menu">…</button></span>
+      </div>
+    </div>`
+}
+
+function fixture(ids: readonly string[] = ['root', 'child']): void {
+  const rows = ids.map(id => rowMarkup(id, id[0]!.toUpperCase() + id.slice(1))).join('')
+  document.body.innerHTML = `<div role="tree" id="tree">${rows}</div>`
+}
 
 async function renderToken(entry: RegisteredEntry | undefined, props: Record<string, unknown> = {}): Promise<HTMLElement> {
   assert.ok(entry !== undefined)
@@ -96,37 +138,30 @@ function entryOf(registered: RegisteredEntry[], name: string): RegisteredEntry |
   return registered.find(entry => entry.name === name)
 }
 
-test('runtime registers native slots, renders row widgets, and cleans up', async () => {
+test('runtime registers native slots, applies enhancer hooks, and cleans up', async () => {
   localStorage.clear()
-  document.body.innerHTML = `
-    <div role="tree" id="tree">
-      <div class="groupSection_x" id="sec-root">
-        <div data-row-key="workspace:root" role="treeitem" id="row-root">
-          <span class="folder_x"></span><span class="projectText_x"><span class="title_x"></span></span>
-        </div>
-      </div>
-      <div class="groupSection_x" id="sec-child">
-        <div data-row-key="workspace:child" role="treeitem" id="row-child">
-          <span class="folder_x"></span><span class="projectText_x"><span class="title_x"></span></span>
-        </div>
-      </div>
-    </div>`
+  fixture()
   localStorage.setItem('dsh.workspace.view.v3', JSON.stringify({ groupBy: 'workspace', archivedFilter: 'default' }))
   localStorage.setItem('dsh.workspace.pins.v1', JSON.stringify({ version: 1, order: ['root'] }))
   localStorage.setItem('dsh.workspace.colors.v1', JSON.stringify({ version: 1, colors: { root: 'indigo' } }))
   localStorage.setItem('dsh.workspace.tags.v1', JSON.stringify({ version: 1, tags: { root: 'focus' } }))
   localStorage.setItem('dsh.workspace.notes.v1', JSON.stringify({ version: 1, notes: { root: { text: 'a note', updatedAt: 1 } } }))
-  const { ctx, disposers, registered } = fakeContext()
+  const { ctx, disposers, registered, errors } = fakeContext()
   apply(ctx)
   await wait()
   await wait()
 
+  assert.deepEqual(errors, [])
   assert.ok(entryOf(registered, 'settings.section') !== undefined)
   assert.ok(entryOf(registered, 'settings.section.icon') !== undefined)
-  for (const name of ['sidebar.workspaces.workspace.row.trailing', 'sidebar.workspaces.workspace.row.action', 'sidebar.workspaces.workspace.row.hover', 'shell.overlay']) {
+  assert.ok(entryOf(registered, 'shell.overlay') !== undefined)
+  for (const name of ['sidebar.workspaces.workspace.row.trailing', 'sidebar.workspaces.workspace.row.action', 'sidebar.workspaces.workspace.row.hover']) {
     assert.ok(entryOf(registered, name) !== undefined, name)
   }
-
+  const rootRow = document.getElementById('row-root')!
+  const childRow = document.getElementById('row-child')!
+  assert.equal(rootRow.querySelector(':scope > [data-wvt-resting]'), null, 'slot variant never injects resting containers')
+  assert.equal(rootRow.querySelector(':scope > [class*="rowActions"] > [data-wvt-actions]'), null, 'slot variant never injects action containers')
   const trailingEntry = entryOf(registered, 'sidebar.workspaces.workspace.row.trailing')
   const trailing = await renderToken(trailingEntry, { workspaceId: 'root', displayTitle: 'Root' })
   assert.ok(trailing.querySelector('[data-wvt-slot="pinIndicator"]') !== null)
@@ -135,8 +170,10 @@ test('runtime registers native slots, renders row widgets, and cleans up', async
   const childTrailing = await renderToken(trailingEntry, { workspaceId: 'child', displayTitle: 'Child' })
   assert.equal(childTrailing.querySelector('[data-wvt-anchor="tag"]'), null, 'no tag control without a tag')
   assert.equal(childTrailing.querySelector('[data-wvt-anchor="comment"]'), null, 'no comment control without a comment')
+  const actions = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.action'), { workspaceId: 'root', displayTitle: 'Root' })
+  const actionButtons = [...actions.querySelectorAll('[data-wvt-anchor]')].map(node => node.getAttribute('data-wvt-anchor'))
+  assert.deepEqual(actionButtons, ['pin'])
 
-  const rootRow = document.getElementById('row-root')!
   assert.equal(rootRow.getAttribute('data-wvt-row'), '')
   assert.equal(rootRow.getAttribute('data-wvt-color'), 'indigo')
   assert.equal(rootRow.hasAttribute('data-wvt-color-glyph'), true)
@@ -144,10 +181,6 @@ test('runtime registers native slots, renders row widgets, and cleans up', async
   assert.equal(document.getElementById('tree')!.classList.contains('wvt-order'), true)
   assert.equal(document.getElementById('sec-root')!.style.order, '0')
   assert.equal(document.getElementById('sec-child')!.style.order, '1')
-
-  const actions = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.action'), { workspaceId: 'root', displayTitle: 'Root' })
-  const actionButtons = [...actions.querySelectorAll('[data-wvt-anchor]')].map(node => node.getAttribute('data-wvt-anchor'))
-  assert.deepEqual(actionButtons, ['pin'])
 
   const overlay = await renderToken(entryOf(registered, 'shell.overlay'))
   const style = overlay.querySelector('style[data-wvt-style]')
@@ -164,10 +197,13 @@ test('runtime registers native slots, renders row widgets, and cleans up', async
   assert.equal(document.getElementById('row-root')!.hasAttribute('data-wvt-color'), false)
   assert.equal(document.getElementById('tree')!.classList.contains('wvt-order'), false)
   assert.equal(document.getElementById('sec-root')!.style.order, '')
+  assert.equal(document.querySelectorAll('[data-wvt-resting], [data-wvt-actions], [data-wvt-root]').length, 0)
+  assert.equal(document.querySelectorAll('[data-wvt-leading]').length, 0)
 })
 
 test('status dots follow the root sub-setting and use the stock loader', async () => {
   localStorage.clear()
+  fixture()
   const statuses = new Map([['s1', { running: true }]])
   const { ctx, disposers, registered } = fakeContext({ settings: { featureRootIndicator: false }, statuses })
   ctx.sessions.list = {
@@ -184,9 +220,9 @@ test('status dots follow the root sub-setting and use the stock loader', async (
   apply(ctx)
   await wait()
   await wait()
-  const trailingEntry = entryOf(registered, 'sidebar.workspaces.workspace.row.trailing')
-  const root = await renderToken(trailingEntry, { workspaceId: 'root', displayTitle: 'Root' })
-  const child = await renderToken(trailingEntry, { workspaceId: 'child', displayTitle: 'Child' })
+  const entry = entryOf(registered, 'sidebar.workspaces.workspace.row.trailing')
+  const root = await renderToken(entry, { workspaceId: 'root', displayTitle: 'Root' })
+  const child = await renderToken(entry, { workspaceId: 'child', displayTitle: 'Child' })
   assert.equal(root.querySelector('[data-wvt-anchor="status"]'), null)
   const dot = child.querySelector('[data-wvt-anchor="status"]')
   assert.ok(dot !== null, child.innerHTML)
@@ -198,15 +234,14 @@ test('status dots follow the root sub-setting and use the stock loader', async (
 
 test('the tag badge opens one menu and saves or clears a tag', async () => {
   localStorage.clear()
+  fixture(['root'])
   localStorage.setItem('dsh.workspace.tags.v1', JSON.stringify({ version: 1, tags: { root: 'focus' } }))
-  const { ctx, disposers, registered } = fakeContext()
+  const { ctx, disposers, registered, state } = fakeContext()
   apply(ctx)
   await wait()
   await wait()
-  const trailingEntry = entryOf(registered, 'sidebar.workspaces.workspace.row.trailing')
-  const overlayEntry = entryOf(registered, 'shell.overlay')
-  const trailing = await renderToken(trailingEntry, { workspaceId: 'root', displayTitle: 'Root' })
-  await renderToken(overlayEntry)
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   const badge = trailing.querySelector<HTMLElement>('[data-wvt-anchor="tag"]')
   assert.ok(badge !== null)
   assert.equal(badge.hasAttribute('title'), false, 'no native title on the tag badge')
@@ -228,7 +263,7 @@ test('the tag badge opens one menu and saves or clears a tag', async () => {
   build.click()
   await wait()
   await wait()
-  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.tags.v1') ?? '{}').tags.root, 'build')
+  assert.equal(state()?.workspaces.root?.tagId, 'build')
   const badgeAfter = trailing.querySelector<HTMLElement>('[data-wvt-anchor="tag"]')
   assert.equal(document.activeElement === badgeAfter, true, 'focus returns to the tag badge')
   badgeAfter?.click()
@@ -239,13 +274,14 @@ test('the tag badge opens one menu and saves or clears a tag', async () => {
   assert.ok(noTag !== undefined)
   noTag.click()
   await wait()
-  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.tags.v1') ?? '{}').tags.root, undefined)
+  assert.equal(state()?.workspaces.root?.tagId, undefined)
   unmountAll()
   for (const off of disposers.reverse()) off()
 })
 
 test('row tooltips replace native title on comment and tag', async () => {
   localStorage.clear()
+  fixture(['root'])
   localStorage.setItem('dsh.workspace.tags.v1', JSON.stringify({ version: 1, tags: { root: 'focus' } }))
   localStorage.setItem('dsh.workspace.notes.v1', JSON.stringify({ version: 1, notes: { root: { text: 'a note', updatedAt: 1 } } }))
   const { ctx, disposers, registered } = fakeContext()
@@ -281,12 +317,13 @@ test('comment read view renders Markdown only while commentMarkdown is on', asyn
     notes: { root: { text: '**bold** note', updatedAt: Date.now() } },
   }))
 
+  fixture(['root'])
   const first = fakeContext()
   apply(first.ctx)
   await wait()
   await wait()
-  const firstTrailing = await renderToken(entryOf(first.registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   await renderToken(entryOf(first.registered, 'shell.overlay'))
+  const firstTrailing = await renderToken(entryOf(first.registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   firstTrailing.querySelector<HTMLElement>('[data-wvt-anchor="comment"]')?.click()
   await wait()
   await wait()
@@ -295,12 +332,13 @@ test('comment read view renders Markdown only while commentMarkdown is on', asyn
   unmountAll()
   for (const off of first.disposers.reverse()) off()
 
+  fixture(['root'])
   const second = fakeContext({ settings: { commentMarkdown: false } })
   apply(second.ctx)
   await wait()
   await wait()
-  const secondTrailing = await renderToken(entryOf(second.registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   await renderToken(entryOf(second.registered, 'shell.overlay'))
+  const secondTrailing = await renderToken(entryOf(second.registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   secondTrailing.querySelector<HTMLElement>('[data-wvt-anchor="comment"]')?.click()
   await wait()
   await wait()
@@ -316,12 +354,13 @@ test('popover comment display shows a compact view, edits in the dialog, and del
     version: 1,
     notes: { root: { text: '**bold** note', updatedAt: Date.now() } },
   }))
-  const { ctx, disposers, registered } = fakeContext({ settings: { commentDisplay: 'popover' } })
+  fixture(['root'])
+  const { ctx, disposers, registered, state } = fakeContext({ settings: { commentDisplay: 'popover' } })
   apply(ctx)
   await wait()
   await wait()
-  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   await renderToken(entryOf(registered, 'shell.overlay'))
+  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   trailing.querySelector<HTMLElement>('[data-wvt-anchor="comment"]')?.click()
   await wait()
   await wait()
@@ -363,32 +402,32 @@ test('popover comment display shows a compact view, edits in the dialog, and del
   await wait()
   await wait()
   assert.equal(document.querySelector('.wvt-popover-comment'), null)
-  assert.equal(JSON.parse(localStorage.getItem('dsh.workspace.notes.v1') ?? '{}').notes.root, undefined)
+  assert.equal(state()?.workspaces.root?.note, undefined)
   assert.equal(trailing.querySelector('[data-wvt-anchor="comment"]'), null)
   unmountAll()
   for (const off of disposers.reverse()) off()
 })
 
-test('flat view hides row widgets but keeps native registration', async () => {
+test('flat view leaves rows untouched while the settings section stays registered', async () => {
   localStorage.clear()
+  fixture()
   localStorage.setItem('dsh.workspace.view.v3', JSON.stringify({ groupBy: 'flat', archivedFilter: 'default' }))
   const { ctx, disposers, registered } = fakeContext()
   apply(ctx)
   await wait()
   await wait()
-  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
-  const actions = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.action'), { workspaceId: 'root', displayTitle: 'Root' })
-  const hover = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.hover'), { workspaceId: 'root', displayTitle: 'Root' })
-  assert.equal(trailing.innerHTML, '')
-  assert.equal(actions.innerHTML, '')
-  assert.equal(hover.innerHTML, '')
+  assert.equal(document.querySelectorAll('[data-wvt-row]').length, 0)
+  assert.equal(document.querySelectorAll('[data-wvt-resting], [data-wvt-actions], [data-wvt-root]').length, 0)
+  assert.equal(document.querySelectorAll('[data-wvt-leading]').length, 0)
   assert.ok(entryOf(registered, 'settings.section') !== undefined)
+  assert.ok(entryOf(registered, 'shell.overlay') !== undefined)
   unmountAll()
   for (const off of disposers.reverse()) off()
 })
 
 test('status tree workspace activation calls native openWorkspace', async () => {
   localStorage.clear()
+  fixture(['root'])
   const openedWorkspaces: string[] = []
   const statuses = new Map([['s1', { running: true }]])
   const { ctx, disposers, registered } = fakeContext({
@@ -406,8 +445,8 @@ test('status tree workspace activation calls native openWorkspace', async () => 
   apply(ctx)
   await wait()
   await wait()
-  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   await renderToken(entryOf(registered, 'shell.overlay'))
+  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   const status = trailing.querySelector<HTMLElement>('[data-wvt-anchor="status"]')
   assert.ok(status !== null)
   status.click()
@@ -422,8 +461,34 @@ test('status tree workspace activation calls native openWorkspace', async () => 
   for (const off of disposers.reverse()) off()
 })
 
+test('native hover slot gets status lines from the projection', async () => {
+  localStorage.clear()
+  fixture(['root'])
+  const statuses = new Map([['s1', { running: true }]])
+  const { ctx, disposers, registered } = fakeContext({ statuses })
+  ctx.sessions.list = {
+    getSnapshot: () => ({ phase: 'ready', byId: { s1: { id: 's1', title: 'One' } } }),
+    subscribe: () => () => {},
+  }
+  ctx.workspaces.list = {
+    getSnapshot: () => ({ phase: 'ready', archivedSessionIds: [], items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: ['s1'] }] }),
+    subscribe: () => () => {},
+  }
+  apply(ctx)
+  await wait()
+  await wait()
+  const hover = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.hover'), { workspaceId: 'root', displayTitle: 'Root' })
+  const block = hover.querySelector('.wvt-hover-status')
+  assert.ok(block !== null)
+  assert.equal(block.querySelector('.wvt-hover-status-label')?.textContent, '1 status.running')
+  assert.ok(block.querySelector('.wvt-spinner') !== null)
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
 test('status details opens as a dialog, expands subagent sessions, and marks unread sessions read', async () => {
   localStorage.clear()
+  fixture(['root'])
   const marked: [string, boolean][] = []
   const { ctx, disposers, registered } = fakeContext({
     settings: { statusDisplay: 'dialog', statusCollapse: 'subagents' },
@@ -451,11 +516,9 @@ test('status details opens as a dialog, expands subagent sessions, and marks unr
   apply(ctx)
   await wait()
   await wait()
-  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   await renderToken(entryOf(registered, 'shell.overlay'))
-  const status = trailing.querySelector<HTMLElement>('[data-wvt-anchor="status"]')
-  assert.ok(status !== null)
-  status.click()
+  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
+  trailing.querySelector<HTMLElement>('[data-wvt-anchor="status"]')?.click()
   await wait()
   await wait()
   assert.ok(document.querySelector('.wvt-status-dialog') !== null)
@@ -487,12 +550,13 @@ test('comment editor enforces the configured limit and keeps longer stored notes
     version: 1,
     notes: { root: { text: 'x'.repeat(300), updatedAt: Date.now() } },
   }))
+  fixture(['root'])
   const { ctx, disposers, registered } = fakeContext({ settings: { commentMaxChars: 256 } })
   apply(ctx)
   await wait()
   await wait()
-  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   await renderToken(entryOf(registered, 'shell.overlay'))
+  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
   trailing.querySelector<HTMLElement>('[data-wvt-anchor="comment"]')?.click()
   await wait()
   await wait()
@@ -504,7 +568,8 @@ test('comment editor enforces the configured limit and keeps longer stored notes
   await wait()
   const textarea = dialog.querySelector('textarea')
   assert.ok(textarea !== null)
-  assert.equal(textarea.getAttribute('maxlength'), '256')
+  assert.equal(textarea.hasAttribute('maxlength'), false, 'grapheme limit is validated, not a code-unit maxlength')
+  assert.equal(textarea.value.length, 300)
   assert.ok(dialog.querySelector('.wvt-comment-error')?.textContent?.includes('note.overLimit'))
   const save = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'note.save')
   assert.equal(save?.disabled, true)
@@ -515,28 +580,22 @@ test('comment editor enforces the configured limit and keeps longer stored notes
   for (const off of disposers.reverse()) off()
 })
 
-test('same-tab view mode switch refreshes native row widgets without a reload', async () => {
+test('same-tab view mode switch refreshes decorations without a reload', async () => {
   localStorage.clear()
   localStorage.setItem('dsh.workspace.view.v5', JSON.stringify({ groupBy: 'workspace-tree', archivedFilter: 'default' }))
-  const statuses = new Map([['s1', { running: true }]])
-  const { ctx, disposers, registered } = fakeContext({ statuses })
-  ctx.sessions.list = {
-    getSnapshot: () => ({ phase: 'ready', byId: { s1: { id: 's1', title: 'One' } } }),
-    subscribe: () => () => {},
-  }
-  ctx.workspaces.list = {
-    getSnapshot: () => ({ phase: 'ready', archivedSessionIds: [], items: [{ workspaceId: 'root', title: 'Root', path: '/root', sessionIds: ['s1'] }] }),
-    subscribe: () => () => {},
-  }
+  fixture(['root'])
+  const { ctx, disposers, registered } = fakeContext()
   apply(ctx)
   await wait()
   await wait()
-  const trailing = await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
-  assert.ok(trailing.querySelector('[data-wvt-anchor="status"]') !== null)
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  await renderToken(entryOf(registered, 'sidebar.workspaces.workspace.row.trailing'), { workspaceId: 'root', displayTitle: 'Root' })
+  assert.equal(document.getElementById('row-root')!.hasAttribute('data-wvt-row'), true)
+  assert.equal(document.getElementById('row-root')!.hasAttribute('data-wvt-row'), true)
   localStorage.setItem('dsh.workspace.view.v5', JSON.stringify({ groupBy: 'flat', archivedFilter: 'default' }))
   await new Promise(resolve => setTimeout(resolve, 500))
-  assert.equal(trailing.innerHTML, '')
+  assert.equal(document.querySelectorAll('[data-wvt-row]').length, 0)
+  assert.equal(document.getElementById('row-root')!.hasAttribute('data-wvt-row'), false)
   unmountAll()
   for (const off of disposers.reverse()) off()
 })
-

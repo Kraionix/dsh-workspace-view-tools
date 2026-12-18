@@ -5,6 +5,7 @@ import type { Translate } from '../../../shared/i18n.ts'
 import type { PaletteEntry, RowModel } from '../../../shared/types.ts'
 import { PaletteIcon, Swatch } from '../icons.tsx'
 import { MenuCheckGlyph } from './MenuCheckGlyph.tsx'
+import { colorLabel } from '../../application/default-labels.ts'
 
 export interface ColorMenuProps {
   readonly row: RowModel
@@ -41,7 +42,7 @@ export function ColorMenu(props: ColorMenuProps): React.ReactNode {
           onClick={() => choose(entry.id)}
         >
           <span className="wvt-tag-option-icon" aria-hidden="true"><Swatch light={entry.light} dark={entry.dark} /></span>
-          <span className="wvt-tag-option-label">{entry.label}</span>
+          <span className="wvt-tag-option-label">{colorLabel(entry, t)}</span>
           {row.colorId === entry.id ? <MenuCheckGlyph /> : null}
         </button>
       ))}

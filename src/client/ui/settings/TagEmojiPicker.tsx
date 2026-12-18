@@ -1,32 +1,28 @@
-/** A small curated emoji grid for the tag editor. */
+/** Curated emoji grid plus free single-emoji input for the tag editor. */
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
+import { isSingleEmojiGrapheme } from '../../../shared/text.ts'
+import { useAnchoredPosition } from '../overlay/useAnchoredPosition.ts'
+import type { AnchorInput } from '../overlay/anchor.ts'
 
 const EMOJI = [
   '🎯', '🧪', '📚', '💡', '🛠', '🎨', '🧩', '🔥',
   '🚧', '🌱', '⭐', '⚙️', '📌', '🧭', '🗂', '✅',
   '🧠', '🔬', '📝', '🚀', '🐛', '🔒', '💬', '☕',
+  '🏷', '📦', '🔖', '📊', '🗓', '🔔', '💎', '🌟',
 ] as const
 
-export function TagEmojiPicker(props: { anchor: HTMLElement; t: Translate; onPick(emoji: string): void; onClose(): void }): React.ReactNode {
-  const panel = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ left: 8, top: 8 })
-
-  useLayoutEffect(() => {
-    const rect = props.anchor.getBoundingClientRect()
-    const width = 280
-    const height = panel.current?.offsetHeight ?? 140
-    const left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8))
-    const below = rect.bottom + 6
-    const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 6) : below
-    setPosition({ left, top })
-  }, [props.anchor])
+export function TagEmojiPicker(props: { anchor: AnchorInput; t: Translate; onPick(emoji: string): void; onClose(): void }): React.ReactNode {
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 6, width: 300 })
+  const [custom, setCustom] = useState('')
+  const [invalid, setInvalid] = useState(false)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => { if (event.key === 'Escape') { event.preventDefault(); props.onClose() } }
+    const anchorElement = position.snapshot?.element
     const onPointer = (event: PointerEvent): void => {
-      if (panel.current !== null && event.target instanceof Node && !panel.current.contains(event.target) && !props.anchor.contains(event.target)) props.onClose()
+      if (position.ref.current !== null && event.target instanceof Node && !position.ref.current.contains(event.target) && !anchorElement?.contains(event.target)) props.onClose()
     }
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('pointerdown', onPointer, true)
@@ -34,19 +30,53 @@ export function TagEmojiPicker(props: { anchor: HTMLElement; t: Translate; onPic
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('pointerdown', onPointer, true)
     }
-  }, [props])
+  }, [props, position.ref, position.snapshot])
+
+  const submitCustom = (): void => {
+    const value = custom.trim()
+    if (!isSingleEmojiGrapheme(value)) {
+      setInvalid(true)
+      return
+    }
+    setInvalid(false)
+    props.onPick(value)
+    props.onClose()
+  }
 
   return (
-    <div ref={panel} className="wvt-emoji-pop" role="dialog" aria-label={props.t('settings.emoji')} style={{ left: position.left, top: position.top }}>
-      {EMOJI.map(emoji => (
+    <div ref={position.ref} className="wvt-emoji-pop" role="dialog" aria-label={props.t('settings.emoji')} style={position.style}>
+      <div className="wvt-emoji-grid">
+        {EMOJI.map(emoji => (
+          <button
+            key={emoji}
+            type="button"
+            className="wvt-emoji-cell"
+            aria-label={emoji}
+            onClick={() => { props.onPick(emoji); props.onClose() }}
+          >{emoji}</button>
+        ))}
+      </div>
+      <div className="wvt-emoji-custom">
+        <input
+          className={'wvt-input wvt-emoji-input' + (invalid ? ' invalid' : '')}
+          value={custom}
+          aria-label={props.t('settings.customEmoji')}
+          placeholder={props.t('settings.customEmojiPlaceholder')}
+          onChange={(event) => { setCustom(event.target.value); setInvalid(false) }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              submitCustom()
+            }
+          }}
+        />
         <button
-          key={emoji}
           type="button"
-          className="wvt-emoji-cell"
-          aria-label={emoji}
-          onClick={() => { props.onPick(emoji); props.onClose() }}
-        >{emoji}</button>
-      ))}
+          className="wvt-btn wvt-btn-outline wvt-btn-sm"
+          onClick={submitCustom}
+        >{props.t('settings.emojiUse')}</button>
+      </div>
+      {invalid ? <div className="wvt-comment-error" role="alert">{props.t('settings.emojiInvalid')}</div> : null}
     </div>
   )
 }

@@ -7,9 +7,11 @@ import type { FeatureId } from './feature-registry.ts'
 export type SubSettingToggle =
   | 'featureRootIndicator'
   | 'featureSubagentActivity'
-  | 'folderColorGlyph'
   | 'folderColorTitle'
   | 'commentMarkdown'
+  | 'commentSyntaxHighlight'
+  | 'folderIconColor'
+  | 'commentRightClickEdit'
 
 export type SubSettingSelect = 'commentDisplay' | 'statusDisplay' | 'statusCollapse'
 
@@ -20,11 +22,13 @@ export type SubSettingId =
   | 'subagent-activity'
   | 'status-display'
   | 'status-collapse'
-  | 'color-glyph'
   | 'color-title'
+  | 'folder-icon-color'
   | 'comment-display'
   | 'comment-limit'
   | 'comment-markdown'
+  | 'comment-syntax-highlight'
+  | 'comment-right-click'
 
 export interface StatusDisplayOption { readonly value: StatusDisplayMode; readonly labelKey: string }
 export interface StatusCollapseOption { readonly value: StatusCollapseMode; readonly labelKey: string }
@@ -96,8 +100,8 @@ export const SUB_SETTINGS: readonly SubSettingDefinition[] = Object.freeze([
     options: STATUS_COLLAPSE_OPTIONS,
   },
   {
-    id: 'color-glyph', kind: 'toggle', parent: 'folder-colors', toggle: 'folderColorGlyph',
-    labelKey: 'settings.colorGlyph', descriptionKey: 'settings.colorGlyphHint', requiresParent: true,
+    id: 'folder-icon-color', kind: 'toggle', parent: 'folder-colors', toggle: 'folderIconColor',
+    labelKey: 'settings.folderIconColor', descriptionKey: 'settings.folderIconColorHint', requiresParent: true,
   },
   {
     id: 'color-title', kind: 'toggle', parent: 'folder-colors', toggle: 'folderColorTitle',
@@ -112,13 +116,21 @@ export const SUB_SETTINGS: readonly SubSettingDefinition[] = Object.freeze([
     ],
   },
   {
+    id: 'comment-markdown', kind: 'toggle', parent: 'comments', toggle: 'commentMarkdown',
+    labelKey: 'settings.commentMarkdown', descriptionKey: 'settings.commentMarkdownHint', requiresParent: true,
+  },
+  {
+    id: 'comment-syntax-highlight', kind: 'toggle', parent: 'comments', toggle: 'commentSyntaxHighlight',
+    labelKey: 'settings.commentSyntaxHighlight', descriptionKey: 'settings.commentSyntaxHighlightHint', requiresParent: true,
+  },
+  {
+    id: 'comment-right-click', kind: 'toggle', parent: 'comments', toggle: 'commentRightClickEdit',
+    labelKey: 'settings.commentRightClickEdit', descriptionKey: 'settings.commentRightClickEditHint', requiresParent: true,
+  },
+  {
     id: 'comment-limit', kind: 'number', parent: 'comments', number: 'commentMaxChars',
     labelKey: 'settings.commentMaxChars', descriptionKey: 'settings.commentMaxCharsHint', requiresParent: true,
     min: NOTE_LIMITS.min, max: NOTE_LIMITS.max,
-  },
-  {
-    id: 'comment-markdown', kind: 'toggle', parent: 'comments', toggle: 'commentMarkdown',
-    labelKey: 'settings.commentMarkdown', descriptionKey: 'settings.commentMarkdownHint', requiresParent: true,
   },
 ])
 

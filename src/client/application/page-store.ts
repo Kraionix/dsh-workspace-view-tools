@@ -6,6 +6,8 @@ export interface PageSnapshot {
   contract: 'pending' | 'ok' | 'failed'
   viewMode?: 'tree' | 'list' | 'flat'
   failure?: string
+  stateStatus?: 'loading' | 'ready' | 'unavailable'
+  stateMessage?: string
 }
 
 export interface PageStore {

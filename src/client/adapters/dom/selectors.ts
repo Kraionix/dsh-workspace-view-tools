@@ -1,7 +1,9 @@
 /** The only selectors for shipped Workspace-row presentation hooks. */
 
 export const ROW_SELECTOR = '[data-row-key^="workspace:"][role="treeitem"]'
+export const TREE_SELECTOR = '[role="tree"]'
 export const SECTION_SELECTOR = '[class*="groupSection"]'
+export const FOLDER_SLOT_SELECTOR = ':scope > span[class*="slot"][class*="folder"]'
 export const ROW_KEY_PREFIX = 'workspace:'
 
 export function rowWorkspaceId(row: Element): string | undefined {
@@ -13,6 +15,12 @@ export function rowWorkspaceId(row: Element): string | undefined {
 
 export function sectionOf(row: Element): HTMLElement | undefined {
   return row.closest<HTMLElement>(SECTION_SELECTOR) ?? undefined
+}
+
+/** The shipped folder glyph slot: a direct child span carrying slot and folder classes. */
+export function folderSlotOf(row: Element): HTMLElement | undefined {
+  const folder = row.querySelector(FOLDER_SLOT_SELECTOR)
+  return folder instanceof HTMLElement ? folder : undefined
 }
 
 /** Find the native-slot comment control inside a Workspace row for menu-opened overlays. */

@@ -1,6 +1,40 @@
 # Changelog
 
-All notable changes to `@local/dsh-workspace-view-tools` are documented here.
+All notable changes to `@kraionix/dsh-workspace-view-tools` are documented here.
+
+## 0.2.0 — 2026-12-18
+
+### Added
+
+- Host state v2: one durable profile document per profile in DSH `storageDomain` (`schemaVersion: 2`) with strict validation, revision-fenced mutations, the owner-only exact Fetch route `/api/workspace-view-tools/state`, one-time legacy Config/localStorage migration, Settings diagnostics, full-state JSON export/import, and a raw settings JSON editor with live validation, change summary, prune warnings, formatting, and copy/download. Resizable overlay sizes stay device-local.
+- Read-only agent tool `read_workspace_comment` returning only the current Workspace's comment bounded by the active limit.
+- Accessible Markdown comment editor: icon formatting toolbar with Paragraph and Heading 1–3 levels plus keyboard shortcuts, lossless lightweight Markdown highlight layer, `.md`/`.markdown`/`.txt` upload/download/drag-and-drop with strict validation and replacement confirmation, grapheme-cluster length counting with configurable `commentMaxChars` (default 8192, range 256–32768), right-click editing, inline delete confirmation, and resizable dialog/popover surfaces.
+- Expanded Color Science default palette (12 OKLCH hues + 2 neutrals, up to 24 entries), built-in 18-glyph folder icon catalog with a per-Workspace icon picker via the contracted leading hook (up to 24 entries, default 10), 16 default workflow tags with curated grid and free single-emoji input (up to 32 entries), and reorderable library editors with drag ghost and keyboard move controls.
+- Settings has two top tabs, **Settings** and **Interactive preview**. The Interactive preview header opens a stock-style sidebar options menu with **Group by** (Workspace Tree, Workspace, In one list) and **Filter sessions** (Hide archived, All conversations (show archived), Archived only), plus local-only demo controls over eight Workspaces, eleven Sessions, and nested subagents.
+- Localized UI dictionaries and plugin metadata/detail docs in English, Russian, and Chinese, plus full README translations. Built-in palette, tag, and icon labels localize by stable ID at display time; custom labels stay exactly as stored.
+
+### Changed
+
+- Settings, pins, libraries, and Workspace metadata persist in Host state; live state no longer uses Host Config forms or localStorage preferences. Legacy values are read once for migration and left untouched as a backup; the removed `folderColorGlyph` field is mapped to `folderIconColor` only while migrating an older stored state document.
+- `folderIconColor` now lives under Folder colours and controls accent colouring of the native folder glyph and the selected built-in folder icon independently of the Folder icons switch. The folder icon picker offers a localized **Default icon** option that clears the icon.
+- Comments render safe Markdown (GFM tables and KaTeX, raw HTML kept literal, no remote image fetches, only `http`/`https`/`mailto` links); `commentDisplay` selects dialog or compact view-only popover, and `commentSyntaxHighlight` controls the editor highlight layer. Comment and status overlays share the canonical preview kit and resizable surfaces.
+- Settings uses four static top-level groups (Sidebar rows, Appearance, Comments, Data & advanced) that do not collapse; feature blocks inside them remain collapsible beneath thin tree guide lines, nested switches right-align with their parent switch, and library editors collapse independently while their feature is on.
+- One sticky canonical **Preview** dock above the groups follows hover, focus, or click on setting rows, editor cards, and library rows through a dedicated focus store; only active rows and the memoized dock rerender. The active row gets an inset light-blue fill with a dark-blue left accent spanning the same width as its parent feature row. Off features simply omit their part from the live preview without grey-out or Off placeholders, and `settingsPreviews` hides the dock while leaving the Interactive preview tab available.
+- Library row previews cycle consecutive entries in visual Workspace order: the first visual Workspace takes the focused entry, the second takes the next, and the last entry wraps to the first. The colour picker opens on the channel matching the active DSH theme and keeps the settings Light/Dark chip highlight in sync when switched.
+- Settings preview scenarios use the actual draft settings: pins ordering/actions, archive dimming, subagent activity and status dialog/popover/collapse framing, comment display/Markdown/limit/syntax-highlight/right-click editor, and appearance library edits all update live. The subagent activity preview uses the production `StatusTree` with subagent rows and states, and archive previews visibly include an archived Session.
+- Interactive preview renders the canonical `WorkspacePreview` over local-only state, including pins, status details with subagent trees and **Mark all as read**, Session/subagent status cycling, archive toggling, folder collapse, colours, icons, tags, comments/editor, and row menus/overlays without touching real storage.
+- Package renamed to `@kraionix/dsh-workspace-view-tools`; `engines.dsh` widened to `>=0.3.0-0`; npm metadata and publish gate added. The architecture diagram was redrawn at 16:9 with wrapped text, and documentation images were regenerated from the synthetic preview only.
+
+### Fixed
+
+- Overlay menus and pickers open at deterministic, visible anchors with captured anchor snapshots and viewport clamping instead of 8,8 on zero-size or detached triggers.
+- Markdown highlight metrics stay aligned with the editable textarea, failed comment saves keep the draft, and stored notes longer than a lowered `commentMaxChars` limit remain readable but cannot be saved until shortened.
+- Comment editor resizing no longer leaves dead space below a fixed-height textarea or clips the editor at the minimum dialog size; right-click on the comment widget and popover opens edit mode directly when enabled, and the row context menu offers **Open comment…** when a note exists or **Comment…** when none exists.
+- The Markdown editor toolbar uses icon buttons with Paragraph and Heading 1–3 levels, inserts empty Markdown markers instead of hardcoded placeholder text, toggles line prefixes, and keeps highlight tokens weight-neutral for matching text metrics.
+- The settings JSON editor tokenizer merges plain runs and scrolls large documents without lag; stored state documents missing newer boolean settings migrate to defaults on read.
+- When a feature is off, its nested block is dimmed and disabled, remains collapsible, carries no Requires caption, and disabled child rows or editors no longer take preview focus or highlight. The disabled block background and nested active-row highlights span the full width of the parent feature row instead of a narrower inset.
+- Settings preview construction uses synthetic fixtures only and no longer squeezes cards into a narrow side column; library editors show separate limit labels for colours, folder icons, and tags.
+- Status details previews and preview actions work for nested subagent Session ids, not only top-level Sessions; Session status cycling and archive toggling work in the Interactive preview for subagent rows as well.
 
 ## 0.1.4 — 2026-12-17
 
@@ -31,7 +65,7 @@ All notable changes to `@local/dsh-workspace-view-tools` are documented here.
 - Comment length defaults to 8192 characters instead of 2000; notes longer than a lowered limit stay readable but cannot be saved until shortened.
 
 ### Fixed
-- Switching the DSH sidebar between tree, list, and flat views now updates native slot widgets and row decorations without a manual page reload: the client watches the shipped view-mode key for same-tab writes instead of relying only on cross-tab storage events.
+- Switching the DSH sidebar between tree, list, and flat views now updates plugin decorations without a manual page reload: the client watches the shipped view-mode key for same-tab writes and reattaches the DOM surface when the sidebar replaces its tree.
 - Adapter tests preload jsdom before React so React does not fall back to its legacy IE input-event polyfill in the test environment; the adapter runner also caps its Node heap.
 
 ## 0.1.2 — 2026-12-16

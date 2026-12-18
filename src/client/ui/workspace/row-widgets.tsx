@@ -10,6 +10,7 @@ import { StateDot } from '../stock/StateDot.tsx'
 import { Tooltip } from '../stock/Tooltip.tsx'
 import { PinIcon } from '../stock/pin.tsx'
 import { CommentIcon } from '../icons.tsx'
+import { tagLabel } from '../../application/default-labels.ts'
 
 export interface RowWidgetProps {
   readonly row: RowModel
@@ -35,6 +36,11 @@ export function StatusWidget(props: RowWidgetProps): React.ReactNode {
         data-wvt-anchor="status"
         data-state={state}
         aria-label={description}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          actions.editNote(row.id, event.currentTarget)
+        }}
         onClick={(event) => {
           event.preventDefault()
           event.stopPropagation()
@@ -52,7 +58,7 @@ export function TagWidget(props: RowWidgetProps): React.ReactNode {
   if (!settings.featureTags) return null
   const tag = row.tagId === undefined ? undefined : settings.tagPalette.find(entry => entry.id === row.tagId)
   if (tag === undefined) return null
-  const description = t('row.tagChange', { label: tag.label })
+  const description = t('row.tagChange', { label: tagLabel(tag, t) })
   return (
     <Tooltip label={description}>
       <button
@@ -89,6 +95,11 @@ export function CommentWidget(props: RowWidgetProps): React.ReactNode {
         data-wvt-slot="comment"
         data-wvt-anchor="comment"
         aria-label={description}
+        onContextMenu={settings.commentRightClickEdit === false ? undefined : (event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          actions.editNote(row.id, event.currentTarget)
+        }}
         onClick={(event) => {
           event.preventDefault()
           event.stopPropagation()

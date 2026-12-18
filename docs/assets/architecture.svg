@@ -1,123 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="arch-title arch-desc">
-  <title id="arch-title">Workspace view tools architecture</title>
-  <desc id="arch-desc">DSH Workspace rows expose native trailing, action, and hover child slots for in-row widgets, while a narrow DOM enhancer handles folder and title colour, archive hide and dim, and pinned-first order. One canonical preview host shares the same row widgets and DOM contract for live settings cards, the interactive preview, and documentation screenshots. Host Config and localStorage stay local and read-only toward Workspace and Session data.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Workspace view tools 0.2.0 architecture</title>
+  <desc id="arch-desc">The plugin stores settings, libraries, pins, and Workspace metadata in one Host state v2 document over the DSH storage domain, exposed through an owner-only authenticated route and a read-only current-Workspace comment tool. The client FetchHostStatePort and WorkspaceStateService feed the runtime, StoreTreePort with ViewStateWatcher, projectRows, the three native Workspace-row child slots with a narrow tree-scoped enhancer for presentation hooks and folder icons, and one canonical UI kit shared by live rows, the sticky settings preview, the Interactive preview, and docs captures. Native Workspace and Session data stay read-only except Mark all as read through the public session status service.</desc>
   <defs>
     <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#17181c"/>
-      <stop offset="0.55" stop-color="#1b1c21"/>
-      <stop offset="1" stop-color="#16171a"/>
+      <stop offset="0" stop-color="#17181c"/><stop offset="0.55" stop-color="#1b1c21"/><stop offset="1" stop-color="#16171a"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.86" cy="0" r="0.8">
-      <stop offset="0" stop-color="#a5b4ff" stop-opacity="0.10"/>
-      <stop offset="0.6" stop-color="#a5b4ff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#a5b4ff" stop-opacity="0.10"/><stop offset="0.6" stop-color="#a5b4ff" stop-opacity="0"/>
     </radialGradient>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 1 1 L 9 5 L 1 9 Z" fill="#aab2c2"/>
     </marker>
     <style>
       .title { fill: #f5f6f8; font: 600 24px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      .subtitle { fill: #a7abb5; font: 400 13px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .subtitle { fill: #a7abb5; font: 400 12.5px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
       .panel { fill: #202126; stroke: #353740; stroke-width: 1; }
-      .panel-head { fill: #f5f6f8; font: 600 15px/1.3 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      .panel-sub { fill: #9da2ad; font: 400 12px/1.35 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .panel-head { fill: #f5f6f8; font: 600 14.5px/1.3 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .panel-sub { fill: #9da2ad; font: 400 11px/1.35 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
       .card { fill: #272830; stroke: #3a3c46; stroke-width: 1; }
-      .card-title { fill: #f5f6f8; font: 600 13px/1.3 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      .card-body { fill: #c9ccd4; font: 400 12px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      .mono { fill: #b9c2ff; font: 500 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .chip-text { fill: #f5f6f8; font: 600 11.5px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .card-title { fill: #f5f6f8; font: 600 12px/1.3 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .card-body { fill: #c9ccd4; font: 400 11px/1.45 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .mono { fill: #b9c2ff; font: 500 10.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .chip-text { fill: #f5f6f8; font: 600 11px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
       .pill { fill: #2a2b33; stroke: #434651; stroke-width: 1; }
-      .arrow { fill: none; stroke: #aab2c2; stroke-width: 1.8; marker-end: url(#arrow); }
-      .note { fill: #9da2ad; font: 400 11.5px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      .privacy { fill: #202126; stroke: #353740; stroke-width: 1; }
-      .privacy-text { fill: #c9ccd4; font: 400 12.5px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .arrow { fill: none; stroke: #aab2c2; stroke-width: 1.6; marker-end: url(#arrow); }
+      .privacy { fill: #1d2426; stroke: #2f4144; stroke-width: 1; }
+      .privacy-text { fill: #c9d6d8; font: 400 11px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
       .privacy-strong { fill: #f5f6f8; font-weight: 600; }
       .accent-teal { fill: #5eead4; }
-      .accent-indigo { fill: #a5b4ff; }
-      .accent-amber { fill: #fbbf24; }
     </style>
   </defs>
+  <rect width="1280" height="720" fill="url(#canvas)"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
 
-  <rect width="1200" height="660" fill="url(#canvas)"/>
-  <rect width="1200" height="660" fill="url(#glow)"/>
+  <text class="title" x="36" y="44">Workspace view tools</text>
+  <text class="subtitle" x="36" y="66">Plugin architecture · Host state v2 · native Workspace-row slots · shared UI kit</text>
+  <rect x="1014" y="26" width="230" height="30" rx="15" class="pill"/>
+  <circle cx="1032" cy="41" r="4" class="accent-teal"/>
+  <text class="chip-text" x="1044" y="45">v0.2.0 · DSH ≥0.3.0-0</text>
 
-  <text class="title" x="48" y="58">Workspace view tools</text>
-  <text class="subtitle" x="48" y="86">Read-only Workspace sidebar enhancements for DeepSeek Harness</text>
-  <rect x="958" y="36" width="194" height="32" rx="16" class="pill"/>
-  <circle cx="977" cy="52" r="4" class="accent-teal"/>
-  <text class="chip-text" x="990" y="56">DSH 0.3.0-rc.2</text>
+  <!-- DSH Web shell -->
+  <rect class="panel" x="36" y="94" width="360" height="292" rx="14"/>
+  <text class="panel-head" x="58" y="124">DSH Web shell</text>
+  <text class="panel-sub" x="58" y="141">Workspace sidebar · Settings modal</text>
+  <rect class="card" x="54" y="156" width="324" height="92" rx="9"/>
+  <text class="card-title" x="68" y="176">Native Workspace-row slots</text>
+  <text class="mono" x="68" y="195">sidebar.workspaces.workspace.row</text>
+  <text class="mono" x="68" y="211">.trailing · .action · .hover</text>
+  <text class="card-body" x="68" y="228">native widgets · actions · hover details</text>
+  <rect class="card" x="54" y="260" width="324" height="58" rx="9"/>
+  <text class="card-title" x="68" y="280">Public slots &amp; services</text>
+  <text class="card-body" x="68" y="297">settings.section · shell.overlay · locale</text>
+  <text class="card-body" x="68" y="311">contextMenus · public client services</text>
+  <rect class="card" x="54" y="330" width="324" height="44" rx="9"/>
+  <text class="card-title" x="68" y="350">Native Workspace &amp; Session data</text>
+  <text class="card-body" x="68" y="365">read-only · one explicit mutation: Mark all as read</text>
 
-  <!-- DSH shell panel -->
-  <rect class="panel" x="48" y="122" width="318" height="396" rx="16"/>
-  <text class="panel-head" x="72" y="158">DSH Web</text>
-  <text class="panel-sub" x="72" y="178">Sidebar Workspace rows</text>
-  <rect class="card" x="72" y="196" width="270" height="102" rx="11"/>
-  <text class="card-title" x="88" y="222">Native child slots</text>
-  <text class="mono" x="88" y="246">row.trailing · inline widgets</text>
-  <text class="mono" x="88" y="264">row.action · hover strip</text>
-  <text class="mono" x="88" y="282">row.hover · hover card</text>
-  <rect class="card" x="72" y="316" width="270" height="118" rx="11"/>
-  <text class="card-title" x="88" y="342">Contracted DOM anchors</text>
-  <text class="mono" x="88" y="366">[data-row-key^="workspace:"]</text>
-  <text class="mono" x="88" y="384">[class*="groupSection"]</text>
-  <text class="card-body" x="88" y="412">colour · hide / dim · CSS order</text>
-  <text class="note" x="72" y="468">No fork, shadow sidebar, or monkey patch</text>
+  <!-- DSH Host -->
+  <rect class="panel" x="418" y="94" width="384" height="292" rx="14"/>
+  <text class="panel-head" x="440" y="124">DSH Host</text>
+  <text class="panel-sub" x="440" y="141">profile storage · owner-only exact route</text>
+  <rect class="card" x="436" y="156" width="348" height="112" rx="9"/>
+  <text class="card-title" x="450" y="176">Host state v2 · storageDomain</text>
+  <text class="mono" x="450" y="195">workspace_view_tools_state</text>
+  <text class="card-body" x="450" y="213">settings · libraries · pins · Workspace metadata</text>
+  <text class="card-body" x="450" y="229">revision fences · strict validation · atomic prune</text>
+  <text class="card-body" x="450" y="245">once-only legacy Config/localStorage migration</text>
+  <rect class="card" x="436" y="280" width="348" height="52" rx="9"/>
+  <text class="card-title" x="450" y="300">Authenticated exact Fetch route</text>
+  <text class="mono" x="450" y="317">GET / POST /api/workspace-view-tools/state</text>
+  <rect class="card" x="436" y="344" width="348" height="32" rx="9"/>
+  <text class="card-title" x="450" y="364">Agent tool read_workspace_comment · read-only</text>
 
-  <!-- Plugin runtime panel -->
-  <rect class="panel" x="438" y="122" width="292" height="396" rx="16"/>
-  <text class="panel-head" x="462" y="158">Plugin runtime</text>
-  <text class="panel-sub" x="462" y="178">Read-only projection</text>
-  <rect class="card" x="462" y="196" width="244" height="78" rx="11"/>
-  <text class="card-title" x="478" y="222">Inputs</text>
-  <text class="card-body" x="478" y="244">Settings · preferences · tree snapshot</text>
-  <text class="card-body" x="478" y="262">Host Config + localStorage</text>
-  <rect class="card" x="462" y="286" width="244" height="78" rx="11"/>
-  <text class="card-title" x="478" y="312">Domain projection</text>
-  <text class="mono" x="478" y="334">projectRows · projectStatus</text>
-  <text class="mono" x="478" y="352">projectArchive · projectOrder</text>
-  <rect class="card" x="462" y="376" width="244" height="108" rx="11"/>
-  <text class="card-title" x="478" y="402">Adapters</text>
-  <text class="mono" x="478" y="424">NativeSlotSource · row widgets</text>
-  <text class="mono" x="478" y="442">DomRowSurface</text>
-  <text class="mono" x="478" y="460">shell.overlay · settings/previews</text>
-  <text class="note" x="462" y="508">Shared row widgets feed production and previews</text>
+  <!-- Client runtime -->
+  <rect class="panel" x="824" y="94" width="420" height="292" rx="14"/>
+  <text class="panel-head" x="846" y="124">Client runtime</text>
+  <text class="panel-sub" x="846" y="141">layered TypeScript · React-free domain/application</text>
+  <rect class="card" x="842" y="156" width="188" height="62" rx="9"/>
+  <text class="card-title" x="856" y="176">FetchHostStatePort</text>
+  <text class="card-body" x="856" y="194">load · mutate · conflict</text>
+  <text class="card-body" x="856" y="209">refresh</text>
+  <rect class="card" x="1038" y="156" width="186" height="62" rx="9"/>
+  <text class="card-title" x="1052" y="176">WorkspaceStateService</text>
+  <text class="card-body" x="1052" y="194">normalized settings</text>
+  <text class="card-body" x="1052" y="209">typed state mutations</text>
+  <rect class="card" x="842" y="228" width="382" height="46" rx="9"/>
+  <text class="card-title" x="856" y="248">StoreTreePort + ViewStateWatcher</text>
+  <text class="card-body" x="856" y="265">same-tab view tracking · projectRows / viewPolicy</text>
+  <rect class="card" x="842" y="282" width="382" height="48" rx="9"/>
+  <text class="card-title" x="856" y="302">DomRowSurface narrow enhancer + folder hook</text>
+  <text class="card-body" x="856" y="319">presentation hooks · folder glyph · tree-scoped</text>
+  <rect class="card" x="842" y="338" width="382" height="34" rx="9"/>
+  <text class="card-title" x="856" y="359">Anchored overlays · resizable surfaces · local layout</text>
 
-  <!-- Visible results panel -->
-  <rect class="panel" x="802" y="122" width="350" height="396" rx="16"/>
-  <text class="panel-head" x="826" y="158">What you see</text>
-  <text class="panel-sub" x="826" y="178">Sidebar, settings previews, screenshots</text>
-  <rect class="card" x="826" y="196" width="302" height="50" rx="10"/>
-  <circle cx="846" cy="221" r="4" class="accent-teal"/>
-  <text class="card-body" x="860" y="225">Status dots, subagent count, pins</text>
-  <rect class="card" x="826" y="256" width="302" height="50" rx="10"/>
-  <circle cx="846" cy="281" r="4" class="accent-indigo"/>
-  <text class="card-body" x="860" y="285">Folder and title colours</text>
-  <rect class="card" x="826" y="316" width="302" height="50" rx="10"/>
-  <circle cx="846" cy="341" r="4" class="accent-amber"/>
-  <text class="card-body" x="860" y="345">Emoji tags and one local note</text>
-  <rect class="card" x="826" y="376" width="302" height="50" rx="10"/>
-  <circle cx="846" cy="401" r="4" class="accent-teal"/>
-  <text class="card-body" x="860" y="405">Archive-aware hide and dim</text>
-  <rect class="card" x="826" y="436" width="302" height="50" rx="10"/>
-  <circle cx="846" cy="461" r="4" class="accent-indigo"/>
-  <text class="card-body" x="860" y="465">Pinned-first ordering per group</text>
+  <!-- Shared UI kit -->
+  <rect class="panel" x="36" y="416" width="588" height="236" rx="14"/>
+  <text class="panel-head" x="58" y="444">One canonical UI kit</text>
+  <text class="panel-sub" x="58" y="460">production rows · settings previews · Interactive preview · docs captures</text>
+  <rect class="card" x="54" y="474" width="272" height="72" rx="9"/>
+  <text class="card-title" x="68" y="495">WorkspaceWidgets / WorkspacePreview</text>
+  <text class="card-body" x="68" y="512">status · tag · comment · pin · icons</text>
+  <text class="card-body" x="68" y="527">DSH-parity geometry</text>
+  <rect class="card" x="338" y="474" width="266" height="72" rx="9"/>
+  <text class="card-title" x="352" y="495">StatusTree · CommentCard</text>
+  <text class="card-body" x="352" y="512">recursive subagent tree · read view</text>
+  <text class="card-body" x="352" y="527">resizable dialog / popover</text>
+  <rect class="card" x="54" y="556" width="550" height="34" rx="9"/>
+  <text class="card-title" x="68" y="577">CommentEditor</text>
+  <text class="card-body" x="176" y="577">toolbar · Markdown highlight · upload / download</text>
+  <rect class="card" x="54" y="598" width="550" height="34" rx="9"/>
+  <text class="card-title" x="68" y="619">Settings previews · ReorderList · anchored overlays · resizable surfaces</text>
 
-  <!-- Arrows and clearly readable labels -->
-  <path class="arrow" d="M 342 226 C 370 226 400 214 462 214"/>
-  <rect class="pill" x="370" y="190" width="64" height="22" rx="11"/>
-  <text class="chip-text" x="402" y="205" text-anchor="middle">slots</text>
-  <path class="arrow" d="M 342 364 C 376 364 402 420 462 420"/>
-  <rect class="pill" x="370" y="340" width="70" height="22" rx="11"/>
-  <text class="chip-text" x="405" y="355" text-anchor="middle">anchors</text>
-  <path class="arrow" d="M 730 214 C 760 214 772 202 802 202"/>
-  <rect class="pill" x="734" y="166" width="64" height="22" rx="11"/>
-  <text class="chip-text" x="766" y="181" text-anchor="middle">native</text>
-  <path class="arrow" d="M 730 424 C 760 424 772 446 802 446"/>
-  <rect class="pill" x="734" y="398" width="64" height="22" rx="11"/>
-  <text class="chip-text" x="766" y="413" text-anchor="middle">hooks</text>
+  <!-- Settings & data -->
+  <rect class="panel" x="644" y="416" width="600" height="236" rx="14"/>
+  <text class="panel-head" x="666" y="444">Settings &amp; data</text>
+  <text class="panel-sub" x="666" y="460">static groups · sticky draft preview · focus store · revision-fenced Save</text>
+  <rect class="card" x="662" y="474" width="272" height="72" rx="9"/>
+  <text class="card-title" x="676" y="495">Sidebar rows · Appearance</text>
+  <text class="card-body" x="676" y="512">Pins · Folder indicators · Archive</text>
+  <text class="card-body" x="676" y="527">Colours · Folder icons · Tags</text>
+  <rect class="card" x="946" y="474" width="280" height="72" rx="9"/>
+  <text class="card-title" x="960" y="495">Comments · Data &amp; advanced</text>
+  <text class="card-body" x="960" y="512">display · Markdown · highlight · limit</text>
+  <text class="card-body" x="960" y="527">right-click edit · JSON · export / import</text>
+  <rect class="card" x="662" y="556" width="564" height="34" rx="9"/>
+  <text class="card-title" x="676" y="577">Sticky Preview dock</text>
+  <text class="card-body" x="820" y="577">hovered, focused, or clicked target · light-blue row highlight</text>
+  <rect class="card" x="662" y="598" width="564" height="34" rx="9"/>
+  <text class="card-title" x="676" y="619">Localization en / ru / zh · locale service · dictionaries with key parity</text>
 
-  <!-- Privacy bar -->
-  <rect class="privacy" x="48" y="548" width="1104" height="66" rx="13"/>
-  <circle cx="72" cy="581" r="5" class="accent-teal"/>
-  <text class="privacy-text" x="90" y="576"><tspan class="privacy-strong">Privacy by design:</tspan> no Host persistence of Workspace or Session data; local pins, colours, tags, notes and</text>
-  <text class="privacy-text" x="90" y="596">view mode stay in browser storage. Settings previews and docs screenshots use synthetic data only.</text>
+  <!-- Arrows -->
+  <path class="arrow" d="M 806 170 L 820 170" />
+  <path class="arrow" d="M 820 186 L 806 186" />
+  <path class="arrow" d="M 220 414 L 220 390" />
+  <path class="arrow" d="M 1040 414 L 1040 390" />
+
+  <!-- Privacy footer -->
+  <rect class="privacy" x="36" y="670" width="1208" height="34" rx="10"/>
+  <text class="privacy-text" x="58" y="692"><tspan class="privacy-strong">Privacy boundary:</tspan> native Workspace/Session data stays read-only · one explicit mutation: Mark all as read · plugin metadata only in Host state · device-local overlay sizes</text>
 </svg>

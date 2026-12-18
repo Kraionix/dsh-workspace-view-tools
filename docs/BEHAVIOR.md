@@ -1,220 +1,71 @@
-# Workspace view tools
+# Workspace view tools — behavior and contracts
 
-Enhancements for the shipped Workspace list, version 0.1.4 on DSH
-0.3.0-rc.2. The plugin never changes Workspace archive state or titles and
-writes no Session content; the single native mutation is clearing unread
-markers through `uiSession.sessionStatus.mark` when the user presses **Mark all
-as read**. Settings live in Host Config; pins, colours, tags, and comments live
-in the browser's existing local-storage keys.
+Version 0.2.0 for DeepSeek Harness (DSH) 0.3.0 and newer (`engines.dsh: >=0.3.0-0`), built and tested against 0.3.0-rc.2. The `workspace-row-slots` branch uses the three native Workspace-row child slots exposed by a locally extended DSH build; on stock DSH it fails closed. The plugin is read-only toward native Workspace archive state, titles, paths, Session membership, and Session content; the single native mutation is clearing unread markers through the public `uiSession.sessionStatus.mark` service when the user presses **Mark all as read**. Plugin-owned metadata may be stored in the profile's DSH storage domain.
+
+## Host state v2 and migration
+
+- One durable plugin document per profile (`schemaVersion: 2`) lives in the DSH `storageDomain` JSON backend (`workspace_view_tools_state`). It contains normalized `settings` (feature flags, comment/status/preview settings, palette, tag palette, icon palette), ordered `pins`, `workspaces` metadata (optional `colorId`, `tagId`, `iconId`, and one `note`), and `meta` migration flags.
+- The Host exposes an owner-only exact Fetch route `/api/workspace-view-tools/state`: GET returns `{ ok: true, state }`; POST accepts `{ baseRevision, mutation }` up to 2 MiB. Mutations are `settings.replace`, `workspace.patch`, `pins.replace`, `legacy.import`, and `state.import`. Every mutation is serialized, revision-fenced, and re-validated. Success returns the authoritative state; conflicts return HTTP 409 with the latest state; invalid mutations return HTTP 400 with field-path issues; unavailable storage returns HTTP 503. Stale revisions never overwrite newer state.
+- `settings.replace` validates the full settings object strictly (required fields, unknown-field rejection, enum/limits/hex/emoji/icon/uniqueness checks) and atomically clears dangling `colorId`/`tagId`/`iconId` assignments, reporting pruned counts. `workspace.patch` validates references and notes against the current `commentMaxChars`; notes above a lowered limit remain readable but cannot be saved until shortened. `state.import` validates a complete document and increments the Host revision.
+- Legacy migration is one-time: Host Config fields and old localStorage keys are read only to seed/import an empty state or upgrade untouched old defaults; old localStorage keys remain untouched as a backup and are never written again. Live state no longer reads Config forms or writes localStorage preferences.
+- The client store refreshes on focus, visibility, pageshow, and low-cadence polling, serializes writes, ignores lower revisions, and exposes typed loading/ready/unavailable states. Settings and feature actions fail closed while storage is unavailable; there is no silent localStorage fallback.
+
+## Native slot surface and narrow enhancer
+
+- The plugin registers native Workspace-row slots `sidebar.workspaces.workspace.row.trailing`, `sidebar.workspaces.workspace.row.action`, and `sidebar.workspaces.workspace.row.hover`, plus `shell.overlay`; these own trailing row widgets, hover actions, hover details, styles, and popovers. Activation requires all three native row slots to be registered; on stock DSH the plugin fails closed and reports diagnostics in **Settings → Workspace view tools**.
+- `DomRowSurface` is a narrow enhancer: it never creates resting, action, or hover containers. It applies only presentation hooks (`data-wvt-row`, `data-wvt-color`, `data-wvt-color-glyph`, `data-wvt-color-title`, `data-wvt-icon`, `data-wvt-icon-color`, `wvt-hidden`, `wvt-dim`, CSS `order`) and, when folder icons are enabled, inserts `span[data-wvt-leading]` with the chosen built-in SVG glyph into the folder slot `span[class*="slot"][class*="folder"]`. Native folder SVGs are hidden only while `data-wvt-icon` is active, leaving native expand/hover chevron behavior intact; nodes and hooks are removed on clear/disposal. Every query and cleanup is scoped to the native Workspace tree (`[role="tree"]`), so preview hooks rendered inside dialogs are never altered.
+- Selectors in `src/client/adapters/dom/selectors.ts` are limited to the workspace tree, Workspace rows, the direct folder slot, and `groupSection`. The folder slot is required when folder icons are enabled; a missing slot reports a diagnostic and fails closed.
+- Hover summary content comes from the same status rollup as resting status widgets. A view-state watcher tracks the shipped `dsh.workspace.view.<version>` key for same-tab changes; native slot components update through runtime revisions and the enhancer reattaches after the sidebar replaces its tree, so switching tree/list/flat updates without a reload.
 
 ## Features
 
-- **Native slots.** The plugin registers one entry in each of
-  `sidebar.workspaces.workspace.row.trailing`,
-  `sidebar.workspaces.workspace.row.action`,
-  `sidebar.workspaces.workspace.row.hover`, and in `shell.overlay`. Row
-  components subscribe to the runtime with `useSyncExternalStore`; the runtime
-  projects the current row model into the matching internal feature slots.
-  The stock `shell.overlay` slot owns the plugin stylesheet and popovers.
-- **Status at rest.** The trailing slot shows the shipped status indicator. A
-  pinned Workspace also shows the static pin indicator. Running parents and idle
-  parents with running direct subagents use the shipped loader; waiting, failed,
-  and unread states use the shipped solid dot. `Root workspace indicator`
-  suppresses path roots in tree view only; the control is disabled with a hint
-  in Workspace-list view.
-- **Status details.** The status control opens a resizable popover or dialog
-  according to **Status details display** (default `popover`). The tree contains
-  Workspace folders, their own Sessions, and recursively the native subagent
-  Sessions from `projectionsBySession`; each subagent row shows its state and
-  running-child count. Folders, Sessions with subagents, and nested subagent
-  groups have chevrons and ARIA tree keyboard navigation. The root Workspace
-  always starts open. **Collapse by default** selects the initial state:
-  `subagents` (default) keeps every Workspace folder open and collapses only
-  subagent groups; `top-folders` collapses depth-1 Workspace folders and opens
-  deeper folders plus subagent groups; and `all` collapses every folder below
-  the root and every subagent group. Manual toggles are keyed by row key, are
-  local to the open window, and restart from the mode defaults when the mode or
-  root changes. The **Mark all as read** button clears unread markers for
-  every unread Session in the opened Workspace subtree, including visible and
-  collapsed subagents and excluding archived Sessions, through `Promise.allSettled`
-  and the public `uiSession.sessionStatus.mark(sessionId, false)` service; it
-  reports a failure when any call rejects. Status details and comments can be
-  resized from the bottom-right grip with pointer or arrow keys; sizes persist
-  per surface under `dsh.workspace.layout.v1`.
-- **Subagent activity.** The rollup reads the native
-  `projectionsBySession[parent].values.subagentCatalog` and the native status map.
-  Precedence is pending, failed/unread, running parent, running subagent, idle.
-  The native hover card and status details show a `N subagents running`
-  secondary line. The `Subagent activity` switch drops both the state
-  contribution and the count; a running parent still counts.
-- **Resting controls and hover pin.** The trailing slot renders status, the tag
-  button when the Workspace has a tag, the comment button when it has a note,
-  and the static pin at rest; tag and comment remain clickable without hovering
-  the row. Native context menu and New Session precede the action slot, which
-  carries the pin button. The resting pin indicator is hidden by CSS while the
-  row is hovered or its native menu is open to avoid a duplicate pin affordance.
-- **Pins.** Local pin state, the static indicator, the hover action, and the
-  context-menu action remain. Pinned rows lead siblings in tree view and lead
-  globally in Workspace-list view; unpinned rows keep Host order.
-- **Archive-aware folders.** `featureArchiveHiding` hides and dims Workspaces
-  whose own Sessions are archived under the native archive filter. In tree view
-  a hidden ancestor is restored while an active descendant exists. Pinned rows
-  stay visible and dim when archived. Archive data is only projected from
-  `archivedSessionIds`; no archive state is mutated.
-- **Folder colours.** Editable light/dark pairs with `folderColorGlyph` and
-  `folderColorTitle` sub-settings recolour the native folder glyph and/or
-  Workspace title. The palette picker has an SV square, hue slider, hex input,
-  presets, and Light/Dark tabs.
-- **Tags.** One configurable emoji tag per Workspace. The tag control is in the
-  resting trailing slot only when the Workspace has a tag; the compact menu has
-  No tag, every configured tag, a selected check, and immediate apply. The
-  `No tag` row uses the primary tag glyph, the same as the context submenu.
-- **Comments.** One local note per Workspace, limited while editing by
-  **Comment length limit** (default 8192 characters, range 256–32768; stored
-  notes above a lowered limit stay readable and block saving until shortened). The comment
-  control appears in the resting trailing slot only when the note exists and opens
-  the configured **Comment display** mode. `dialog` shows the 720 px document
-  modal; `popover` shows a compact, height-bounded view-only card anchored to
-  the row control with internal scrolling for long Markdown, plus **Edit** and
-  **Delete** actions. Delete uses an inline confirmation step; Escape cancels it
-  without closing the surrounding surface. Edit always opens the modal editor
-  directly in edit mode. The comment popover and comment read/edit dialog are
-  resizable with persisted sizes; in edit mode the textarea fills the remaining
-  dialog height and follows dialog resizing while auxiliary rows stay fixed.
-  Both read views render safe Markdown: raw HTML is literal, images are not
-  fetched, only http/https/mailto links become anchors, and GFM tables plus
-  KaTeX math render. The row menu item is **Comment…** without a note and
-  **Open comment…** with one; it always opens the comment view, never the editor.
-- **Narrow DOM row enhancer.** `DomRowSurface` selects only
-  `[data-row-key^="workspace:"][role="treeitem"]` and
-  `[class*="groupSection"]`. It applies `data-wvt-row`, `data-wvt-color`,
-  `data-wvt-color-glyph`, `data-wvt-color-title`, `wvt-hidden`, `wvt-dim`,
-  and CSS `order` on row sections, re-applies after React mutations through an
-  observer, and clears everything on suspension or disposal. Native slots own
-  in-row widgets; there is no shadow sidebar or fork.
-- **One canonical Workspace visual kit.** Shared presentational row widgets in
-  `src/client/ui/workspace/row-widgets.tsx` render status, tag, comment, resting pin
-  indicator, and hover pin action. Feature modules register behavior, menus, and
-  actions but do not duplicate widget markup; production hosts and previews render
-  the same components. `WorkspacePreview` is the single synthetic row/tree shell:
-  its rows carry `data-wvt-row`, the same colour attributes, `.wvt-resting` /
-  `.wvt-actions` containers, and widget classes as production, and its geometry
-  comes from `WORKSPACE_VIEW_METRICS` (32px rows, 14px/20px titles, 16×20px
-  leading slot, 36px header with 28px buttons, normal-case `Workspaces` label).
-  Comment read views share one `CommentCard` presentation for the production
-  popover and preview cards. `PreviewFrame` owns the compact card and full preview viewport treatment;
-  `preview-model.ts` owns the one synthetic fixture and local-only preview
-  transitions; `preview-scenarios.ts` declares each preview card as a fixture
-  slice plus feature variation. The Workspace preview surface uses the standard
-  DSH sidebar fill (`--dsw-specific-sidebar-fill`) with the standard
-  translucent menu backdrop blur (`--dsw-menu-backdrop-filter`) and elevation;
-  the resting pin indicator hides whenever row actions are shown. Shared
-  overlays (tag menu, colour menu, note
-  dialog, status tree, Markdown renderer, shared resize grip) stay one
-  implementation. Status-details preview cards render the production
-  `StatusTree` over the synthetic fixture; comment-limit previews reuse the
-  canonical Workspace comment preview.
+- **Archive-aware folders** — hide and dim Workspaces whose own Sessions are archived, keeping pinned rows visible.
+- **Pins** — local Workspace pins stored as ordered Workspace IDs, pinned-first ordering per sibling group in tree view and global in list view, a static resting indicator, and a hover action.
+- **Folder colours** — a Color Science default palette of 12 OKLCH hue families plus 2 neutrals, with light/dark pairs tested for contrast and perceptual spacing. The collapsible **Folder colours** feature block contains **Colour folder icon** and **Colour Workspace title** switches. `folderIconColor` (default true) applies the folder colour accent to the native folder glyph and the selected built-in folder icon independently of the Folder icons switch; `folderColorTitle` colours the Workspace title. Palette entries are editable (label, light/dark hex), reorderable, removable, resettable, and extensible with custom colours up to 24 entries; focusing, hovering, or clicking a palette row previews that entry on the first visual Workspace and the next entry on the second, wrapping to the top at the list end. The colour picker opens on the channel matching the active DSH theme (dark when the dark theme is active, light otherwise) and switching its channel keeps the settings light/dark chip highlight in sync. The legacy `folderColorGlyph` field is removed and is mapped to `folderIconColor` only while migrating an older stored state document.
+- **Folder icons** — a built-in catalog of 18 refined SVG glyphs rendered with `currentColor` and theme-friendly strokes. The collapsible icon library holds up to 24 entries (default 10); each Workspace stores an icon palette entry ID. The icon renders through the narrow folder-slot enhancer and the canonical preview; the row menu option that clears it is labelled **Default icon** (localized). No custom SVG upload is supported.
+- **Tags** — 16 default workflow tags, one emoji tag per Workspace, label edits, reorder, removal, and add (up to 32 entries). Emoji accept a curated grid or any free single grapheme (flags, ZWJ sequences, skin tones, keycaps, variation selectors) validated without an emoji database. The tag menu scrolls when many tags are configured.
+- **Comments** — one local comment per Workspace stored in Host state. The read view renders safe Markdown (GFM tables and KaTeX, raw HTML kept literal, no remote image fetches, only `http`/`https`/`mailto` links). `commentDisplay` selects dialog or compact view-only popover; Edit opens the modal editor directly. Both surfaces can be resized from the bottom-right grip and persist sizes per surface in device-local `dsh.workspace.layout.v1`.
+- **Comment editing** — an accessible textarea is the source of truth, with an icon formatting toolbar (Paragraph and Heading 1–3 levels, bold, italic, inline code, code block, link, quote, bullet list), shortcut keys (Ctrl/Cmd+B/I/K, Ctrl/Cmd+S/Enter save, Escape cancel), and a lightweight lossless Markdown highlight layer behind a transparent textarea. Empty selections insert empty Markdown markers instead of localized placeholder words; line actions toggle or replace prefixes. Token colors do not change font weight, keeping text metrics aligned; scroll is synchronized; IME composition falls back to a plain textarea. Syntax highlighting is controlled by `commentSyntaxHighlight`.
+- **Comment files** — Upload and drag-and-drop accept exactly one `.md`, `.markdown`, or `.txt` file; strict UTF-8 is required, BOM is stripped, and content is validated against filename, size/byte guard, grapheme limit, empty, and control-character rules before replacing the draft. Replacing a non-empty draft requires inline confirmation. Invalid files leave the draft untouched. Download writes a sanitized `<workspace-title>.md` locally.
+- **Comment length** — counted in grapheme clusters via `Intl.Segmenter` with a deterministic fallback; `commentMaxChars` defaults to 8192 and accepts 256–32768. File imports use a derived byte guard. Notes exceeding a lowered limit remain readable but cannot be saved until shortened. Deletion asks for inline confirmation and reports failures without closing the surface.
+- **Right-click and menus** — `commentRightClickEdit` (default true) makes right-click on the comment row widget or comment popover open edit mode with a captured anchor while enabled; turning it off restores the native context menu. The row context menu has a single comment item: **Open comment…** for reading when a note exists, or **Comment…** to create/edit when no note exists.
+- **Status details** — `statusDisplay` selects dialog or popover; `statusCollapse` selects `subagents` (default), `top-folders`, or `all`. The tree contains Workspace folders, own Sessions, and recursively projected subagent Sessions with state and running-child counts, chevrons, and ARIA tree keyboard navigation. The root Workspace is always open; modes control initial collapse only, and manual overrides reset when the mode or root changes. **Mark all as read** calls `uiSession.sessionStatus.mark(id, false)` for unread Sessions (including subagents, excluding archived) in the opened Workspace subtree, using `Promise.allSettled` with busy/error reporting. The same row menu exposes Status details.
 
-## Empty and list views
+## Settings and previews
 
-Tree view (`groupBy=workspace-tree`) nests Workspaces, aggregates status into
-ancestors, and builds a nested status tree. Workspace-list view
-(`groupBy=workspace`) shows every row as a flat root: own status only, a flat
-status tree, and no nesting. Flat view (`groupBy=flat`) has no Workspace rows;
-the plugin mounts no decorations and documents this as a non-goal. Status-tree
-  workspace activation calls native `uiWorkspace.openWorkspace`; Sessions use
-  `uiWorkspace.openSession`, resolving subagent Session ids through
-  `sessions.subagentAddress` when available. The plugin watches the shipped
-  view-mode key for same-tab changes (low-cadence polling plus focus,
-  visibility, pageshow, and storage events) and refreshes native slot widgets
-  and row decorations; no DSH module or `Storage` method is patched.
+- The settings page has two top tabs: **Settings** and **Interactive preview**. Settings consists of four static local group headings: Sidebar rows, Appearance, Comments, and Data & advanced; top-level groups do not collapse. Feature blocks inside them (for example Folder indicators, Folder colours, Folder icons, Tags, and Comments) have their own disclosure buttons (`aria-expanded`/`aria-controls`) and a thin tree guide line, and library editors collapse independently. When a feature is off its feature body is marked `aria-disabled` and dimmed as a whole; nested controls carry native `disabled`, no separate Requires caption is rendered, its feature disclosure and library collapse controls remain usable, and disabled nested rows, editor cards, and library rows do not take preview focus or show an active-row highlight.
+- A single sticky **Preview** dock sits above the groups on the modal surface and follows the hovered, focused, or clicked setting row, editor card, or library row through a dedicated focus store, showing that setting's label and, for a library row, the entry label. The active target row gets a light-blue fill and a dark-blue left accent bar, inset inside its card so rounded top and bottom rows are not clipped; nested rows span the same width as their parent feature row, and the disabled feature-body background matches that parent-row width. Nested switches are right-aligned with their parent switch. Off features simply omit their part from the live preview; previews are never greyed or opacity-muted and no Off annotation or placeholder is shown. Focus and click work without requiring hover.
+- The preview dock renders the current draft over the synthetic fixture. Pins shows pinned-first ordering and the hover pin actions; indicators, root indicator, subagent activity, archive-aware folders, folder colours and their accent colour, folder icons, tags, comments, and the three library editors each reflect their actual draft switches. Library editors collapse independently from their section header while their feature is on (when off they remain collapsible but their rows do not take preview focus); hovering, focusing, or clicking a row previews that colour, icon, or tag in the current visual Workspace order: the first visual Workspace takes the focused entry, the second takes the next entry, and the last entry wraps to the first. Because the preview updates through a memoized dock and preview surface, moving quickly across settings does not rerender the rest of the settings controls. The subagent activity preview uses the production `StatusTree` with subagent rows and states, and the archive preview visibly shows an archived Session. Status previews use the production `StatusTree` inside a dialog or popover frame according to `statusDisplay` and `statusCollapse`; comment sub-settings show the canonical `CommentCard` in its display/markdown mode, the compact editor highlight/counter, or the real `CommentEditor` for right-click editing. All previews are inert, contain no image files or external requests, and render one to three Session rows.
+- `settingsPreviews` (default true, labelled **Settings preview**) hides the sticky dock while leaving the **Interactive preview** top tab available.
+- Library editors use `ReorderList`: pointer drag handles plus Move up/Move down buttons with an aria-live announcement. Ordering changes only array order; IDs and custom labels remain stable. Built-in default palette/tag/icon labels localize by stable ID at display time, while custom labels are shown exactly as stored.
+- **Data & advanced** offers a raw settings JSON editor (lossless lightweight JSON highlight overlay, live parse and strict schema validation with path/line errors, change summary/diff, format, copy/download, reset from draft, prune warning for removed library entries, Save disabled while invalid; applies to the draft and persists through `settings.replace`), full-state JSON export/import (strict validation, destructive confirmation with backup recommendation, applied through `state.import` with no partial import), reset settings to defaults, and Host diagnostics (state status, revision, writability, message, DSH version, contract state, view mode, contract failure).
+- Save/Discard tracks dirty state; Save is revision-fenced through the Host state service, handles conflicts, and reports saved state including pruned assignment counts. Validation blocks Save for invalid palette/tag/icon entries or comment limit. Library editors show separate entry-limit labels for colours, folder icons, and tags. The settings JSON editor merges plain punctuation/whitespace into runs and highlights only literals, keys, strings, and numbers so large documents scroll smoothly; stored state documents missing newer boolean fields are forward-migrated with defaults on read.
+- The **Interactive preview** tab renders the canonical `WorkspacePreview` with eight Workspaces, eleven Sessions, and nested subagents over local component state. Its sliders button opens the stock-style sidebar options menu with **Group by** (**Workspace Tree**, **Workspace**, **In one list**; mapping to shipped `groupBy` values, Flat has no Workspace rows or decorations) and **Filter sessions** (**Hide archived** by default, **All conversations (show archived)**, **Archived only**). Other local-only controls are Disable all features (does not edit the draft), Reset demo, Session status cycling, archive toggling, folder collapse/expand, and row-menu/overlay flows. It never writes real storage.
 
-## Settings
+## Localization
 
-Open **Settings -> Workspace view tools** from the Plugins row. The Features
-card is collapsible like the editor cards; it starts open and is component-local.
-Every feature row, nested control, status-details control, palette editor, and
-tag editor includes a compact live preview card with one to three Session rows
-per card. Workspace cards render the canonical Workspace preview; status cards
-render the production `StatusTree`; comment-limit cards reuse the comment
-preview. Cards are inert viewports of components shared with production and the
-Interactive preview tab; they follow the draft settings and theme and contain no
-screenshots or real Workspace data.
-The settings page has two top tabs: **Settings** and **Interactive preview**.
-The preview tab renders the same canonical preview as a larger scrollable
-synthetic Workspace world with eight folders, eleven Sessions, and explicit
-nested subagent Sessions with varied states. It includes a preview-only
-**Tree / List / Flat** switch mapped to the shipped `groupBy` values; Tree nests
-Workspaces, List shows top-level Workspace sections, and Flat shows a
-native-like Session list with no Workspace rows or plugin decorations. The row
-menu and row icons test pins, status details, folder colours, tags, comments,
-and subagent activity; selecting a Session or subagent exposes status cycling
-and archive or restore demo buttons in the footer, clicking a folder glyph or hover chevron
-collapses or expands that Workspace subtree, and the palette and tag editors update the
-preview from the draft settings. Demo-only controls (Disable all features, Reset
-demo, Show/Hide archived, cycle status, archive/restore) stay outside the
-simulated rows. **Disable all features** turns every plugin feature off for that
-snippet only; **Show archived** toggles archive-aware hiding and dimming.
-Under Folder indicators: `Root workspace indicator`, `Subagent activity`,
-`Status details display` (Popover or Dialog,
-default Popover) and `Collapse by default` (Subagent sessions, Top-level folders,
-or Everything), each with its live preview card; these controls are disabled
-with a hint while Folder indicators is off. Status details no longer has a
-separate settings card.
-Under Folder colours: `Colour folder glyph` and `Colour Workspace title`.
-Under Comments: `Comment display` (a stock-shaped dropdown with `Dialog` and
-`Popover`, defaulting to `dialog`, with a live preview card for both modes),
-`Comment length limit` (numeric input with range hint and validation), and
-`Render Markdown`. `Archive-aware folders` is a top-level
-feature switch. A nested control is disabled with a hint while its parent
-feature is off. Root indicator is also disabled outside tree view. Folder
-colours and Tags remain separate collapsible editor cards and grey out when
-their feature is off. Save writes all fields with one revision fence.
+- UI copy is registered through the DSH client locale service under a plugin namespace with English, Russian, and Chinese dictionaries of identical keys and placeholders. Built-in metadata locale files `locale/en.json`, `locale/ru.json`, and `locale/zh.json` provide localized title, description, and detail document paths (`docs/DETAIL.md`, `DETAIL.ru.md`, `DETAIL.zh.md`). Live locale switches refresh slot-rendered content, overlays, menus, and previews; the plugin subscribes to locale changes where available and schedules a render.
+- Dictionary tests enforce key parity, placeholder parity, non-empty values, and absence of zero-width/BOM characters.
 
-## Compatibility and DOM contract
+## Agent tool
 
-The package declares `engines.dsh: ^0.3.0-rc.2`. It requires the three native
-Workspace-row slot declarations in `@deepseek-ai/dsh-client-ui-workspace`,
-with owner props `{ workspaceId, displayTitle }`. The runtime waits for all
-three entries to register before enabling features; while waiting, the settings
-section remains usable and reports `Native row slots: waiting for the sidebar`.
-There is no force switch or allow-list, no DOM shape check, and no shadow
-sidebar or monkey patch.
+- The Host registers a read-only tool `read_workspace_comment` through the public tool registry. It resolves the current Workspace from the executing Session/agent via the public workspace registry, then returns the Workspace identifier/title, the active `commentMaxChars` limit, and either `null` or the comment text bounded to the current limit with `truncated` and original-length/over-limit indicators. Typed errors cover missing Session, unresolved Workspace, and unavailable Host storage. It never returns Session content or other Workspace metadata and performs no writes.
 
-The plugin renders its own stylesheet and popovers through `shell.overlay`. The
-contracted DOM enhancer only decorates native row presentation as described
-above. `scripts/probe-surface.mjs` is a read-only live check for native widgets,
-the stylesheet host, row presentation hooks, and the absence of obsolete
-injected hooks.
-`scripts/probe-preview.mjs` opens **Settings → Workspace view tools** and checks
-the canonical preview geometry against the live sidebar (row/title/leading-slot
-dimensions, padding, gap, header label and buttons, widget sizes) in both the
-compact and full preview variants. `scripts/capture-docs.mjs` regenerates the
-documentation images from the live app's synthetic preview only, including a
-light/dark pass and restoring the original theme.
+## Local data and privacy
 
-## Local data
+- Plugin settings, libraries, pins, and Workspace metadata are stored only in the Host state document. No native Workspace titles, paths, archive state, Session membership, or Session content are persisted there.
+- Device-local storage keeps only resizable overlay geometry (`dsh.workspace.layout.v1`) and reads the shipped view-mode key. Legacy pins/colors/tags/notes keys and legacy comment-display key are read once for migration and left untouched as a backup.
+- Comment Markdown never injects raw HTML, never fetches remote images, and restricts links to `http`, `https`, and `mailto`. Comment file uploads and downloads are processed locally in the browser.
+- Settings previews, the Interactive preview, and documentation assets use only the synthetic fixture and contain no real Workspace data.
 
-The four 2.2.0 keys keep their shape: `dsh.workspace.pins.v1`,
-`dsh.workspace.colors.v1`, `dsh.workspace.tags.v1`, and
-`dsh.workspace.notes.v1`. The plugin reads the newest
-`dsh.workspace.view.<version>` key for the group mode and never writes it.
-When a running Host schema predates a setting, the client omits the field from
-Host writes and caches it in `dsh.workspace.settings-compat.v1` (`commentDisplay`
-also keeps the legacy `dsh.workspace.commentDisplay.v1` key) until the schema
-exposes it. Overlay sizes persist in `dsh.workspace.layout.v1`. Marking Sessions
-read never writes local storage; it calls the public Session status service.
+## Compatibility
+
+- Supported engine range is declared by `engines.dsh`. There is no compatibility allowlist, forced mode, stale-page fallback, or danger-zone switch. Native row-slot readiness and the folder-slot enhancer check are the compatibility mechanism; both fail closed when the surface is absent.
+- The plugin does not change shipped DSH packages; core slot work belongs to a separate DSH change.
 
 ## Limitations
 
-- The plugin depends on the new native Workspace-row slots; a DSH release
-  without them keeps decorations off.
-- Folder/title colour, archive hide/dim, and CSS ordering depend on the
-  contracted row anchors; markup changes degrade those effects only.
-- Flat view intentionally has no Workspace decorations.
-- DSH 0.3 has no per-Workspace archive state or API; `Archive all sessions`
-  remains the only workspace-level archive operation.
-- Workspace pins are plugin-local; Session pins remain the shipped feature.
-- The settings editor open state is component-local and not persisted.
-- **Mark all as read** changes the native unread marker of Sessions in the
-  opened Workspace subtree; it does not mark Sessions in other Workspaces read.
+- Native row slots carry row widgets and hover details; colours, archive hide/dim, pinned-first order, and folder icons depend on the narrow enhancer and folder slot, and fail closed when the extension or slot is absent. Preview geometry mirrors the shipped sidebar through `WORKSPACE_VIEW_METRICS`.
+- Flat view, per-Workspace archive actions, separate folder favourites, and agent-authored comment writes are explicit non-goals.
+- Session pins remain the native DSH feature; the plugin pins Workspace folders only.
+- When Host storage is unavailable, features and settings fail closed with diagnostics; no local-storage fallback exists.
