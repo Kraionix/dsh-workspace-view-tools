@@ -54,3 +54,63 @@ test('MenuCard positions a snapshot inside the viewport and survives detach', as
   assert.ok(top >= 8 && top <= 492)
   reactRoot.unmount()
 })
+
+test('MenuCard can be dragged from a handle and clamped to the viewport', async () => {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 800 })
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 })
+  document.body.innerHTML = '<button id="trigger"></button>'
+  const trigger = document.getElementById('trigger') as HTMLElement
+  trigger.getBoundingClientRect = () => rect(100, 100, 30, 30)
+  const snapshot = captureAnchor(trigger)!
+  const host = document.createElement('div')
+  document.body.append(host)
+  const reactRoot = createRoot(host)
+  reactRoot.render(React.createElement(MenuCard, {
+    anchor: snapshot, width: 200, role: 'dialog', ariaLabel: 'Drag test', onClose: () => {},
+    children: React.createElement(React.Fragment, null,
+      React.createElement('div', { 'data-wvt-drag-handle': '', id: 'handle' }, 'Title'),
+      React.createElement('button', { id: 'action', type: 'button' }, 'Action')),
+  }))
+  await wait()
+  const card = document.querySelector<HTMLElement>('.wvt-popover')!
+  const handle = document.getElementById('handle')!
+  const action = document.getElementById('action')!
+  card.getBoundingClientRect = () => rect(Number.parseFloat(card.style.left), Number.parseFloat(card.style.top), 200, 120)
+  const pointer = (type: string, props: { clientX: number; clientY: number; button?: number; pointerId?: number }): void => {
+    const event = new window.Event(type, { bubbles: true, cancelable: true })
+    Object.defineProperties(event, {
+      clientX: { value: props.clientX },
+      clientY: { value: props.clientY },
+      button: { value: props.button ?? 0 },
+      pointerId: { value: props.pointerId ?? 1 },
+    })
+    ;(type === 'pointerdown' ? handle : window).dispatchEvent(event)
+  }
+  const initialLeft = Number.parseFloat(card.style.left)
+  const initialTop = Number.parseFloat(card.style.top)
+  pointer('pointerdown', { clientX: 120, clientY: 110 })
+  await wait()
+  assert.equal(card.classList.contains('is-dragging'), true)
+  assert.equal(document.body.classList.contains('wvt-overlay-dragging'), true)
+  pointer('pointermove', { clientX: 170, clientY: 160 })
+  await wait()
+  assert.equal(Number.parseFloat(card.style.left), initialLeft + 50)
+  assert.equal(Number.parseFloat(card.style.top), initialTop + 50)
+  pointer('pointermove', { clientX: 5000, clientY: 5000 })
+  await wait()
+  assert.equal(Number.parseFloat(card.style.left), 592)
+  assert.equal(Number.parseFloat(card.style.top), 472)
+  const up = new window.Event('pointerup', { bubbles: true })
+  Object.defineProperty(up, 'pointerId', { value: 1 })
+  window.dispatchEvent(up)
+  await wait()
+  assert.equal(card.classList.contains('is-dragging'), false)
+  assert.equal(document.body.classList.contains('wvt-overlay-dragging'), false)
+  // Interactive controls do not start a drag.
+  const settledLeft = Number.parseFloat(card.style.left)
+  action.dispatchEvent(new window.Event('pointerdown', { bubbles: true, cancelable: true }))
+  pointer('pointermove', { clientX: 10, clientY: 10 })
+  await wait()
+  assert.equal(Number.parseFloat(card.style.left), settledLeft)
+  reactRoot.unmount()
+})

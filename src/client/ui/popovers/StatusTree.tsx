@@ -127,8 +127,8 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
 
   return (
     <>
-      <div className="wvt-popover-title">{root.title}</div>
-      <div className="wvt-popover-summary">{summary === '' ? t('status.empty') : summary}</div>
+      <div className="wvt-popover-title" data-wvt-drag-handle={props.preview === true ? undefined : ''}>{root.title}</div>
+      <div className="wvt-popover-summary" data-wvt-drag-handle={props.preview === true ? undefined : ''}>{summary === '' ? t('status.empty') : summary}</div>
       <div className="wvt-tree" role="tree" aria-label={t('status.details')} ref={container} onKeyDown={onKeyDown}>
         {visible.map((row, index) => {
           const selected = index === active

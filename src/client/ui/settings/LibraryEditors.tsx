@@ -296,7 +296,20 @@ function IconPicker(props: { anchor: AnchorInput; t: Translate; onPick(icon: str
     }
   }, [props, position.ref, position.snapshot])
   return (
-    <div ref={position.ref} className="wvt-emoji-pop wvt-icon-picker" role="dialog" aria-label={props.t('settings.iconPickerTitle')} style={position.style}>
+    <div
+      ref={position.ref}
+      className={'wvt-emoji-pop wvt-icon-picker' + (position.dragging ? ' is-dragging' : '')}
+      role="dialog"
+      aria-label={props.t('settings.iconPickerTitle')}
+      style={position.style}
+      data-wvt-drag-handle=""
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        const target = event.target instanceof Element ? event.target : null
+        if (target === null || target.closest('button, input, textarea, select') !== null) return
+        position.startDrag(event)
+      }}
+    >
       <div className="wvt-icon-grid">
         {ICON_KEYS.map(key => (
           <button

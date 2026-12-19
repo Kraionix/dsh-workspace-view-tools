@@ -1,6 +1,6 @@
 {
   "name": "@kraionix/dsh-workspace-view-tools",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": false,
   "license": "MIT",
   "type": "module",

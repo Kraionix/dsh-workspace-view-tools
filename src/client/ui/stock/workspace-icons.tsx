@@ -79,3 +79,64 @@ export function MoreIcon(props: IconProps): React.ReactNode {
     </svg>
   )
 }
+
+/** Archive glyph at the stock 14px row scale. */
+export function ArchiveIcon(props: IconProps): React.ReactNode {
+  const size = props.size ?? 14
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" strokeWidth={1} aria-hidden="true">
+      <path d="M13.5 2.5H2.5C1.95 2.5 1.5 2.95 1.5 3.5V4.5C1.5 5.05 1.95 5.5 2.5 5.5H13.5C14.05 5.5 14.5 5.05 14.5 4.5V3.5C14.5 2.95 14.05 2.5 13.5 2.5Z" stroke="currentColor" />
+      <path d="M2.5 5.5V13.5C2.5 14.05 2.95 14.5 3.5 14.5H12.5C13.05 14.5 13.5 14.05 13.5 13.5V5.5" stroke="currentColor" />
+      <path d="M6.5 9.5H9.5" stroke="currentColor" />
+    </svg>
+  )
+}
+
+/** Restore-from-archive glyph at the stock 14px row scale. */
+export function UnarchiveIcon(props: IconProps): React.ReactNode {
+  const size = props.size ?? 14
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" strokeWidth={1} aria-hidden="true">
+      <path d="M13.5 2.5H2.5C1.95 2.5 1.5 2.95 1.5 3.5V4.5C1.5 5.05 1.95 5.5 2.5 5.5H13.5C14.05 5.5 14.5 5.05 14.5 4.5V3.5C14.5 2.95 14.05 2.5 13.5 2.5Z" stroke="currentColor" />
+      <path d="M2.5 5.5V13.5C2.5 14.05 2.95 14.5 3.5 14.5H12.5C13.05 14.5 13.5 14.05 13.5 13.5V5.5" stroke="currentColor" />
+      <path d="M8 11.5V7.5M6 9.5 8 7.5 10 9.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** New-session glyph copied from the shipped sidebar artwork. */
+export function NewChatIcon(props: IconProps): React.ReactNode {
+  const size = props.size ?? 14
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" strokeWidth={1} aria-hidden="true">
+      <path d="M2.37091 11.2501C1.58745 9.89288 1.32067 8.29835 1.61969 6.76006C1.91872 5.22177 2.76342 3.8433 3.99826 2.87846C5.2331 1.91362 6.77494 1.42737 8.33988 1.50925C9.90482 1.59113 11.3875 2.23562 12.5149 3.32406C13.6425 4.41269 14.3387 5.87206 14.4754 7.4334C14.612 8.99474 14.18 10.5529 13.2587 11.8209C12.3375 13.0888 10.9891 13.9813 9.46194 14.3337C8.18691 14.628 6.85895 14.5294 5.64989 14.0605C5.1712 13.8748 4.76962 13.4932 4.26534 13.3967C3.67413 13.2835 2.95257 13.5598 2.03794 14.3337" stroke="currentColor" />
+      <path d="M8 5V11" stroke="currentColor" />
+      <path d="M5 8H11" stroke="currentColor" />
+    </svg>
+  )
+}
+
+/** Rename/edit glyph copied from the shipped context-menu artwork. */
+export function EditIcon(props: IconProps): React.ReactNode {
+  const size = props.size ?? 14
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" strokeWidth={1} aria-hidden="true">
+      <path d="M8.85596 2.19971H4.19971C3.09514 2.19971 2.19971 3.09514 2.19971 4.19971V11.8003C2.19971 12.9049 3.09514 13.8003 4.19971 13.8003H11.8003C12.9049 13.8003 13.8003 12.9049 13.8003 11.8003V7.89893" stroke="currentColor" />
+      <path d="M7.7849 8.23878L13.888 2.13574" stroke="currentColor" />
+    </svg>
+  )
+}
+
+/** Trash glyph copied from the shipped context-menu artwork. */
+export function TrashIcon(props: IconProps): React.ReactNode {
+  const size = props.size ?? 14
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" strokeWidth={1} aria-hidden="true">
+      <path d="M1.28149 3.88831H14.7187" stroke="currentColor" />
+      <path d="M5.41602 3.88833V2.47962C5.41602 2.29282 5.52492 2.11366 5.71876 1.98157C5.9126 1.84948 6.17551 1.77527 6.44964 1.77527H9.55053C9.82466 1.77527 10.0876 1.84948 10.2814 1.98157C10.4753 2.11366 10.5842 2.29282 10.5842 2.47962V3.88833" stroke="currentColor" />
+      <path d="M2.57349 3.88831L3.19366 13.2943C3.21937 13.5502 3.33952 13.7872 3.53065 13.9593C3.72178 14.1313 3.97016 14.2259 4.22729 14.2246H11.7728C12.0299 14.2259 12.2783 14.1313 12.4694 13.9593C12.6605 13.7872 12.7807 13.5502 12.8064 13.2943L13.4266 3.88831" stroke="currentColor" />
+      <path d="M6.44946 6.98926V11.1238" stroke="currentColor" />
+      <path d="M9.55054 6.98926V11.1238" stroke="currentColor" />
+    </svg>
+  )
+}

@@ -52,6 +52,24 @@ export function isUsableAnchorRect(rect: Rect): boolean {
 }
 
 /**
+ * Clamp a dragged fixed-position card inside the viewport.
+ */
+export function clampOverlayPosition(
+  left: number,
+  top: number,
+  size: OverlaySize,
+  viewport: OverlayViewport,
+  margin = OVERLAY_MARGIN,
+): OverlayPosition {
+  const width = Math.max(0, size.width)
+  const height = Math.max(0, size.height)
+  return {
+    left: clamp(left, margin, Math.max(margin, viewport.width - width - margin)),
+    top: clamp(top, margin, Math.max(margin, viewport.height - height - margin)),
+  }
+}
+
+/**
  * Compute a fixed-position card location from a captured anchor rect.
  * The card is always clamped inside the viewport; placement flips when the
  * preferred side would overflow.

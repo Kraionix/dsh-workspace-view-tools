@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { computeOverlayPosition, fallbackAnchorRect, pointRect } from '../../src/client/domain/overlay-position.ts'
+import { clampOverlayPosition, computeOverlayPosition, fallbackAnchorRect, pointRect } from '../../src/client/domain/overlay-position.ts'
 
 const viewport = { width: 1000, height: 700 }
 const size = { width: 200, height: 100 }
+
+test('dragged overlay positions clamp to the viewport margin', () => {
+  assert.deepEqual(clampOverlayPosition(-40, 900, size, viewport), { left: 8, top: 592 })
+  assert.deepEqual(clampOverlayPosition(500, 300, size, viewport), { left: 500, top: 300 })
+})
 
 test('side placement clamps inside viewport and flips left', () => {
   const anchor = { left: 880, top: 40, right: 920, bottom: 64, width: 40, height: 24 }

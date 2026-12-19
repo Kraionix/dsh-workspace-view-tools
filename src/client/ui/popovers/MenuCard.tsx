@@ -18,6 +18,8 @@ export interface MenuCardProps {
   role?: 'dialog' | 'menu'
   ariaLabel: string
   className?: string
+  /** Allow moving the surface by dragging its header or non-interactive chrome. */
+  draggable?: boolean
   /** Enable the bottom-right resize grip and persist the size when a layout port is supplied. */
   resizable?: boolean
   surfaceId?: SurfaceId
@@ -34,6 +36,7 @@ export interface MenuCardProps {
 
 export function MenuCard(props: MenuCardProps): React.ReactNode {
   const { anchor, width, gap = 6, placement = 'side', role = 'dialog', ariaLabel, onClose } = props
+  const draggable = props.draggable !== false
   const resizable = props.resizable === true
   const initial = resizable && props.surfaceId !== undefined ? props.layout?.read(props.surfaceId) : undefined
   const resize = useResizable({
@@ -76,9 +79,21 @@ export function MenuCard(props: MenuCardProps): React.ReactNode {
   return createPortal(
     <div
       ref={position.ref}
-      className={'wvt-popover ' + (props.className ?? '') + (resizable ? ' is-resizable' : '')}
+      className={'wvt-popover ' + (props.className ?? '') + (resizable ? ' is-resizable' : '') + (position.dragging ? ' is-dragging' : '')}
       role={role}
       aria-label={ariaLabel}
+      onPointerDown={(event) => {
+        if (!draggable || event.button !== 0) return
+        const target = event.target instanceof Element ? event.target : null
+        if (target === null) return
+        if (target.closest('button, a, input, textarea, select, [contenteditable="true"], [role="menuitem"], [role="menuitemradio"], [data-wvt-no-drag], .wvt-resize-grip') !== null) return
+        if (target.closest('[data-wvt-drag-handle]') !== null) {
+          position.startDrag(event)
+          return
+        }
+        if (target.closest('.wvt-tag-list, .wvt-tree, .wvt-comment-card-body') !== null) return
+        position.startDrag(event)
+      }}
       style={{
         ...position.style,
         ...(resizable ? resize.style : width === undefined ? {} : { width }),

@@ -101,8 +101,21 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
   const hueColor = hsvToHex({ h: hsv.h, s: 1, v: 1 })
 
   return (
-    <div ref={position.ref} className="wvt-picker" role="dialog" aria-label={t('settings.pickColor')} style={position.style}>
-      <div className="wvt-picker-head">
+    <div
+      ref={position.ref}
+      className={'wvt-picker' + (position.dragging ? ' is-dragging' : '')}
+      role="dialog"
+      aria-label={t('settings.pickColor')}
+      style={position.style}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        const target = event.target instanceof Element ? event.target : null
+        if (target === null || target.closest('button, input, [data-wvt-no-drag]') !== null) return
+        if (target.closest('[data-wvt-drag-handle]') === null) return
+        position.startDrag(event)
+      }}
+    >
+      <div className="wvt-picker-head" data-wvt-drag-handle="">
         <span className="wvt-picker-title">{t('settings.pickColor')}</span>
         <div className="wvt-picker-tabs" role="tablist">
           {(['light', 'dark'] as const).map(option => (

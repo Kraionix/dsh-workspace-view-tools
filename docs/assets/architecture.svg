@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="arch-title arch-desc">
-  <title id="arch-title">Workspace view tools 0.2.0 architecture</title>
+  <title id="arch-title">Workspace view tools 0.2.1 architecture</title>
   <desc id="arch-desc">The plugin stores settings, libraries, pins, and Workspace metadata in one Host state v2 document over the DSH storage domain, exposed through an owner-only authenticated route and a read-only current-Workspace comment tool. The client FetchHostStatePort and WorkspaceStateService feed the runtime, StoreTreePort with ViewStateWatcher, projectRows, the contracted DOM row surface scoped to the native tree, and one canonical UI kit shared by live rows, the sticky settings preview, the Interactive preview, and docs captures. Native Workspace and Session data stay read-only except Mark all as read through the public session status service.</desc>
   <defs>
     <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
@@ -37,7 +37,7 @@
   <text class="subtitle" x="36" y="66">Plugin architecture · Host state v2 · contracted row surface · shared UI kit</text>
   <rect x="1014" y="26" width="230" height="30" rx="15" class="pill"/>
   <circle cx="1032" cy="41" r="4" class="accent-teal"/>
-  <text class="chip-text" x="1044" y="45">v0.2.0 · DSH ≥0.3.0-0</text>
+  <text class="chip-text" x="1044" y="45">v0.2.1 · DSH ≥0.3.0-0</text>
 
   <!-- DSH Web shell -->
   <rect class="panel" x="36" y="94" width="360" height="292" rx="14"/>

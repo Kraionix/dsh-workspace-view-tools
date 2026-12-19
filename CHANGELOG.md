@@ -2,6 +2,25 @@
 
 All notable changes to `@kraionix/dsh-workspace-view-tools` are documented here.
 
+## 0.2.1 — 2026-12-19
+
+### Added
+
+- **Interactive preview Workspace simulator** (preview-only, local component state): the Workspace three-dot menu now offers **Rename**, **Archive all sessions**, **Delete workspace**, and the existing plugin actions; the Session three-dot menu offers **Pin session**, **Rename**, **Cycle status**, and **Archive/Unarchive session**; hovering a Session reveals an archive/unarchive icon; the header add button creates a new Workspace and the Workspace hover button creates a new Session; Session pins sort pinned-first and show a pin indicator. Rename and delete use the shared modal shell, and none of these controls appear in compact settings previews.
+- Floating surfaces can be moved: comment/status popovers by their header/title, dialogs by their modal header, color/emoji/icon pickers from their non-interactive chrome, and menu cards from their non-interactive chrome. Drag positions clamp to the viewport and reset when the surface closes.
+
+### Fixed
+
+- Folder colours now key the dark palette off the resolved DSH theme (`body[data-ds-dark-theme]`) instead of the preference attribute or a media query, so Light, Dark, and System select the matching light/dark colours.
+- **Disable all features** in the Interactive preview now also hides folder icons.
+- The settings preview highlight on nested rows now starts inside its subpanel instead of covering the tree guide line and list gutter; top-level features keep the full-row highlight.
+- Colour, tag, and icon library rows stay on one line in Russian and other longer locales: the name input shrinks automatically while swatches, colour chips, and remove buttons keep their width.
+- Settings JSON editor: removed the nested dialog-body scroll that scrolled past the end and required extra scrolling back; the highlight layer now matches the textarea scroll extent (including trailing newlines) and re-syncs after format/reset; the tokenizer scans real tokens instead of per-character matching and avoids per-string slices, and parse errors also report line numbers from `line N` messages.
+
+### Changed
+
+- Interactive preview footer demo buttons were removed in favour of the stock-style row menus and hover actions; the preview hint and tip copy describe the new simulator controls.
+
 ## 0.2.0 — 2026-12-18
 
 ### Added

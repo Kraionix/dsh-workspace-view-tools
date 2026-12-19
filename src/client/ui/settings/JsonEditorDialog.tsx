@@ -1,6 +1,6 @@
 /** Raw settings JSON editor with lossless highlight layer, validation, diff, and prune warning. */
 
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
 import type { PluginSettings, WorkspaceMetadata } from '../../../shared/types.ts'
 import {
@@ -31,9 +31,22 @@ export function JsonEditorDialog(props: JsonEditorDialogProps): React.ReactNode 
   const prune = parsed.ok ? predictPrunedReferences(props.workspaces, parsed.settings) : undefined
   const canApply = parsed.ok && diff !== undefined && diff.changedKeys.length > 0
 
+  const syncScroll = (): void => {
+    const textarea = textareaRef.current
+    const pre = preRef.current
+    if (textarea === null || pre === null) return
+    pre.scrollTop = textarea.scrollTop
+    pre.scrollLeft = textarea.scrollLeft
+  }
+
+  // Keep the highlight layer aligned after programmatic text changes (format,
+  // reset, apply) as well as while scrolling; without this the pre keeps its
+  // previous scroll offset when the textarea shrinks back to the top.
+  useLayoutEffect(() => { syncScroll() }, [text])
+
   const format = (): void => {
     const current = parseSettingsJson(text)
-    if (current.ok) setText(formatSettingsJson(current.settings))
+    if (current.ok) { setText(formatSettingsJson(current.settings)); setStatus(undefined) }
     else setStatus(t('settings.jsonCannotFormat'))
   }
   const copy = async (): Promise<void> => {
@@ -94,7 +107,7 @@ export function JsonEditorDialog(props: JsonEditorDialogProps): React.ReactNode 
           <pre ref={preRef} className="wvt-comment-highlight wvt-json-highlight" aria-hidden="true" data-wvt-json-highlight>
             <code>{tokens.map((token, index) => (
               <span key={index} className={'wvt-json-token is-' + token.kind}>{token.text}</span>
-            ))}</code>
+            ))}{text.endsWith('\n') ? '\u200b' : null}</code>
           </pre>
           <textarea
             ref={textareaRef}
@@ -105,14 +118,7 @@ export function JsonEditorDialog(props: JsonEditorDialogProps): React.ReactNode 
             data-wvt-json-textarea
             data-wvt-autofocus
             onChange={(event) => { setText(event.target.value); setStatus(undefined) }}
-            onScroll={() => {
-              const textarea = textareaRef.current
-              const pre = preRef.current
-              if (textarea !== null && pre !== null) {
-                pre.scrollTop = textarea.scrollTop
-                pre.scrollLeft = textarea.scrollLeft
-              }
-            }}
+            onScroll={syncScroll}
           />
         </div>
         {parsed.ok ? (

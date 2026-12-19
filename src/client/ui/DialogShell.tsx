@@ -1,6 +1,6 @@
 /** Shared modal shell: mask, card, header, focus trap, Escape, focus return. */
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { LayoutPort, SurfaceId, SurfaceSize } from '../ports/layout-port.ts'
 import { ResizeGrip, useResizable } from './ResizableSurface.tsx'
@@ -15,6 +15,8 @@ export interface DialogShellProps {
   className?: string
   /** Selector for the control that opened the dialog; re-queried on close. */
   returnFocusSelector?: string
+  /** Allow moving the dialog by dragging its header. */
+  draggable?: boolean
   resizable?: boolean
   surfaceId?: SurfaceId
   layout?: Pick<LayoutPort, 'read' | 'write'>
@@ -43,6 +45,64 @@ export function DialogShell(props: DialogShellProps): React.ReactNode {
   const closeRef = useRef(onClose)
   closeRef.current = onClose
   const resizable = props.resizable === true
+  const draggable = props.draggable !== false
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [dragging, setDragging] = useState(false)
+  const dragCleanup = useRef<(() => void) | undefined>(undefined)
+  useEffect(() => () => {
+    dragCleanup.current?.()
+    dragCleanup.current = undefined
+  }, [])
+  const onHeaderPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (!draggable || event.button !== 0) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target === null || target.closest('button, a, input, textarea, select, [data-wvt-no-drag]') !== null) return
+    const element = dialog.current
+    if (element === null) return
+    event.preventDefault()
+    dragCleanup.current?.()
+    const rect = element.getBoundingClientRect()
+    const startX = event.clientX
+    const startY = event.clientY
+    const pointerId = event.pointerId
+    const startOffset = offset
+    const margin = 8
+    const baseLeft = rect.left - startOffset.x
+    const baseTop = rect.top - startOffset.y
+    const minX = margin - baseLeft
+    const maxX = window.innerWidth - margin - rect.width - baseLeft
+    const minY = margin - baseTop
+    const maxY = window.innerHeight - margin - rect.height - baseTop
+    const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), Math.max(min, max))
+    const onMove = (nativeEvent: Event): void => {
+      const move = nativeEvent as PointerEvent
+      if (pointerId !== undefined && move.pointerId !== undefined && move.pointerId !== pointerId) return
+      move.preventDefault?.()
+      setOffset({
+        x: clamp(startOffset.x + (move.clientX - startX), minX, maxX),
+        y: clamp(startOffset.y + (move.clientY - startY), minY, maxY),
+      })
+    }
+    const onEnd = (nativeEvent: Event): void => {
+      const end = nativeEvent as PointerEvent
+      if (pointerId !== undefined && end.pointerId !== undefined && end.pointerId !== pointerId) return
+      cleanup()
+    }
+    const cleanup = (): void => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onEnd)
+      window.removeEventListener('pointercancel', onEnd)
+      document.body.classList.remove('wvt-overlay-dragging')
+      dragCleanup.current = undefined
+      setDragging(false)
+    }
+    dragCleanup.current = cleanup
+    document.body.classList.add('wvt-overlay-dragging')
+    setDragging(true)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onEnd)
+    window.addEventListener('pointercancel', onEnd)
+  }
   const initial = resizable && props.surfaceId !== undefined ? props.layout?.read(props.surfaceId) : undefined
   const resize = useResizable({
     defaultSize: props.defaultSize ?? { width: 420, height: 320 },
@@ -95,13 +155,16 @@ export function DialogShell(props: DialogShellProps): React.ReactNode {
       <div className="wvt-modal-mask" aria-hidden="true" onClick={onClose} />
       <div
         ref={dialog}
-        className={'wvt-modal' + (props.className === undefined ? '' : ' ' + props.className) + (resizable ? ' is-resizable' : '')}
+        className={'wvt-modal' + (props.className === undefined ? '' : ' ' + props.className) + (resizable ? ' is-resizable' : '') + (dragging ? ' is-dragging' : '')}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        style={resizable ? resize.style : undefined}
+        style={{
+          ...(resizable ? resize.style : {}),
+          ...(offset.x === 0 && offset.y === 0 ? {} : { transform: `translate(${offset.x}px, ${offset.y}px)` }),
+        }}
       >
-        <div className="wvt-modal-header">
+        <div className="wvt-modal-header" data-wvt-drag-handle={draggable ? '' : undefined} onPointerDown={onHeaderPointerDown}>
           <h2 className="wvt-modal-title">{title}</h2>
           <button type="button" className="wvt-modal-close" aria-label={closeLabel} onClick={onClose}>
             <CloseGlyph />

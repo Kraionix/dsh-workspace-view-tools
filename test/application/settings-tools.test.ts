@@ -6,6 +6,7 @@ import {
   diffSettings, formatSettingsJson, parseSettingsJson, parseStateImport, predictPrunedReferences,
 } from '../../src/client/application/settings-json.ts'
 import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
+import { paletteCss } from '../../src/client/ui/styles.ts'
 import { createInitialState } from '../../src/shared/state.ts'
 import type { PluginSettings } from '../../src/shared/types.ts'
 
@@ -21,6 +22,17 @@ test('moveItem reorders without mutating the source array', () => {
   assert.equal(moveItem(source, 1, 1), source)
 })
 
+
+test('palette CSS keys the dark palette off the resolved DSH body theme attribute', () => {
+  const css = paletteCss(DEFAULT_SETTINGS.palette)
+  assert.ok(css.includes('--wvt-color-rose: #871459;'))
+  assert.ok(css.includes('--wvt-color-rose: #e57db1;'))
+  assert.ok(css.includes('body[data-ds-dark-theme] {'), 'dark tokens follow the resolved DSH theme attribute')
+  assert.equal(css.includes('data-ds-theme-source'), false, 'the preference attribute must not gate folder colours')
+  assert.equal(css.includes('prefers-color-scheme'), false, 'no media-query fallback shadows system theme resolution')
+  assert.equal(paletteCss([]), '')
+})
+
 test('json highlight tokenizer is lossless and classifies keys, values, and punctuation', () => {
   const sample = '{\n  "key": "value",\n  "n": -12.5e2,\n  "ok": true,\n  "none": null\n}\n'
   const tokens = tokenizeJson(sample)
@@ -31,6 +43,15 @@ test('json highlight tokenizer is lossless and classifies keys, values, and punc
   assert.ok(tokens.some(token => token.kind === 'literal' && token.text === 'true'))
   assert.ok(tokens.some(token => token.kind === 'plain' && token.text.includes('{')))
   assert.equal(jsonTokensText(tokenizeJson('broken "text')), 'broken "text')
+  const spaced = tokenizeJson('  "key"  :  "value" , "other": [1, 2.5, -3e4] ')
+  assert.equal(jsonTokensText(spaced), '  "key"  :  "value" , "other": [1, 2.5, -3e4] ')
+  assert.ok(spaced.some(token => token.kind === 'key' && token.text === '"key"'))
+  assert.ok(spaced.some(token => token.kind === 'key' && token.text === '"other"'))
+  assert.ok(spaced.filter(token => token.kind === 'plain').every(token => token.text.length > 1))
+  const long = '{\n' + Array.from({ length: 400 }, (_, index) => '  "key' + index + '": "value ' + index + '"').join(',\n') + '\n}'
+  const longTokens = tokenizeJson(long)
+  assert.equal(jsonTokensText(longTokens), long)
+  assert.ok(longTokens.length < 3000, 'tokenizer merges plain runs instead of emitting one token per character')
 })
 
 test('settings JSON parsing validates schema, formats losslessly, and diffs fields', () => {

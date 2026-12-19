@@ -24,6 +24,8 @@ export interface PreviewSubagent extends PreviewNode {
 export interface PreviewSession extends PreviewNode {
   readonly subagents: readonly PreviewSubagent[]
   readonly time: string
+  /** Preview-only Session pin (the stock sidebar pin, independent of Workspace pins). */
+  readonly pinned: boolean
 }
 
 export interface PreviewWorkspace {
@@ -55,9 +57,14 @@ export const PREVIEW_STATUS_CYCLE: readonly PreviewSessionState[] = ['ongoing', 
 
 function session(
   id: string, titleKey: string, state: PreviewSessionState, time: string,
-  options: { subagents?: readonly PreviewSubagent[]; archived?: boolean } = {},
-): { id: string; titleKey: string; state: PreviewSessionState; time: string; subagents: readonly PreviewSubagent[]; archived: boolean } {
-  return { id, titleKey, state, time, subagents: options.subagents ?? [], archived: options.archived ?? false }
+  options: { subagents?: readonly PreviewSubagent[]; archived?: boolean; pinned?: boolean } = {},
+): { id: string; titleKey: string; state: PreviewSessionState; time: string; subagents: readonly PreviewSubagent[]; archived: boolean; pinned: boolean } {
+  return {
+    id, titleKey, state, time,
+    subagents: options.subagents ?? [],
+    archived: options.archived ?? false,
+    pinned: options.pinned ?? false,
+  }
 }
 
 function subagent(id: string, title: string, state: PreviewSessionState, children: readonly PreviewSubagent[] = []): PreviewSubagent {
@@ -85,6 +92,7 @@ export function createPreviewFixture(t: Translate): PreviewFixture {
       state: entry.state,
       subagents: entry.subagents,
       archived: entry.archived,
+      pinned: entry.pinned,
       time: entry.time,
     })),
   })
@@ -260,6 +268,7 @@ export function allPreviewFeaturesOff(settings: PluginSettings): PluginSettings 
     folderIconColor: false,
     featureTags: false,
     featureComments: false,
+    featureFolderIcons: false,
     commentMarkdown: false,
   }
 }
@@ -267,14 +276,17 @@ export function allPreviewFeaturesOff(settings: PluginSettings): PluginSettings 
 export function updatePreviewWorkspace(
   fixture: PreviewFixture,
   workspaceId: string,
-  patch: Partial<Pick<PreviewWorkspace, 'pinned' | 'colorId' | 'tagId' | 'iconId' | 'note'>>,
+  patch: Partial<Pick<PreviewWorkspace, 'title' | 'pinned' | 'colorId' | 'tagId' | 'iconId' | 'note'>>,
 ): PreviewFixture {
   return {
     workspaces: fixture.workspaces.map(workspace => workspace.id === workspaceId ? { ...workspace, ...patch } : workspace),
   }
 }
 
-export type PreviewNodePatch = Partial<Pick<PreviewNode, 'state' | 'archived'>>
+export type PreviewNodePatch = Partial<Pick<PreviewNode, 'state' | 'archived' | 'title'>>
+export interface PreviewSessionPatch extends PreviewNodePatch {
+  readonly pinned?: boolean
+}
 
 export interface PreviewSessionLocation {
   readonly workspaceId: string
@@ -313,17 +325,18 @@ export function updatePreviewSession(
   fixture: PreviewFixture,
   workspaceId: string,
   sessionId: string,
-  patch: PreviewNodePatch,
+  patch: PreviewSessionPatch,
 ): PreviewFixture {
+  const { pinned, ...nodePatch } = patch
   return {
     workspaces: fixture.workspaces.map(workspace => workspace.id !== workspaceId
       ? workspace
       : {
           ...workspace,
           sessions: workspace.sessions.map((entry) => {
-            const subagents = updateSubagentTree(entry.subagents, sessionId, patch)
+            const subagents = updateSubagentTree(entry.subagents, sessionId, nodePatch)
             return entry.id === sessionId
-              ? { ...entry, ...patch, subagents }
+              ? { ...entry, ...nodePatch, ...(pinned === undefined ? {} : { pinned }), subagents }
               : { ...entry, subagents }
           }),
         }),
@@ -355,4 +368,136 @@ export function markPreviewSessionRead(fixture: PreviewFixture, sessionId: strin
   const target = findPreviewSession(fixture, sessionId)
   if (target === undefined || (target.node.state !== 'done' && target.node.state !== 'error')) return fixture
   return updatePreviewSession(fixture, target.workspaceId, sessionId, { state: 'idle' })
+}
+/** Return a unique display title by appending a counter to an occupied base name. */
+export function uniquePreviewTitle(titles: readonly string[], base: string): string {
+  const taken = new Set(titles)
+  if (!taken.has(base)) return base
+  let index = 2
+  while (taken.has(base + ' ' + index)) index += 1
+  return base + ' ' + index
+}
+
+function allPreviewSessionIds(fixture: PreviewFixture): Set<string> {
+  const ids = new Set<string>()
+  const collectSubagents = (nodes: readonly PreviewSubagent[]): void => {
+    for (const node of nodes) {
+      ids.add(node.id)
+      collectSubagents(node.children)
+    }
+  }
+  for (const workspace of fixture.workspaces) {
+    for (const entry of workspace.sessions) {
+      ids.add(entry.id)
+      collectSubagents(entry.subagents)
+    }
+  }
+  return ids
+}
+
+/** Add a fresh synthetic top-level Workspace at the end of the fixture. */
+export function addPreviewWorkspace(
+  fixture: PreviewFixture,
+  title: string,
+  path?: string,
+): { fixture: PreviewFixture; workspaceId: string } {
+  const takenIds = new Set(fixture.workspaces.map(workspace => workspace.id))
+  const takenPaths = new Set(fixture.workspaces.map(workspace => workspace.path))
+  let index = 1
+  while (takenIds.has('ws-custom-' + index)) index += 1
+  const id = 'ws-custom-' + index
+  let candidatePath = path ?? '/workspace/custom-' + index
+  let pathIndex = index
+  while (takenPaths.has(candidatePath)) {
+    pathIndex += 1
+    candidatePath = '/workspace/custom-' + pathIndex
+  }
+  const workspace: PreviewWorkspace = {
+    id,
+    title,
+    path: candidatePath,
+    pinned: false,
+    sessions: [],
+  }
+  return { fixture: { workspaces: [...fixture.workspaces, workspace] }, workspaceId: id }
+}
+
+/** Add one idle top-level Session to an existing synthetic Workspace. */
+export function addPreviewSession(
+  fixture: PreviewFixture,
+  workspaceId: string,
+  title: string,
+  time = 'now',
+): { fixture: PreviewFixture; sessionId: string | undefined } {
+  const workspace = fixture.workspaces.find(entry => entry.id === workspaceId)
+  if (workspace === undefined) return { fixture, sessionId: undefined }
+  const taken = allPreviewSessionIds(fixture)
+  let index = 1
+  while (taken.has('s-custom-' + index)) index += 1
+  const sessionId = 's-custom-' + index
+  const entry: PreviewSession = {
+    id: sessionId,
+    title,
+    state: 'idle',
+    archived: false,
+    pinned: false,
+    subagents: [],
+    time,
+  }
+  return {
+    fixture: {
+      workspaces: fixture.workspaces.map(candidate => candidate.id === workspaceId
+        ? { ...candidate, sessions: [...candidate.sessions, entry] }
+        : candidate),
+    },
+    sessionId,
+  }
+}
+
+export function renamePreviewWorkspace(fixture: PreviewFixture, workspaceId: string, title: string): PreviewFixture {
+  if (title.trim() === '' || fixture.workspaces.every(workspace => workspace.id !== workspaceId)) return fixture
+  return updatePreviewWorkspace(fixture, workspaceId, { title })
+}
+
+export function renamePreviewSession(
+  fixture: PreviewFixture,
+  workspaceId: string,
+  sessionId: string,
+  title: string,
+): PreviewFixture {
+  if (title.trim() === '') return fixture
+  const target = findPreviewSession(fixture, sessionId)
+  if (target === undefined || target.workspaceId !== workspaceId) return fixture
+  return updatePreviewSession(fixture, workspaceId, sessionId, { title })
+}
+
+/** Toggle a preview-only Session pin; archived Sessions do not pin. */
+export function togglePreviewSessionPin(fixture: PreviewFixture, workspaceId: string, sessionId: string): PreviewFixture {
+  const workspace = fixture.workspaces.find(entry => entry.id === workspaceId)
+  const entry = workspace?.sessions.find(candidate => candidate.id === sessionId)
+  if (workspace === undefined || entry === undefined || entry.archived) return fixture
+  return updatePreviewSession(fixture, workspaceId, sessionId, { pinned: !entry.pinned })
+}
+
+export function deletePreviewWorkspace(fixture: PreviewFixture, workspaceId: string): PreviewFixture {
+  if (fixture.workspaces.every(workspace => workspace.id !== workspaceId)) return fixture
+  return { workspaces: fixture.workspaces.filter(workspace => workspace.id !== workspaceId) }
+}
+
+/** Archive every Session in one Workspace, nested subagent Sessions included. */
+export function archiveAllPreviewSessions(fixture: PreviewFixture, workspaceId: string): PreviewFixture {
+  const archiveSubagents = (nodes: readonly PreviewSubagent[]): readonly PreviewSubagent[] =>
+    nodes.map(node => ({ ...node, archived: true, children: archiveSubagents(node.children) }))
+  return {
+    workspaces: fixture.workspaces.map(workspace => workspace.id !== workspaceId
+      ? workspace
+      : {
+          ...workspace,
+          sessions: workspace.sessions.map(entry => ({
+            ...entry,
+            archived: true,
+            subagents: archiveSubagents(entry.subagents),
+          })),
+        }),
+  }
 }

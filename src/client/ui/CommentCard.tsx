@@ -61,7 +61,7 @@ export function CommentCard(props: CommentCardProps): React.ReactNode {
         props.onEdit?.()
       }}
     >
-      <div className="wvt-comment-card-head">
+      <div className="wvt-comment-card-head" data-wvt-drag-handle={props.preview === true ? undefined : ''}>
         <span className="wvt-comment-card-title">{t('note.title')}</span>
         <button
           type="button"

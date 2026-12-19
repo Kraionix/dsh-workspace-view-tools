@@ -89,6 +89,7 @@ test('settings page groups features, follows one docked preview without grey out
     const sessions = preview.querySelectorAll('[data-wvt-session]').length
     assert.ok(sessions >= 1 && sessions <= 3, preview.getAttribute('data-wvt-preview') + ' has ' + sessions + ' preview sessions')
   }
+  assert.equal(host.querySelectorAll('.wvt-preview-frame [data-wvt-session-menu], .wvt-preview-frame [data-wvt-session-archive], .wvt-preview-frame [data-wvt-new-session], .wvt-preview-frame [data-wvt-add-workspace]').length, 0, 'compact settings previews never gain interactive workspace controls')
   const sidebarStage = host.querySelector<HTMLElement>('[data-wvt-preview-stage="settings"]')!
   assert.equal(sidebarStage.getAttribute('data-preview-focus'), 'pins')
   assert.ok(sidebarStage.querySelector('[data-wvt-preview="pins"] .wvt-wp') !== null)
@@ -518,6 +519,7 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   assert.equal(preview.getAttribute('data-disabled'), 'true')
   assert.equal(disable.getAttribute('aria-pressed'), 'true')
   assert.equal(preview.querySelectorAll('[data-wvt-slot], [data-wvt-workspace-menu], [data-wvt-color], [data-wvt-color-title]').length, 0)
+  assert.equal(preview.querySelectorAll('[data-wvt-icon]').length, 0, 'all features off hides folder icons too')
   assert.ok(preview.querySelector('[data-wvt-workspace="ws-design"] [data-wvt-row]') !== null)
   disable.click()
   await wait()
@@ -593,16 +595,122 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   assert.ok(sessionRow !== null)
   sessionRow.click()
   await wait()
-  const cycle = preview.querySelector<HTMLButtonElement>('[data-wvt-preview-cycle-status]')
-  assert.ok(cycle !== null)
-  cycle.click()
+  assert.equal(preview.querySelector('[data-wvt-preview-cycle-status]'), null, 'footer cycle button is gone')
+  assert.equal(preview.querySelector('[data-wvt-preview-toggle-archive]'), null, 'footer archive button is gone')
+  assert.ok(preview.querySelector('[data-wvt-session-archive="s-polish"]') !== null, 'hover archive action exists')
+
+  const openSessionMenu = async (sessionId: string): Promise<HTMLElement> => {
+    const button = preview.querySelector<HTMLButtonElement>(`[data-wvt-session-menu="session:${sessionId}"]`)
+    assert.ok(button !== null)
+    button.click()
+    await wait()
+    const surface = document.querySelector<HTMLElement>('.wvt-popover[role="menu"][aria-label="preview.sessionActions"]')
+    assert.ok(surface !== null)
+    return surface
+  }
+  const sessionAction = (surface: HTMLElement, action: string): HTMLButtonElement => {
+    const button = surface.querySelector<HTMLButtonElement>(`[data-wvt-session-action="${action}"]`)
+    assert.ok(button !== null)
+    return button
+  }
+  let sessionMenu = await openSessionMenu('s-polish')
+  sessionAction(sessionMenu, 'cycle-status').click()
   await wait()
   assert.equal(preview.querySelector('[data-wvt-session="s-polish"]')?.getAttribute('data-state'), 'warning')
-  const archive = preview.querySelector<HTMLButtonElement>('[data-wvt-preview-toggle-archive]')
-  assert.ok(archive !== null)
-  archive.click()
+
+  sessionMenu = await openSessionMenu('s-polish')
+  sessionAction(sessionMenu, 'pin').click()
+  await wait()
+  assert.ok(preview.querySelector('[data-wvt-session-pin="s-polish"]') !== null)
+  assert.equal(document.querySelector('.wvt-popover[aria-label="preview.sessionActions"]'), null)
+
+  sessionMenu = await openSessionMenu('s-polish')
+  sessionAction(sessionMenu, 'rename').click()
+  await wait()
+  const renameSessionDialog = document.querySelector<HTMLElement>('.wvt-preview-prompt')!
+  assert.ok(renameSessionDialog !== null)
+  const renameSessionInput = renameSessionDialog.querySelector<HTMLInputElement>('.wvt-preview-prompt-input')!
+  const inputSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!
+  inputSetter.call(renameSessionInput, 'Polish renamed')
+  renameSessionInput.dispatchEvent(new window.Event('input', { bubbles: true }))
+  await wait()
+  buttons(renameSessionDialog, 'preview.rename')[0]!.click()
+  await wait()
+  assert.match(preview.querySelector('[data-wvt-session="s-polish"]')?.textContent ?? '', /Polish renamed/)
+
+  sessionMenu = await openSessionMenu('s-polish')
+  sessionAction(sessionMenu, 'archive').click()
   await wait()
   assert.ok(preview.querySelector('[data-wvt-session="s-polish"]')?.classList.contains('is-archived'))
+  const unarchiveButton = preview.querySelector<HTMLButtonElement>('[data-wvt-session="s-polish"] [data-wvt-session-archive="s-polish"]')
+  assert.ok(unarchiveButton !== null)
+  assert.equal(unarchiveButton.getAttribute('aria-label'), 'preview.unarchiveSession')
+  unarchiveButton.click()
+  await wait()
+  assert.equal(preview.querySelector('[data-wvt-session="s-polish"]')?.classList.contains('is-archived'), false)
+  preview.querySelector<HTMLButtonElement>('[data-wvt-session="s-polish"] [data-wvt-session-archive="s-polish"]')?.click()
+  await wait()
+  assert.ok(preview.querySelector('[data-wvt-session="s-polish"]')?.classList.contains('is-archived'))
+
+  const newSessionButton = preview.querySelector<HTMLButtonElement>('[data-wvt-new-session="ws-design"]')
+  assert.ok(newSessionButton !== null)
+  const designSessionsBefore = preview.querySelectorAll('[data-wvt-workspace="ws-design"] [data-wvt-session]').length
+  newSessionButton.click()
+  await wait()
+  assert.equal(preview.querySelectorAll('[data-wvt-workspace="ws-design"] [data-wvt-session]').length, designSessionsBefore + 1)
+  assert.ok(preview.querySelector('[data-wvt-session="s-custom-1"]')?.classList.contains('is-selected'))
+  assert.match(preview.querySelector('[data-wvt-session="s-custom-1"]')?.textContent ?? '', /preview\.newSession/)
+
+  const openWorkspaceMenu = async (workspaceId: string): Promise<HTMLElement> => {
+    preview.querySelector<HTMLButtonElement>(`[data-wvt-workspace-menu="${workspaceId}"]`)!.click()
+    await wait()
+    const surface = document.querySelector<HTMLElement>('.wvt-popover[role="menu"][aria-label="preview.actions"]')
+    assert.ok(surface !== null)
+    return surface
+  }
+  let workspaceMenu = await openWorkspaceMenu('ws-design')
+  workspaceMenu.querySelector<HTMLButtonElement>('[data-wvt-workspace-action="rename"]')!.click()
+  await wait()
+  const renameWorkspaceDialog = document.querySelector<HTMLElement>('.wvt-preview-prompt')!
+  assert.ok(renameWorkspaceDialog !== null)
+  const renameWorkspaceInput = renameWorkspaceDialog.querySelector<HTMLInputElement>('.wvt-preview-prompt-input')!
+  inputSetter.call(renameWorkspaceInput, 'Design Lab')
+  renameWorkspaceInput.dispatchEvent(new window.Event('input', { bubbles: true }))
+  await wait()
+  buttons(renameWorkspaceDialog, 'preview.rename')[0]!.click()
+  await wait()
+  assert.equal(preview.querySelector('[data-wvt-workspace="ws-design"] .wvt-wp-title')?.textContent, 'Design Lab')
+
+  workspaceMenu = await openWorkspaceMenu('ws-design')
+  workspaceMenu.querySelector<HTMLButtonElement>('[data-wvt-workspace-action="archive-all"]')!.click()
+  await wait()
+  const designSessions = [...preview.querySelectorAll<HTMLElement>('[data-wvt-workspace="ws-design"] [data-wvt-session]')]
+  assert.ok(designSessions.length >= 3)
+  for (const row of designSessions) assert.ok(row.classList.contains('is-archived'), 'archive all sessions archives every row')
+
+  const addWorkspace = preview.querySelector<HTMLButtonElement>('[data-wvt-add-workspace]')
+  assert.ok(addWorkspace !== null)
+  addWorkspace.click()
+  await wait()
+  assert.ok(preview.querySelector('[data-wvt-workspace="ws-custom-1"]') !== null)
+  assert.ok(preview.querySelector('[data-wvt-workspace="ws-custom-1"] [data-wvt-row]')?.classList.contains('is-selected'))
+  assert.match(preview.querySelector('[data-wvt-workspace="ws-custom-1"] .wvt-wp-title')?.textContent ?? '', /preview\.newWorkspace/)
+  workspaceMenu = await openWorkspaceMenu('ws-custom-1')
+  assert.equal(workspaceMenu.querySelector<HTMLButtonElement>('[data-wvt-workspace-action="archive-all"]')?.disabled, true, 'empty workspace cannot archive all')
+  document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await wait()
+  preview.querySelector<HTMLButtonElement>('[data-wvt-new-session="ws-custom-1"]')!.click()
+  await wait()
+  assert.equal(preview.querySelectorAll('[data-wvt-workspace="ws-custom-1"] [data-wvt-session]').length, 1)
+  workspaceMenu = await openWorkspaceMenu('ws-custom-1')
+  workspaceMenu.querySelector<HTMLButtonElement>('[data-wvt-workspace-action="delete"]')!.click()
+  await wait()
+  const deleteDialog = document.querySelector<HTMLElement>('.wvt-preview-prompt')!
+  assert.ok(deleteDialog !== null)
+  buttons(deleteDialog, 'preview.deleteWorkspace')[0]!.click()
+  await wait()
+  assert.equal(preview.querySelector('[data-wvt-workspace="ws-custom-1"]'), null)
+
   viewMenu = await openViewMenu()
   viewMenu.querySelector<HTMLButtonElement>('[data-wvt-preview-archived-filter="default"]')?.click()
   await wait()

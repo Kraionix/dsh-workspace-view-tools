@@ -15,8 +15,11 @@ import type { PreviewModel, PreviewSession } from '../../application/preview-mod
 import { CommentCard } from '../CommentCard.tsx'
 import { StateDot } from '../stock/StateDot.tsx'
 import {
-  ChevronRightIcon, FolderCloseIcon, FolderOpenIcon, MoreIcon, ProjectAddIcon, SearchIcon, SlidersIcon,
+  ArchiveIcon, ChevronRightIcon, FolderCloseIcon, FolderOpenIcon, MoreIcon, NewChatIcon, ProjectAddIcon,
+  SearchIcon, SlidersIcon, UnarchiveIcon,
 } from '../stock/workspace-icons.tsx'
+import { PinIcon } from '../stock/pin.tsx'
+import { Tooltip } from '../stock/Tooltip.tsx'
 import { WORKSPACE_VIEW_METRICS as M } from './metrics.ts'
 import { RowActionWidgets, RowRestingWidgets } from './row-widgets.tsx'
 import { FolderIconGlyph } from '../FolderIconGlyph.tsx'
@@ -43,6 +46,14 @@ export interface WorkspacePreviewProps {
   readonly viewOptionsLabel?: string
   readonly collapsedIds?: ReadonlySet<string>
   readonly onToggleCollapse?: (workspaceId: string) => void
+  /** Interactive preview only: open the stock-style Session options menu. */
+  readonly onOpenSessionMenu?: (workspaceId: string, sessionId: string, anchor: HTMLElement) => void
+  /** Interactive preview only: toggle archived state from the Session hover action. */
+  readonly onToggleSessionArchive?: (workspaceId: string, sessionId: string) => void
+  /** Interactive preview only: create a new Session in a Workspace. */
+  readonly onNewSession?: (workspaceId: string) => void
+  /** Interactive preview only: create a new Workspace from the header add button. */
+  readonly onAddWorkspace?: () => void
 }
 
 const METRICS_STYLE = {
@@ -80,17 +91,94 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
 
   const policy = viewPolicy(model.tree.view.groupBy)
 
+  const sessionActionsEnabled = interactive && props.menuEnabled !== false
+  const hasSessionActions = sessionActionsEnabled
+    && (props.onOpenSessionMenu !== undefined || props.onToggleSessionArchive !== undefined)
+
+  function renderSessionActions(workspaceId: string, session: PreviewSession, menuOpen: boolean): React.ReactNode {
+    if (!hasSessionActions) return null
+    const archivedLabel = t(session.archived ? 'preview.unarchiveSession' : 'preview.archiveSession')
+    return (
+      <span className="wvt-wp-session-actions" onClick={(event) => { event.stopPropagation() }}>
+        {props.onToggleSessionArchive === undefined
+          ? null
+          : (
+              <Tooltip label={archivedLabel}>
+                <button
+                  type="button"
+                  className="wvt-wp-session-icon"
+                  data-wvt-session-archive={session.id}
+                  aria-label={archivedLabel}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    props.onToggleSessionArchive?.(workspaceId, session.id)
+                  }}
+                >
+                  {session.archived ? <UnarchiveIcon size={14} /> : <ArchiveIcon size={14} />}
+                </button>
+              </Tooltip>
+            )}
+        {props.onOpenSessionMenu === undefined
+          ? null
+          : (
+              <button
+                type="button"
+                className="wvt-wp-menu-button wvt-wp-session-menu-button"
+                data-wvt-session-menu={`session:${session.id}`}
+                aria-label={t('preview.sessionActions', { title: session.title })}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  props.onOpenSessionMenu?.(workspaceId, session.id, event.currentTarget)
+                }}
+              >
+                <MoreIcon size={14} />
+              </button>
+            )}
+      </span>
+    )
+  }
+
+  function renderSessionRest(session: PreviewSession): React.ReactNode {
+    return (
+      <span className="wvt-wp-session-rest">
+        <span className="wvt-wp-session-time">{model.sessionTimes.get(session.id) ?? session.time}</span>
+        {session.pinned
+          ? (
+              <span
+                className="wvt-wp-session-pin"
+                data-wvt-session-pin={session.id}
+                role="img"
+                aria-label={t('preview.pinnedSession')}
+                title={t('preview.pinnedSession')}
+              >
+                <PinIcon filled size={12} />
+              </span>
+            )
+          : null}
+      </span>
+    )
+  }
+
   function renderSession(workspace: WorkspaceRecord, row: RowModel, session: PreviewSession): React.ReactNode {
     const visible = archivedFilter === 'show' || archivedFilter === 'only' ? true : !session.archived
     if (!visible) return null
     if (archivedFilter === 'only' && !session.archived) return null
     const state = sessionState(model, session)
     const selected = selectedId === `session:${session.id}`
+    const menuOpen = props.menuOpenId === `session:${session.id}`
     const style = { '--wvt-wp-indent': `${row.depth * M.indent}px` } as CSSProperties
     return (
       <div
         key={session.id}
-        className={'wvt-wp-row wvt-wp-session-row' + (selected ? ' is-selected' : '') + (session.archived ? ' is-archived' : '')}
+        className={'wvt-wp-row wvt-wp-session-row'
+          + (hasSessionActions ? ' wvt-wp-has-actions' : '')
+          + (selected ? ' is-selected' : '')
+          + (menuOpen ? ' is-menu-open' : '')
+          + (session.archived ? ' is-archived' : '')}
         style={style}
         data-row-key={`session:${session.id}`}
         data-wvt-session={session.id}
@@ -104,7 +192,8 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
           {state === 'idle' ? null : <StateDot state={state} />}
         </span>
         <span className="wvt-wp-session-title">{session.title}</span>
-        <span className="wvt-wp-session-rest">{model.sessionTimes.get(session.id) ?? session.time}</span>
+        {renderSessionRest(session)}
+        {renderSessionActions(workspace.workspaceId, session, menuOpen)}
       </div>
     )
   }
@@ -124,8 +213,9 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
     const collapsed = props.collapsedIds?.has(workspace.workspaceId) === true
     const collapsible = props.onToggleCollapse !== undefined
     const hasMenu = interactive && props.menuEnabled !== false && props.onOpenMenu !== undefined
+    const hasNewSession = interactive && props.menuEnabled !== false && props.onNewSession !== undefined
     const previewActions = props.previewActions === true
-    const hasRowActions = hasMenu || previewActions
+    const hasRowActions = hasMenu || hasNewSession || previewActions
     const style = {
       '--wvt-wp-indent': `${row.depth * M.indent}px`,
     } as CSSProperties
@@ -198,6 +288,7 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                           data-wvt-workspace-menu={row.id}
                           aria-label={t('preview.actions')}
                           aria-haspopup="menu"
+                          aria-expanded={menuOpen}
                           onClick={(event) => {
                             event.preventDefault()
                             event.stopPropagation()
@@ -205,6 +296,23 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                           }}
                         >
                           <MoreIcon size={14} />
+                        </button>
+                      )
+                    : null}
+                  {hasNewSession
+                    ? (
+                        <button
+                          type="button"
+                          className="wvt-wp-menu-button wvt-wp-new-session"
+                          data-wvt-new-session={workspace.workspaceId}
+                          aria-label={t('preview.newSessionIn', { title: row.title })}
+                          onClick={(event) => {
+                            event.preventDefault()
+                            event.stopPropagation()
+                            props.onNewSession?.(workspace.workspaceId)
+                          }}
+                        >
+                          <NewChatIcon size={14} />
                         </button>
                       )
                     : null}
@@ -239,7 +347,9 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                 {policy.nest && orderedChildren.length > 0
                   ? <div role="group">{orderedChildren.map(child => renderWorkspace(child))}</div>
                   : null}
-                {source.sessions.map(session => renderSession(workspace, row, session))}
+                {[...source.sessions]
+                  .sort((left, right) => Number(right.pinned) - Number(left.pinned))
+                  .map(session => renderSession(workspace, row, session))}
               </>
             )}
       </div>
@@ -291,20 +401,41 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                         <SlidersIcon size={16} />
                       </button>
                     )}
-                <span className="wvt-wp-head-button" aria-hidden="true"><ProjectAddIcon size={16} /></span>
+                {props.onAddWorkspace === undefined
+                  ? <span className="wvt-wp-head-button" aria-hidden="true"><ProjectAddIcon size={16} /></span>
+                  : (
+                      <button
+                        type="button"
+                        className="wvt-wp-head-button wvt-wp-head-button-action"
+                        data-wvt-add-workspace
+                        aria-label={t('preview.addWorkspace')}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          event.stopPropagation()
+                          props.onAddWorkspace?.()
+                        }}
+                      >
+                        <ProjectAddIcon size={16} />
+                      </button>
+                    )}
               </span>
             </div>
           )
         : null}
       <div className="wvt-wp-body" role={flat ? 'list' : 'tree'}>
         {flat
-          ? flatSessions.map(({ session }) => {
+          ? flatSessions.map(({ workspace, session }) => {
               const selected = selectedId === `session:${session.id}`
               const state = sessionState(model, session)
+              const menuOpen = props.menuOpenId === `session:${session.id}`
               return (
                 <div
                   key={session.id}
-                  className={'wvt-wp-row wvt-wp-session-row wvt-wp-flat-session-row' + (selected ? ' is-selected' : '') + (session.archived ? ' is-archived' : '')}
+                  className={'wvt-wp-row wvt-wp-session-row wvt-wp-flat-session-row'
+                    + (hasSessionActions ? ' wvt-wp-has-actions' : '')
+                    + (selected ? ' is-selected' : '')
+                    + (menuOpen ? ' is-menu-open' : '')
+                    + (session.archived ? ' is-archived' : '')}
                   data-row-key={`session:${session.id}`}
                   data-wvt-session={session.id}
                   data-state={state}
@@ -317,7 +448,8 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                     {state === 'idle' ? null : <StateDot state={state} />}
                   </span>
                   <span className="wvt-wp-session-title">{session.title}</span>
-                  <span className="wvt-wp-session-rest">{model.sessionTimes.get(session.id) ?? session.time}</span>
+                  {renderSessionRest(session)}
+                  {renderSessionActions(workspace.id, session, menuOpen)}
                 </div>
               )
             })

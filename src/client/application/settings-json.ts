@@ -19,8 +19,10 @@ export function parseSettingsJson(text: string): SettingsJsonParse {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     const position = /position (\d+)/.exec(message)
+    const lineMatch = /line (\d+)/.exec(message)
     let line: number | undefined
     if (position !== null) line = text.slice(0, Number(position[1])).split('\n').length
+    else if (lineMatch !== null) line = Math.max(1, Number(lineMatch[1]))
     return { ok: false, parseError: true, message, ...(line === undefined ? {} : { line }), issues: [] }
   }
   const result = parseSettingsStrict(raw)

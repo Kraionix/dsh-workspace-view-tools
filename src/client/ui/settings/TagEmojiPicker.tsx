@@ -44,7 +44,20 @@ export function TagEmojiPicker(props: { anchor: AnchorInput; t: Translate; onPic
   }
 
   return (
-    <div ref={position.ref} className="wvt-emoji-pop" role="dialog" aria-label={props.t('settings.emoji')} style={position.style}>
+    <div
+      ref={position.ref}
+      className={'wvt-emoji-pop' + (position.dragging ? ' is-dragging' : '')}
+      role="dialog"
+      aria-label={props.t('settings.emoji')}
+      style={position.style}
+      data-wvt-drag-handle=""
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        const target = event.target instanceof Element ? event.target : null
+        if (target === null || target.closest('button, input, textarea, select') !== null) return
+        position.startDrag(event)
+      }}
+    >
       <div className="wvt-emoji-grid">
         {EMOJI.map(emoji => (
           <button

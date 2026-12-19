@@ -3,9 +3,11 @@ import { test } from 'node:test'
 import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
 import type { Translate } from '../../src/shared/i18n.ts'
 import {
-  allPreviewFeaturesOff, buildPreviewModel, createPreviewFixture, cyclePreviewSessionState,
-  filterPreviewFixture, findPreviewSession, markPreviewSessionRead, togglePreviewPin,
-  togglePreviewSessionArchive, updatePreviewWorkspace,
+  addPreviewSession, addPreviewWorkspace, allPreviewFeaturesOff, archiveAllPreviewSessions,
+  buildPreviewModel, createPreviewFixture, cyclePreviewSessionState, deletePreviewWorkspace,
+  filterPreviewFixture, findPreviewSession, markPreviewSessionRead, renamePreviewSession,
+  renamePreviewWorkspace, togglePreviewPin, togglePreviewSessionArchive, togglePreviewSessionPin,
+  uniquePreviewTitle, updatePreviewWorkspace,
 } from '../../src/client/application/preview-model.ts'
 import { buildScenarioModel, PREVIEW_SCENARIOS, type FeaturePreviewId } from '../../src/client/application/preview-scenarios.ts'
 
@@ -31,6 +33,8 @@ test('preview projection uses production settings, pins, backgrounds, and archiv
   const disabled = buildPreviewModel(fixture, allPreviewFeaturesOff(DEFAULT_SETTINGS), 'show')
   assert.equal(disabled.projection.rows.get('ws-design')?.colorId, undefined)
   assert.equal(disabled.projection.rows.get('ws-design')?.tagId, undefined)
+  assert.equal(disabled.projection.rows.get('ws-design')?.iconId, undefined)
+  assert.equal(disabled.projection.rows.get('ws-design')?.iconKey, undefined)
   assert.equal(disabled.projection.rows.get('ws-design')?.note, undefined)
   assert.equal(disabled.projection.rows.get('ws-design')?.status, undefined)
   assert.equal(disabled.projection.rows.get('ws-research')?.pinned, false)
@@ -89,6 +93,41 @@ test('preview controller helpers mutate only the local fixture', () => {
   const filtered = filterPreviewFixture(fixture, ['ws-design'], ['s-polish'])
   assert.equal(filtered.workspaces.length, 1)
   assert.deepEqual(filtered.workspaces[0]?.sessions.map(session => session.id), ['s-polish'])
+})
+
+
+test('preview simulator helpers rename, pin, create, archive, and delete locally', () => {
+  const fixture = createPreviewFixture(t)
+  assert.equal(fixture.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions[0]?.pinned, false)
+  const renamed = renamePreviewWorkspace(fixture, 'ws-design', 'Design Lab')
+  assert.equal(renamed.workspaces.find(workspace => workspace.id === 'ws-design')?.title, 'Design Lab')
+  assert.equal(renamePreviewWorkspace(fixture, 'ws-design', '   '), fixture)
+  const renamedSession = renamePreviewSession(fixture, 'ws-design', 's-polish', 'Polish renamed')
+  assert.equal(renamedSession.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions[0]?.title, 'Polish renamed')
+  const pinned = togglePreviewSessionPin(fixture, 'ws-design', 's-polish')
+  assert.equal(pinned.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions[0]?.pinned, true)
+  assert.equal(fixture.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions[0]?.pinned, false)
+  const archived = togglePreviewSessionArchive(fixture, 'ws-design', 's-polish')
+  assert.equal(togglePreviewSessionPin(archived, 'ws-design', 's-polish'), archived, 'archived Sessions do not pin')
+  const created = addPreviewWorkspace(fixture, 'New workspace')
+  assert.equal(created.workspaceId, 'ws-custom-1')
+  assert.equal(created.fixture.workspaces.at(-1)?.title, 'New workspace')
+  const again = addPreviewWorkspace(created.fixture, 'Second workspace')
+  assert.equal(again.workspaceId, 'ws-custom-2')
+  const added = addPreviewSession(created.fixture, created.workspaceId, 'New session')
+  assert.equal(added.sessionId, 's-custom-1')
+  assert.equal(added.fixture.workspaces.at(-1)?.sessions[0]?.title, 'New session')
+  assert.equal(added.fixture.workspaces.find(workspace => workspace.id === 'ws-design')?.sessions[0]?.title, fixture.workspaces[1]?.sessions[0]?.title)
+  const allArchived = archiveAllPreviewSessions(fixture, 'ws-design')
+  const design = allArchived.workspaces.find(workspace => workspace.id === 'ws-design')
+  assert.ok(design?.sessions.every(session => session.archived))
+  assert.ok(design?.sessions.every(session => session.subagents.every(subagent => subagent.archived)))
+  const removed = deletePreviewWorkspace(allArchived, 'ws-design')
+  assert.equal(removed.workspaces.some(workspace => workspace.id === 'ws-design'), false)
+  assert.equal(deletePreviewWorkspace(fixture, 'missing'), fixture)
+  assert.equal(uniquePreviewTitle(['New workspace'], 'New workspace'), 'New workspace 2')
+  assert.equal(uniquePreviewTitle(['New workspace', 'New workspace 2'], 'New workspace'), 'New workspace 3')
+  assert.equal(uniquePreviewTitle(['Other'], 'New session'), 'New session')
 })
 
 test('every settings preview scenario renders one to three sessions from the current draft', () => {
