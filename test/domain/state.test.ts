@@ -21,6 +21,8 @@ test('default libraries expose Color Science palette, 16 tags, built-in icons, a
   assert.equal(DEFAULT_SETTINGS.commentSyntaxHighlight, true)
   assert.equal(DEFAULT_SETTINGS.settingsPreviews, true)
   assert.equal(DEFAULT_SETTINGS.featureFolderIcons, true)
+  assert.equal(DEFAULT_SETTINGS.popoverMovement, 'free')
+  assert.equal(DEFAULT_SETTINGS.previewMode, 'hover')
 })
 
 test('grapheme counting, truncation, comments, and single-emoji validation', () => {
@@ -67,6 +69,18 @@ test('strict settings validation reports paths and accepts a complete valid obje
   assert.equal(badTag.ok, false)
   const badIcon = parseSettingsStrict({ ...DEFAULT_SETTINGS, iconPalette: [{ id: 'x', label: 'X', icon: 'missing' }] })
   assert.equal(badIcon.ok, false)
+  const badMovement = parseSettingsStrict({ ...DEFAULT_SETTINGS, popoverMovement: 'floating' })
+  assert.equal(badMovement.ok, false)
+  if (!badMovement.ok) assert.ok(badMovement.issues.some(issue => issue.path === 'popoverMovement'))
+  const fixed = parseSettingsStrict({ ...DEFAULT_SETTINGS, popoverMovement: 'fixed' })
+  assert.equal(fixed.ok, true)
+  if (fixed.ok) assert.equal(fixed.settings.popoverMovement, 'fixed')
+  const badPreviewMode = parseSettingsStrict({ ...DEFAULT_SETTINGS, previewMode: 'click' })
+  assert.equal(badPreviewMode.ok, false)
+  if (!badPreviewMode.ok) assert.ok(badPreviewMode.issues.some(issue => issue.path === 'previewMode'))
+  const alwaysPreview = parseSettingsStrict({ ...DEFAULT_SETTINGS, previewMode: 'always' })
+  assert.equal(alwaysPreview.ok, true)
+  if (alwaysPreview.ok) assert.equal(alwaysPreview.settings.previewMode, 'always')
   const tooMany = parseSettingsStrict({
     ...DEFAULT_SETTINGS,
     tagPalette: Array.from({ length: LIMITS.tagEntries + 1 }, (_, i) => ({ id: 't' + i, label: 'T', emoji: '🎯' })),

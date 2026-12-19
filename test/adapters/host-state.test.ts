@@ -180,3 +180,25 @@ test('FetchHostStatePort reports network and invalid-state failures as unavailab
   assert.equal(invalid.getSnapshot().status, 'unavailable')
   invalid.dispose()
 })
+
+test('FetchHostStatePort forward-migrates a stale Host document before validating it', async () => {
+  const stale = JSON.parse(JSON.stringify(createInitialState())) as Record<string, unknown>
+  const settings = stale.settings as Record<string, unknown>
+  delete settings.popoverMovement
+  delete settings.previewMode
+  delete settings.folderIconColor
+  delete settings.commentRightClickEdit
+  const port = new FetchHostStatePort({
+    fetcher: (async () => json(200, { ok: true, state: stale })) as typeof fetch,
+    storage: storageWith({}),
+    pollMs: 100000,
+  })
+  port.start()
+  await wait()
+  assert.equal(port.getSnapshot().status, 'ready')
+  assert.equal(port.getSnapshot().state?.settings.popoverMovement, 'free')
+  assert.equal(port.getSnapshot().state?.settings.previewMode, 'hover')
+  assert.equal(port.getSnapshot().state?.settings.folderIconColor, true)
+  assert.equal(port.getSnapshot().state?.settings.commentRightClickEdit, true)
+  port.dispose()
+})

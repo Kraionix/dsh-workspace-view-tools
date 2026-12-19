@@ -18,6 +18,8 @@ export interface CommentCardProps {
   readonly preview?: boolean
   /** Whether right-click opens the editor; settings-driven, off disables interception. */
   readonly contextEdit?: boolean
+  /** Whether the card header shows the drag handle. */
+  readonly draggable?: boolean
   onEdit?(): void
   onDelete?(): boolean | void | Promise<boolean | void>
   onDownload?(): void
@@ -61,7 +63,7 @@ export function CommentCard(props: CommentCardProps): React.ReactNode {
         props.onEdit?.()
       }}
     >
-      <div className="wvt-comment-card-head" data-wvt-drag-handle={props.preview === true ? undefined : ''}>
+      <div className="wvt-comment-card-head" data-wvt-drag-handle={props.preview === true || props.draggable === false ? undefined : ''}>
         <span className="wvt-comment-card-title">{t('note.title')}</span>
         <button
           type="button"

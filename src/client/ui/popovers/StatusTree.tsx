@@ -34,6 +34,8 @@ export interface StatusTreeProps {
   includeSubagents?: boolean
   /** Preview cards are inert snapshots and never take focus. */
   preview?: boolean
+  /** Whether the title and summary expose the drag handle. */
+  draggable?: boolean
   t: Translate
   focusWorkspace(workspaceId: string): void
   openSession(sessionId: string): void
@@ -127,8 +129,8 @@ export function StatusTree(props: StatusTreeProps): React.ReactNode {
 
   return (
     <>
-      <div className="wvt-popover-title" data-wvt-drag-handle={props.preview === true ? undefined : ''}>{root.title}</div>
-      <div className="wvt-popover-summary" data-wvt-drag-handle={props.preview === true ? undefined : ''}>{summary === '' ? t('status.empty') : summary}</div>
+      <div className="wvt-popover-title" data-wvt-drag-handle={props.preview === true || props.draggable === false ? undefined : ''}>{root.title}</div>
+      <div className="wvt-popover-summary" data-wvt-drag-handle={props.preview === true || props.draggable === false ? undefined : ''}>{summary === '' ? t('status.empty') : summary}</div>
       <div className="wvt-tree" role="tree" aria-label={t('status.details')} ref={container} onKeyDown={onKeyDown}>
         {visible.map((row, index) => {
           const selected = index === active

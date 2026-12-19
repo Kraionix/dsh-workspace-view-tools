@@ -11,3 +11,6 @@ export const LOCALE_NS = 'wvt'
 
 /** The one DSH release this package supports. */
 export const SUPPORTED_DSH_VERSION = '0.3.0-rc.2'
+
+/** Package version shown in Diagnostics; kept in sync with package.json by tests. */
+export const PLUGIN_VERSION = '0.2.2'

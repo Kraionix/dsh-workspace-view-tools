@@ -19,6 +19,7 @@ export interface ColorPickerProps {
   channel: 'light' | 'dark'
   anchor: AnchorInput
   t: Translate
+  readonly draggable?: boolean
   onChange(channel: 'light' | 'dark', hex: string): void
   onChannelChange?(channel: 'light' | 'dark'): void
   onClose(): void
@@ -46,7 +47,7 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
   const [hexText, setHexText] = useState(entry[props.channel])
   const sv = useRef<HTMLDivElement>(null)
   const hue = useRef<HTMLDivElement>(null)
-  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 8, width: 248 })
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 8, width: 248, draggable: props.draggable !== false })
 
   const hex = hsvToHex(hsv)
   const apply = (next: Hsv): void => {
@@ -108,6 +109,7 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
       aria-label={t('settings.pickColor')}
       style={position.style}
       onPointerDown={(event) => {
+        if (props.draggable === false) return
         if (event.button !== 0) return
         const target = event.target instanceof Element ? event.target : null
         if (target === null || target.closest('button, input, [data-wvt-no-drag]') !== null) return
@@ -115,7 +117,7 @@ export function ColorPicker(props: ColorPickerProps): React.ReactNode {
         position.startDrag(event)
       }}
     >
-      <div className="wvt-picker-head" data-wvt-drag-handle="">
+      <div className="wvt-picker-head" data-wvt-drag-handle={props.draggable === false ? undefined : ''}>
         <span className="wvt-picker-title">{t('settings.pickColor')}</span>
         <div className="wvt-picker-tabs" role="tablist">
           {(['light', 'dark'] as const).map(option => (

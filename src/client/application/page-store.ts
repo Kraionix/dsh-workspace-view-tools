@@ -2,6 +2,8 @@
 
 export interface PageSnapshot {
   version?: string
+  /** Active interface language reported by the locale service. */
+  locale?: string
   /** Read-only DOM contract state for the support card. */
   contract: 'pending' | 'ok' | 'failed'
   viewMode?: 'tree' | 'list' | 'flat'

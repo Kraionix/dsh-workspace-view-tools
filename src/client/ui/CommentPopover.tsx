@@ -14,6 +14,7 @@ export interface CommentPopoverProps {
   readonly anchor?: import('./overlay/anchor.ts').AnchorInput
   readonly layout?: Pick<LayoutPort, 'read' | 'write'>
   readonly contextEdit?: boolean
+  readonly draggable?: boolean
   onClose(): void
   onEdit(): void
   onDelete(): boolean | void | Promise<boolean | void>
@@ -29,6 +30,7 @@ export function CommentPopover(props: CommentPopoverProps): React.ReactNode {
       role="dialog"
       ariaLabel={t('note.title')}
       className="wvt-popover-comment"
+      draggable={props.draggable !== false}
       resizable
       surfaceId="comment-popover"
       {...(layout === undefined ? {} : { layout })}
@@ -44,6 +46,7 @@ export function CommentPopover(props: CommentPopoverProps): React.ReactNode {
         markdown={markdown}
         variant="popover"
         contextEdit={props.contextEdit === true}
+        draggable={props.draggable !== false}
         onEdit={onEdit}
         onDelete={onDelete}
         {...(props.onDownload === undefined ? {} : { onDownload: props.onDownload })}

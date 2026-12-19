@@ -16,6 +16,7 @@ export interface SelectButtonProps<T extends string> {
   readonly label: string
   readonly describedBy?: string
   readonly disabled?: boolean
+  readonly draggable?: boolean
   readonly onChange: (value: T) => void
 }
 
@@ -96,6 +97,7 @@ export function SelectButton<T extends string>(props: SelectButtonProps<T>): Rea
               role="menu"
               ariaLabel={label}
               className="wvt-popover-select"
+              draggable={props.draggable !== false}
               onClose={() => { setOpen(false) }}
             >
               <OptionList

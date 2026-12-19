@@ -1,7 +1,7 @@
 /** Default settings, limits, and storage keys. Both halves import this file. */
 
 import { ICON_CATALOG, type IconKey } from './icons.ts'
-import type { CommentDisplayMode, IconEntry, PaletteEntry, PluginSettings, StatusCollapseMode, StatusDisplayMode, TagEntry, ViewState } from './types.ts'
+import type { CommentDisplayMode, IconEntry, PaletteEntry, PluginSettings, PreviewDisplayMode, StatusCollapseMode, StatusDisplayMode, TagEntry, ViewState } from './types.ts'
 
 /** Color Science default palette: 12 OKLCH hue families plus 2 neutrals (14 entries). */
 export const DEFAULT_PALETTE: readonly PaletteEntry[] = Object.freeze([
@@ -77,7 +77,9 @@ export const DEFAULT_SETTINGS: PluginSettings = Object.freeze({
   commentRightClickEdit: true,
   statusDisplay: 'popover',
   statusCollapse: 'subagents',
+  popoverMovement: 'free',
   settingsPreviews: true,
+  previewMode: 'hover',
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS,
   iconPalette: DEFAULT_ICONS,
@@ -138,7 +140,7 @@ export const SETTINGS_FIELDS = Object.freeze([
   'featurePins', 'featureArchiveHiding', 'featureIndicators', 'featureRootIndicator',
   'featureSubagentActivity', 'featureFolderColors', 'folderColorTitle',
   'featureFolderIcons', 'folderIconColor', 'featureTags', 'featureComments', 'commentMarkdown', 'commentDisplay',
-  'commentMaxChars', 'commentSyntaxHighlight', 'commentRightClickEdit', 'statusDisplay', 'statusCollapse', 'settingsPreviews',
+  'commentMaxChars', 'commentSyntaxHighlight', 'commentRightClickEdit', 'statusDisplay', 'statusCollapse', 'popoverMovement', 'settingsPreviews', 'previewMode',
   'palette', 'tagPalette', 'iconPalette',
 ] as const)
 

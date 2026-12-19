@@ -127,7 +127,11 @@ async function main() {
       let scroller = page.parentElement;
       while (scroller && !['auto', 'scroll'].includes(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
       if (scroller) scroller.scrollTop = 0;
+      const pinsRow = page.querySelector('[data-preview-target="pins"]');
+      if (pinsRow) pinsRow.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       await wait(250);
+      if (scroller) scroller.scrollTop = 0;
+      await wait(50);
       const pr = page.getBoundingClientRect();
       const sidebarGroup = page.querySelector('[data-settings-group="sidebar-rows"]');
       const sr = scroller ? scroller.getBoundingClientRect() : null;

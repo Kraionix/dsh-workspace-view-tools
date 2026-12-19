@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { DEFAULT_PALETTE, DEFAULT_TAGS } from '../../src/shared/defaults.ts'
 import { normalizeSettings } from '../../src/client/domain/settings-model.ts'
 import { isValidCommentMaxChars } from '../../src/client/domain/settings-model.ts'
 import { NOTE_LIMITS } from '../../src/shared/defaults.ts'
+import { PLUGIN_VERSION } from '../../src/shared/identity.ts'
 
 test('empty input yields defaults', () => {
   const settings = normalizeSettings(undefined)
@@ -13,6 +15,8 @@ test('empty input yields defaults', () => {
   assert.equal(settings.commentMaxChars, 8192)
   assert.equal(settings.statusDisplay, 'popover')
   assert.equal(settings.statusCollapse, 'subagents')
+  assert.equal(settings.popoverMovement, 'free')
+  assert.equal(settings.previewMode, 'hover')
   assert.deepEqual(settings.palette, DEFAULT_PALETTE)
   assert.deepEqual(settings.tagPalette, DEFAULT_TAGS)
 })
@@ -86,4 +90,21 @@ test('status and comment-limit settings normalize independently', () => {
   assert.equal(isValidCommentMaxChars(NOTE_LIMITS.min - 1), false)
   assert.equal(isValidCommentMaxChars(NOTE_LIMITS.max + 1), false)
   assert.equal(isValidCommentMaxChars(1000.5), false)
+})
+
+test('popoverMovement accepts only free or fixed and falls back to free', () => {
+  assert.equal(normalizeSettings({ popoverMovement: 'fixed' }).popoverMovement, 'fixed')
+  assert.equal(normalizeSettings({ popoverMovement: 'free' }).popoverMovement, 'free')
+  assert.equal(normalizeSettings({ popoverMovement: 'floating' }).popoverMovement, 'free')
+})
+
+test('previewMode accepts only always or hover and falls back to hover', () => {
+  assert.equal(normalizeSettings({ previewMode: 'always' }).previewMode, 'always')
+  assert.equal(normalizeSettings({ previewMode: 'hover' }).previewMode, 'hover')
+  assert.equal(normalizeSettings({ previewMode: 'click' }).previewMode, 'hover')
+})
+
+test('plugin version constant matches package metadata', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string }
+  assert.equal(PLUGIN_VERSION, pkg.version)
 })

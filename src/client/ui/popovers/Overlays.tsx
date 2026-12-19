@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
 import type {
-  CommentDisplayMode, IconEntry, PaletteEntry, RowModel, StatusCollapseMode, StatusDisplayMode, TagEntry, TreeSnapshot,
+  CommentDisplayMode, IconEntry, OverlayMovementMode, PaletteEntry, RowModel, StatusCollapseMode, StatusDisplayMode, TagEntry, TreeSnapshot,
 } from '../../../shared/types.ts'
 import { buildStatusTree, collectUnreadSessionIds } from '../../domain/status-tree.ts'
 import type { LayoutPort } from '../../ports/layout-port.ts'
@@ -49,6 +49,7 @@ interface StatusDetailsProps {
   readonly t: Translate
   readonly actions: OverlayActions
   readonly layout?: Pick<LayoutPort, 'read' | 'write'>
+  readonly draggable: boolean
 }
 
 function StatusDetailsBody(props: {
@@ -59,6 +60,7 @@ function StatusDetailsBody(props: {
   readonly includeSubagents: boolean
   readonly t: Translate
   readonly actions: OverlayActions
+  readonly draggable: boolean
 }): React.ReactNode {
   const { root, rows, tree, collapse, includeSubagents, t, actions } = props
   const [busy, setBusy] = useState(false)
@@ -89,6 +91,7 @@ function StatusDetailsBody(props: {
         {...(tree === undefined ? {} : { tree })}
         collapse={collapse}
         includeSubagents={includeSubagents}
+        draggable={props.draggable}
         t={t}
         focusWorkspace={id => { actions.close(); actions.focusWorkspace(id) }}
         openSession={id => { actions.close(); actions.openSession(id) }}
@@ -111,7 +114,7 @@ function StatusDetailsBody(props: {
 }
 
 function StatusOverlay(props: StatusDetailsProps): React.ReactNode {
-  const { overlay, rows, tree, display, collapse, includeSubagents, t, actions, layout } = props
+  const { overlay, rows, tree, display, collapse, includeSubagents, t, actions, layout, draggable } = props
   const row = rows.get(overlay.workspaceId)
   if (row === undefined) return null
   const body = (
@@ -123,6 +126,7 @@ function StatusOverlay(props: StatusDetailsProps): React.ReactNode {
       includeSubagents={includeSubagents}
       t={t}
       actions={actions}
+      draggable={draggable}
     />
   )
   if (display === 'dialog') {
@@ -132,6 +136,7 @@ function StatusOverlay(props: StatusDetailsProps): React.ReactNode {
         closeLabel={t('common.close')}
         onClose={actions.close}
         className="wvt-status-dialog"
+        draggable={draggable}
         resizable
         surfaceId="status-dialog"
         {...(layout === undefined ? {} : { layout })}
@@ -150,6 +155,7 @@ function StatusOverlay(props: StatusDetailsProps): React.ReactNode {
       role="dialog"
       ariaLabel={t('status.details')}
       className="wvt-popover-status"
+      draggable={draggable}
       resizable
       surfaceId="status-popover"
       {...(layout === undefined ? {} : { layout })}
@@ -177,6 +183,7 @@ export function OverlayLayer(props: {
   commentRightClickEdit?: boolean
   statusDisplay: StatusDisplayMode
   statusCollapse: StatusCollapseMode
+  popoverMovement?: OverlayMovementMode
   includeSubagents: boolean
   tree?: TreeSnapshot
   layout?: Pick<LayoutPort, 'read' | 'write'>
@@ -184,6 +191,7 @@ export function OverlayLayer(props: {
   actions: OverlayActions
 }): React.ReactNode {
   const { overlay, rows, t, actions } = props
+  const draggable = props.popoverMovement !== 'fixed'
   const row = rows.get(overlay.workspaceId)
   if (row === undefined) return null
   if (overlay.kind === 'note') {
@@ -206,6 +214,7 @@ export function OverlayLayer(props: {
           }}
           onDownload={() => { actions.downloadNote(row.id) }}
           contextEdit={props.commentRightClickEdit ?? true}
+          draggable={draggable}
         />
       )
     }
@@ -222,6 +231,7 @@ export function OverlayLayer(props: {
         onSave={text => actions.saveNote(row.id, text)}
         onDelete={() => actions.deleteNote(row.id)}
         onDownload={() => { actions.downloadNote(row.id) }}
+        draggable={draggable}
       />
     )
   }
@@ -233,6 +243,7 @@ export function OverlayLayer(props: {
         role="menu"
         ariaLabel={t('tag.select')}
         className="wvt-popover-tag"
+        draggable={draggable}
         onClose={actions.close}
       >
         <TagMenu
@@ -253,6 +264,7 @@ export function OverlayLayer(props: {
         role="menu"
         ariaLabel={t('menu.color')}
         className="wvt-popover-tag"
+        draggable={draggable}
         onClose={actions.close}
       >
         <ColorMenu
@@ -273,6 +285,7 @@ export function OverlayLayer(props: {
         role="menu"
         ariaLabel={t('icon.select')}
         className="wvt-popover-tag"
+        draggable={draggable}
         onClose={actions.close}
       >
         <IconMenu
@@ -296,6 +309,7 @@ export function OverlayLayer(props: {
       t={t}
       actions={actions}
       {...(props.layout === undefined ? {} : { layout: props.layout })}
+      draggable={draggable}
     />
   )
 }

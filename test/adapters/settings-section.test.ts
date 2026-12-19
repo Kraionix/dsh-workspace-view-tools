@@ -7,8 +7,15 @@ import { SettingsSection } from '../../src/client/ui/settings/SettingsSection.ts
 import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
 import { normalizeSettings } from '../../src/client/domain/settings-model.ts'
 import type { PluginSettings, PluginStateDocument } from '../../src/shared/types.ts'
+import { PLUGIN_VERSION } from '../../src/shared/identity.ts'
 
 const wait = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 40))
+const waitHover = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 120))
+const waitLeave = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 180))
+const mouseOver = (element: Element): void => { element.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body })) }
+const mouseOut = (element: Element, relatedTarget: EventTarget | null = document.body): void => { element.dispatchEvent(new window.MouseEvent('mouseout', { bubbles: true, relatedTarget })) }
+const pointerDown = (): void => { document.body.dispatchEvent(new window.Event('pointerdown', { bubbles: true })) }
+const keyboardMode = (): void => { document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true })) }
 const t = (key: string, params?: Record<string, string | number>): string => params === undefined
   ? key
   : key + ':' + Object.entries(params).map(([name, value]) => name + '=' + String(value)).join(',')
@@ -57,7 +64,7 @@ function makeService(settings: PluginSettings = DEFAULT_SETTINGS): {
   return { service, calls, current: () => current }
 }
 
-const page = { getSnapshot: () => ({ version: '0.3.0-rc.2', contract: 'ok' as const, viewMode: 'tree' as const }), subscribe: () => () => {} }
+const page = { getSnapshot: () => ({ version: '0.3.0-rc.2', locale: 'en', contract: 'ok' as const, viewMode: 'tree' as const }), subscribe: () => () => {} }
 
 function buttons(root: ParentNode, text: string): HTMLButtonElement[] {
   return [...root.querySelectorAll<HTMLButtonElement>('button')].filter(button => button.textContent === text)
@@ -77,11 +84,23 @@ test('settings page groups features, follows one docked preview without grey out
   assert.equal(host.querySelectorAll('[role="switch"]').length, 15)
   assert.ok(host.querySelector('[role="switch"][aria-label="settings.folderIconColor"]') !== null)
   assert.ok(host.querySelector('[role="switch"][aria-label="settings.commentRightClickEdit"]') !== null)
+  for (const feature of host.querySelectorAll('.wvt-feature-block')) {
+    const row = feature.querySelector(':scope > .wvt-feature-row')
+    assert.ok(row?.querySelector('button.wvt-feature-disclosure, .wvt-settings-disclosure-spacer') !== null)
+  }
+  assert.ok(host.querySelector('[data-feature="pins"] > .wvt-feature-row > .wvt-settings-disclosure-spacer') !== null)
+  assert.equal(host.querySelector('[data-preview-target="pins"] .wvt-settings-disclosure-spacer'), null, 'the disclosure column stays outside the hover target')
+  const diagnostics = host.querySelector('[data-wvt-diagnostics]')
+  assert.match(diagnostics?.querySelector('[data-wvt-diagnostic="plugin-version"]')?.textContent ?? '', new RegExp(PLUGIN_VERSION.replace(/\./g, '\\.')))
+  assert.match(diagnostics?.querySelector('[data-wvt-diagnostic="locale"]')?.textContent ?? '', /English/)
   assert.match(host.querySelector('[data-wvt-editor="palette"]')?.textContent ?? '', /settings\.limitsColors/)
   assert.match(host.querySelector('[data-wvt-editor="icons"]')?.textContent ?? '', /settings\.limitsIcons/)
   assert.match(host.querySelector('[data-wvt-editor="tags"]')?.textContent ?? '', /settings\.limitsTags/)
   assert.equal(host.querySelectorAll('[data-wvt-preview-stage]').length, 1)
   assert.ok(host.querySelector('[data-wvt-preview-dock]') !== null)
+  assert.ok(host.querySelector('[data-wvt-preview-stage="settings"][data-preview-idle="true"]') !== null)
+  mouseOver(host.querySelector('[data-preview-target="pins"]')!)
+  await waitHover()
   assert.equal(host.querySelectorAll('[data-wvt-preview]').length, 1)
   assert.equal(host.querySelectorAll('.wvt-preview-frame img').length, 0)
   assert.equal(host.querySelectorAll('.wvt-preview-frame.is-muted').length, 0)
@@ -96,13 +115,15 @@ test('settings page groups features, follows one docked preview without grey out
   assert.ok(sidebarStage.querySelector('[data-wvt-anchor="pin"]') !== null)
 
   const archiveSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.archive"]')!
-  archiveSwitch.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="archive-hiding"]')!)
+  await waitHover()
   assert.equal(sidebarStage.getAttribute('data-preview-focus'), 'archive-hiding')
   archiveSwitch.click()
   await wait()
   assert.equal(archiveSwitch.getAttribute('aria-checked'), 'false')
   const pinsSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.pins"]')!
+  mouseOver(host.querySelector('[data-preview-target="pins"]')!)
+  await waitHover()
   pinsSwitch.click()
   await wait()
   assert.equal(sidebarStage.getAttribute('data-preview-focus'), 'pins')
@@ -169,6 +190,8 @@ test('parent toggles disable nested controls and root indicator stays tree-only'
   assert.equal(rootSwitch.disabled, true)
   assert.match(host.textContent ?? '', /settings\.rootIndicatorTreeOnly/)
   const indicatorsSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.indicators"]')!
+  mouseOver(host.querySelector('[data-preview-target="indicators"]')!)
+  await waitHover()
   indicatorsSwitch.click()
   await wait()
   assert.equal(host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.subagentActivity"]')?.disabled, true)
@@ -217,8 +240,9 @@ test('library editors disable with their feature, reorder with keyboard, and acc
   const stage = host.querySelector<HTMLElement>('[data-wvt-preview-stage="settings"]')!
   host.querySelector<HTMLElement>('[data-preview-target="palette-editor"]')!
     .dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }))
-  await wait()
-  assert.equal(stage.getAttribute('data-preview-focus'), 'pins', 'disabled library editors do not take preview focus')
+  await waitHover()
+  assert.equal(stage.getAttribute('data-preview-focus'), null, 'disabled library editors do not take preview focus')
+  assert.equal(stage.getAttribute('data-preview-idle'), 'true')
   assert.equal(host.querySelector<HTMLButtonElement>('[data-wvt-editor="tags"] .wvt-tag-name')?.disabled, false)
   for (const [editor, listId] of [['palette', 'wvt-palette-list'], ['icons', 'wvt-icons-list'], ['tags', 'wvt-tags-list']] as const) {
     const toggle = host.querySelector<HTMLButtonElement>('[data-wvt-editor="' + editor + '"] .wvt-library-toggle')!
@@ -575,6 +599,7 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   await wait()
   const statusPopover = document.querySelector<HTMLElement>('.wvt-popover-status')
   assert.ok(statusPopover !== null)
+  assert.ok(statusPopover.querySelector(".wvt-popover-title[data-wvt-drag-handle]") !== null, 'free movement keeps the drag handle')
   const reviewRow = [...statusPopover.querySelectorAll<HTMLElement>('.wvt-tree-row.session')]
     .find(row => row.textContent?.includes('preview.session.review'))
   assert.ok(reviewRow !== undefined)
@@ -598,6 +623,20 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   assert.equal(preview.querySelector('[data-wvt-preview-cycle-status]'), null, 'footer cycle button is gone')
   assert.equal(preview.querySelector('[data-wvt-preview-toggle-archive]'), null, 'footer archive button is gone')
   assert.ok(preview.querySelector('[data-wvt-session-archive="s-polish"]') !== null, 'hover archive action exists')
+  assert.deepEqual(
+    [...preview.querySelectorAll('[data-wvt-session="s-polish"] .wvt-wp-session-actions button')].map(button => button.getAttribute('aria-label')),
+    ['preview.sessionActions', 'preview.archiveSession', 'preview.pinSession'],
+  )
+  const reviewPin = preview.querySelector<HTMLButtonElement>('[data-wvt-session="s-review"] [data-wvt-session-pin-toggle]')
+  assert.ok(reviewPin !== null)
+  assert.equal(reviewPin.getAttribute('aria-label'), 'preview.pinSession')
+  reviewPin.click()
+  await wait()
+  assert.equal(preview.querySelector('[data-wvt-session="s-review"] [data-wvt-session-pin-toggle]')?.getAttribute('aria-label'), 'preview.unpinSession')
+  assert.equal(preview.querySelector('[data-wvt-workspace="ws-design"] .wvt-wp-session-row')?.getAttribute('data-wvt-session'), 's-review')
+  preview.querySelector<HTMLButtonElement>('[data-wvt-session="s-review"] [data-wvt-session-pin-toggle]')?.click()
+  await wait()
+  assert.equal(preview.querySelector('[data-wvt-workspace="ws-design"] .wvt-wp-session-row')?.getAttribute('data-wvt-session'), 's-polish')
 
   const openSessionMenu = async (sessionId: string): Promise<HTMLElement> => {
     const button = preview.querySelector<HTMLButtonElement>(`[data-wvt-session-menu="session:${sessionId}"]`)
@@ -718,6 +757,48 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   reactRoot.unmount()
 })
 
+test('popover movement setting drives fixed pickers and preview overlays live', async (ctx) => {
+  document.body.innerHTML = '<div id="host"></div>'
+  const { service } = makeService()
+  const reactRoot = createRoot(document.getElementById('host')!)
+  ctx.after(() => reactRoot.unmount())
+  reactRoot.render(React.createElement(SettingsSection, { t, service: service as never, page }))
+  await wait()
+  const host = document.getElementById('host')!
+  const trigger = host.querySelector<HTMLButtonElement>('[aria-label="settings.popoverMovement"]')
+  assert.ok(trigger !== null)
+  assert.match(trigger.textContent ?? '', /settings\.popoverMovementFree/)
+  trigger.click()
+  await wait()
+  const fixedOption = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+    .find(button => button.textContent === 'settings.popoverMovementFixed')
+  assert.ok(fixedOption !== undefined)
+  fixedOption.click()
+  await wait()
+  assert.match(trigger.textContent ?? '', /settings\.popoverMovementFixed/)
+
+  host.querySelector<HTMLButtonElement>('[data-wvt-editor="palette"] .wvt-swatch')!.click()
+  await wait()
+  assert.ok(host.querySelector('.wvt-picker') !== null)
+  assert.equal(host.querySelector('.wvt-picker-head[data-wvt-drag-handle]'), null, 'fixed picker has no drag handle')
+  document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await wait()
+
+  host.querySelector<HTMLButtonElement>('#wvt-tab-preview')!.click()
+  await wait()
+  const preview = host.querySelector<HTMLElement>('[data-wvt-interactive-preview]')!
+  preview.querySelector<HTMLButtonElement>('[data-wvt-workspace-menu="ws-design"]')!.click()
+  await wait()
+  const statusItem = [...document.querySelectorAll<HTMLButtonElement>('.wvt-popover[role="menu"] [role="menuitem"]')]
+    .find(button => button.textContent === 'menu.status')
+  assert.ok(statusItem !== undefined)
+  statusItem.click()
+  await wait()
+  const statusPopover = document.querySelector<HTMLElement>('.wvt-popover-status')
+  assert.ok(statusPopover !== null)
+  assert.equal(statusPopover.querySelector('.wvt-popover-title[data-wvt-drag-handle]'), null, 'fixed status popover has no drag handle')
+})
+
 test('comments display dropdown drives the interactive preview popover flow', async () => {
   document.body.innerHTML = '<div id="host"></div>'
   const service = {
@@ -796,12 +877,15 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   const host = document.getElementById('host')!
   const stage = (): HTMLElement => host.querySelector<HTMLElement>('[data-wvt-preview-stage="settings"]')!
   assert.ok(host.querySelector('[data-wvt-preview-dock]') !== null)
-  assert.equal(stage().getAttribute('data-preview-focus'), 'pins')
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+  assert.equal(stage().getAttribute('data-preview-focus'), null)
   const sidebar = host.querySelector<HTMLElement>('[data-settings-group="sidebar-rows"]')!
   assert.equal(host.querySelector('.wvt-settings-group-toggle'), null, 'top-level groups are not collapsible')
   assert.ok(sidebar.querySelector('[data-preview-target="pins"]') !== null)
 
   const pinsSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.pins"]')!
+  mouseOver(host.querySelector('[data-preview-target="pins"]')!)
+  await waitHover()
   pinsSwitch.click()
   await wait()
   const pinsRow = pinsSwitch.closest<HTMLElement>('.wvt-settings-row')!
@@ -812,8 +896,8 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   assert.equal(stage().querySelector('[data-wvt-preview="pins"] [data-wvt-workspace]')?.getAttribute('data-wvt-workspace'), 'ws-design')
 
   const archiveRow = host.querySelector<HTMLElement>('[data-preview-target="archive-hiding"]')!
-  archiveRow.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }))
-  await wait()
+  mouseOver(archiveRow)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding')
   assert.ok(stage().querySelector('[data-wvt-workspace="ws-old"] [data-wvt-row]')?.classList.contains('wvt-dim'))
   assert.ok(stage().querySelector('[data-wvt-workspace="ws-design"] [data-wvt-session="s-review"]')?.classList.contains('is-archived'))
@@ -823,8 +907,8 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   assert.equal(stage().querySelector('[data-wvt-workspace="ws-old"] [data-wvt-row]')?.classList.contains('wvt-dim'), false)
 
   const indicatorsSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.indicators"]')!
-  indicatorsSwitch.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="indicators"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'indicators')
   assert.ok(stage().querySelector('[data-wvt-slot="status"]') !== null)
   indicatorsSwitch.click()
@@ -835,8 +919,8 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   assert.ok(stage().querySelector('[data-wvt-slot="status"]') !== null)
 
   const subagentSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.subagentActivity"]')!
-  subagentSwitch.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="subagent-activity"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'subagent-activity')
   assert.ok(stage().querySelector('.wvt-status-preview .wvt-tree-row.subagent') !== null, 'real StatusTree shows subagent rows')
   subagentSwitch.click()
@@ -846,15 +930,14 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   subagentSwitch.click()
   await wait()
 
-  const paletteInput = host.querySelector<HTMLInputElement>('[data-wvt-editor="palette"] .wvt-color-name')!
-  paletteInput.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-wvt-editor="palette"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'palette-editor')
   assert.ok(stage().querySelector('[data-wvt-preview="palette-editor"] .wvt-wp') !== null)
   assert.equal(stage().querySelector('[data-wvt-workspace="ws-design"] [data-wvt-row]')?.getAttribute('data-wvt-color'), DEFAULT_SETTINGS.palette[0]?.id)
   assert.equal(stage().querySelector('[data-wvt-workspace="ws-research"] [data-wvt-row]')?.getAttribute('data-wvt-color'), DEFAULT_SETTINGS.palette[1]?.id, 'second visual Workspace uses the next palette entry with Pins off')
   const secondPaletteInput = host.querySelectorAll<HTMLInputElement>('[data-wvt-editor="palette"] .wvt-color-name')[1]!
-  secondPaletteInput.focus()
+  mouseOver(secondPaletteInput.closest('.wvt-reorder-item')!)
   await wait()
   assert.equal(stage().querySelector('[data-wvt-workspace="ws-design"] [data-wvt-row]')?.getAttribute('data-wvt-color'), DEFAULT_SETTINGS.palette[1]?.id, 'focused library row drives the preview')
   assert.equal(stage().querySelector('[data-wvt-workspace="ws-research"] [data-wvt-row]')?.getAttribute('data-wvt-color'), DEFAULT_SETTINGS.palette[2]?.id, 'second visual Workspace uses the next palette entry')
@@ -869,8 +952,8 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   assert.ok(host.querySelector('[data-feature="folder-colors"] .wvt-feature-body') !== null)
 
   const syntaxSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.commentSyntaxHighlight"]')!
-  syntaxSwitch.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="comment-syntax-highlight"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'comment-syntax-highlight')
   assert.ok(stage().querySelector('[data-wvt-preview="comment-syntax-highlight"] .wvt-md-token') !== null)
   syntaxSwitch.click()
@@ -879,8 +962,8 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   assert.ok(stage().querySelector('.wvt-preview-editor-plain') !== null)
 
   const rightClickSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.commentRightClickEdit"]')!
-  rightClickSwitch.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="comment-right-click"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'comment-right-click')
   assert.ok(stage().querySelector('[data-wvt-comment-context="editor"]') !== null)
   rightClickSwitch.click()
@@ -888,8 +971,8 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   assert.ok(stage().querySelector('[data-wvt-comment-context="card"]') !== null)
 
   const limit = host.querySelector<HTMLInputElement>('input[type="number"]')!
-  limit.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="comment-limit"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'comment-limit')
   assert.match(stage().querySelector('[data-wvt-comment-counter]')?.textContent ?? '', /max=8192/)
   const inputSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!
@@ -899,14 +982,14 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   assert.match(stage().querySelector('[data-wvt-comment-counter]')?.textContent ?? '', /max=4096/)
 
   const commentSelect = host.querySelector<HTMLButtonElement>('[aria-label="settings.commentDisplay"]')!
-  commentSelect.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="comment-display"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'comment-display')
   assert.ok(stage().querySelector('[data-wvt-comment-preview="comment-display"][data-variant="dialog"]') !== null)
 
   const statusSelect = host.querySelector<HTMLButtonElement>('[aria-label="settings.statusDisplay"]')!
-  statusSelect.focus()
-  await wait()
+  mouseOver(host.querySelector('[data-preview-target="status-display"]')!)
+  await waitHover()
   assert.equal(stage().getAttribute('data-preview-focus'), 'status-display')
   assert.equal(stage().querySelector('.wvt-status-preview')?.getAttribute('data-status-display'), 'popover')
   statusSelect.click()
@@ -927,6 +1010,104 @@ test('settings groups stay open and the sticky preview follows hover, focus, and
   previewToggle.click()
   await wait()
   assert.ok(host.querySelector('[data-wvt-preview-dock]') !== null)
+})
+
+test('settings preview follows live hover without flicker or click latching', async (ctx) => {
+  document.body.innerHTML = '<div id="host"></div>'
+  const { service } = makeService()
+  const reactRoot = createRoot(document.getElementById('host')!)
+  ctx.after(() => reactRoot.unmount())
+  reactRoot.render(React.createElement(SettingsSection, { t, service: service as never, page }))
+  await wait()
+  const host = document.getElementById('host')!
+  const stage = (): HTMLElement => host.querySelector<HTMLElement>('[data-wvt-preview-stage="settings"]')!
+  const row = host.querySelector<HTMLElement>('[data-preview-target="archive-hiding"]')!
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+
+  mouseOver(row)
+  await waitHover()
+  assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding')
+  assert.ok(row.classList.contains('is-preview-target'))
+  mouseOut(row)
+  await wait()
+  assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding', 'brief leave keeps the preview without flicker')
+  mouseOver(row)
+  await waitHover()
+  assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding')
+  mouseOut(row)
+  await waitLeave()
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+  assert.equal(stage().getAttribute('data-preview-focus'), null)
+  assert.equal(row.classList.contains('is-preview-target'), false)
+
+  const archiveSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.archive"]')!
+  pointerDown()
+  archiveSwitch.focus()
+  await waitHover()
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true', 'mouse focus never latches the preview')
+
+  keyboardMode()
+  archiveSwitch.blur()
+  archiveSwitch.focus()
+  await wait()
+  assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding')
+  archiveSwitch.blur()
+  await waitLeave()
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+})
+
+test('preview display mode switches between always and hover and keeps the disclosure gutter inert', async (ctx) => {
+  document.body.innerHTML = '<div id="host"></div>'
+  const { service } = makeService()
+  const reactRoot = createRoot(document.getElementById('host')!)
+  ctx.after(() => reactRoot.unmount())
+  reactRoot.render(React.createElement(SettingsSection, { t, service: service as never, page }))
+  await wait()
+  const host = document.getElementById('host')!
+  const stage = (): HTMLElement => host.querySelector<HTMLElement>('[data-wvt-preview-stage="settings"]')!
+  const trigger = host.querySelector<HTMLButtonElement>('[aria-label="settings.previewMode"]')!
+  assert.match(trigger.textContent ?? '', /settings\.previewModeHover/)
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+
+  const gutter = host.querySelector<HTMLElement>('[data-feature="pins"] > .wvt-feature-row > .wvt-settings-disclosure-spacer')!
+  mouseOver(gutter)
+  await waitHover()
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true', 'hovering the disclosure gutter never activates the preview')
+
+  trigger.click()
+  await wait()
+  const alwaysOption = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+    .find(button => button.textContent === 'settings.previewModeAlways')
+  assert.ok(alwaysOption !== undefined)
+  alwaysOption.click()
+  await wait()
+  assert.match(trigger.textContent ?? '', /settings\.previewModeAlways/)
+  assert.equal(stage().getAttribute('data-preview-focus'), 'pins')
+  assert.ok(host.querySelector('[data-preview-target="pins"]')!.classList.contains('is-preview-target'))
+
+  const archive = host.querySelector<HTMLElement>('[data-preview-target="archive-hiding"]')!
+  mouseOver(archive)
+  await waitHover()
+  assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding')
+  mouseOut(archive)
+  await waitLeave()
+  assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding', 'always mode keeps the last previewed setting')
+  assert.ok(archive.classList.contains('is-preview-target'))
+
+  trigger.click()
+  await wait()
+  const hoverOption = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+    .find(button => button.textContent === 'settings.previewModeHover')
+  assert.ok(hoverOption !== undefined)
+  hoverOption.click()
+  await wait()
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+  assert.equal(stage().getAttribute('data-preview-focus'), null)
+  assert.equal(host.querySelectorAll('.wvt-settings-row.is-preview-target').length, 0)
+
+  host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.previews"]')!.click()
+  await wait()
+  assert.equal(trigger.disabled, true, 'the display mode is disabled while settings previews are off')
 })
 
 test('color picker defaults to the active theme and keeps the settings channel chip in sync', async (ctx) => {

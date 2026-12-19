@@ -15,6 +15,7 @@ export interface JsonEditorDialogProps {
   readonly t: Translate
   readonly settings: PluginSettings
   readonly workspaces?: Readonly<Record<string, WorkspaceMetadata>>
+  readonly draggable?: boolean
   onApply(settings: PluginSettings): void
   onClose(): void
 }
@@ -88,6 +89,7 @@ export function JsonEditorDialog(props: JsonEditorDialogProps): React.ReactNode 
       closeLabel={t('common.close')}
       onClose={props.onClose}
       className="wvt-json-dialog"
+      draggable={props.draggable !== false}
       footer={footer}
       resizable
       surfaceId="settings-json"

@@ -13,8 +13,8 @@ const EMOJI = [
   '🏷', '📦', '🔖', '📊', '🗓', '🔔', '💎', '🌟',
 ] as const
 
-export function TagEmojiPicker(props: { anchor: AnchorInput; t: Translate; onPick(emoji: string): void; onClose(): void }): React.ReactNode {
-  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 6, width: 300 })
+export function TagEmojiPicker(props: { anchor: AnchorInput; t: Translate; draggable?: boolean; onPick(emoji: string): void; onClose(): void }): React.ReactNode {
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 6, width: 300, draggable: props.draggable !== false })
   const [custom, setCustom] = useState('')
   const [invalid, setInvalid] = useState(false)
 
@@ -50,8 +50,9 @@ export function TagEmojiPicker(props: { anchor: AnchorInput; t: Translate; onPic
       role="dialog"
       aria-label={props.t('settings.emoji')}
       style={position.style}
-      data-wvt-drag-handle=""
+      data-wvt-drag-handle={props.draggable === false ? undefined : ''}
       onPointerDown={(event) => {
+        if (props.draggable === false) return
         if (event.button !== 0) return
         const target = event.target instanceof Element ? event.target : null
         if (target === null || target.closest('button, input, textarea, select') !== null) return

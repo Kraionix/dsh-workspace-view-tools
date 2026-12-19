@@ -28,6 +28,7 @@ function CloseGlyph(): React.ReactNode {
 export interface PaletteEditorProps {
   readonly draft: PluginSettings
   readonly t: Translate
+  readonly previewsEnabled?: boolean
   onChange(palette: readonly PaletteEntry[]): void
 }
 
@@ -38,9 +39,17 @@ export function PaletteEditor(props: PaletteEditorProps): React.ReactNode {
   const previewFocus = usePreviewFocusStore()
   const previewIndex = usePreviewIndex('palette-editor')
   const enabled = draft.featureFolderColors
+  const previewAllowed = enabled && props.previewsEnabled !== false
+  const previewTarget = (index: number): { id: 'palette-editor'; labelKey: string; itemIndex: number; itemLabel: string } => ({
+    id: 'palette-editor', labelKey: 'settings.colors', itemIndex: index, itemLabel: draft.palette[index]?.label ?? '',
+  })
   const previewItem = (index: number): void => {
-    if (!enabled) return
-    previewFocus.set({ id: 'palette-editor', labelKey: 'settings.colors', itemIndex: index, itemLabel: draft.palette[index]?.label ?? '' })
+    if (!previewAllowed) return
+    previewFocus.hoverItem(previewTarget(index))
+  }
+  const previewFocusItem = (index: number): void => {
+    if (!previewAllowed) return
+    previewFocus.focusEnter(previewTarget(index))
   }
   const listId = 'wvt-palette-list'
   const taken = useMemo(() => new Set(draft.palette.map(entry => entry.id)), [draft.palette])
@@ -96,8 +105,7 @@ export function PaletteEditor(props: PaletteEditorProps): React.ReactNode {
           disabled={!enabled}
           {...(enabled && previewIndex !== undefined ? { previewIndex } : {})}
           onItemHover={previewItem}
-          onItemFocus={previewItem}
-          onItemClick={previewItem}
+          onItemFocus={previewFocusItem}
           onMove={(from, to) => onChange(moveItem(draft.palette, from, to))}
         >
           {(entry, index) => (
@@ -150,6 +158,7 @@ export function PaletteEditor(props: PaletteEditorProps): React.ReactNode {
           channel={picker.channel}
           anchor={picker.anchor}
           t={t}
+          draggable={draft.popoverMovement !== 'fixed'}
           onChange={(channel, hex) => edit(picker.index, { [channel]: hex })}
           onChannelChange={(channel) => {
             setPicker(current => current === undefined || current.channel === channel ? current : { ...current, channel })
@@ -164,6 +173,7 @@ export function PaletteEditor(props: PaletteEditorProps): React.ReactNode {
 export interface TagEditorProps {
   readonly draft: PluginSettings
   readonly t: Translate
+  readonly previewsEnabled?: boolean
   onChange(tags: readonly TagEntry[]): void
 }
 
@@ -174,9 +184,17 @@ export function TagEditor(props: TagEditorProps): React.ReactNode {
   const previewFocus = usePreviewFocusStore()
   const previewIndex = usePreviewIndex('tags-editor')
   const enabled = draft.featureTags
+  const previewAllowed = enabled && props.previewsEnabled !== false
+  const previewTarget = (index: number): { id: 'tags-editor'; labelKey: string; itemIndex: number; itemLabel: string } => ({
+    id: 'tags-editor', labelKey: 'settings.tags', itemIndex: index, itemLabel: draft.tagPalette[index]?.label ?? '',
+  })
   const previewItem = (index: number): void => {
-    if (!enabled) return
-    previewFocus.set({ id: 'tags-editor', labelKey: 'settings.tags', itemIndex: index, itemLabel: draft.tagPalette[index]?.label ?? '' })
+    if (!previewAllowed) return
+    previewFocus.hoverItem(previewTarget(index))
+  }
+  const previewFocusItem = (index: number): void => {
+    if (!previewAllowed) return
+    previewFocus.focusEnter(previewTarget(index))
   }
   const listId = 'wvt-tags-list'
   const taken = useMemo(() => new Set(draft.tagPalette.map(entry => entry.id)), [draft.tagPalette])
@@ -232,8 +250,7 @@ export function TagEditor(props: TagEditorProps): React.ReactNode {
           disabled={!enabled}
           {...(enabled && previewIndex !== undefined ? { previewIndex } : {})}
           onItemHover={previewItem}
-          onItemFocus={previewItem}
-          onItemClick={previewItem}
+          onItemFocus={previewFocusItem}
           onMove={(from, to) => onChange(moveItem(draft.tagPalette, from, to))}
         >
           {(entry, index) => (
@@ -271,6 +288,7 @@ export function TagEditor(props: TagEditorProps): React.ReactNode {
         <TagEmojiPicker
           anchor={emojiAt.anchor}
           t={t}
+          draggable={draft.popoverMovement !== 'fixed'}
           onPick={emoji => edit(emojiAt.index, { emoji })}
           onClose={() => setEmojiAt(undefined)}
         />
@@ -279,8 +297,8 @@ export function TagEditor(props: TagEditorProps): React.ReactNode {
   )
 }
 
-function IconPicker(props: { anchor: AnchorInput; t: Translate; onPick(icon: string): void; onClose(): void }): React.ReactNode {
-  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 6, width: 248 })
+function IconPicker(props: { anchor: AnchorInput; t: Translate; draggable?: boolean; onPick(icon: string): void; onClose(): void }): React.ReactNode {
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: 'below-start', gap: 6, width: 248, draggable: props.draggable !== false })
   const [selected, setSelected] = React.useState<string | undefined>()
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent): void => { if (event.key === 'Escape') { event.preventDefault(); props.onClose() } }
@@ -302,8 +320,9 @@ function IconPicker(props: { anchor: AnchorInput; t: Translate; onPick(icon: str
       role="dialog"
       aria-label={props.t('settings.iconPickerTitle')}
       style={position.style}
-      data-wvt-drag-handle=""
+      data-wvt-drag-handle={props.draggable === false ? undefined : ''}
       onPointerDown={(event) => {
+        if (props.draggable === false) return
         if (event.button !== 0) return
         const target = event.target instanceof Element ? event.target : null
         if (target === null || target.closest('button, input, textarea, select') !== null) return
@@ -331,6 +350,7 @@ function IconPicker(props: { anchor: AnchorInput; t: Translate; onPick(icon: str
 export interface IconEditorProps {
   readonly draft: PluginSettings
   readonly t: Translate
+  readonly previewsEnabled?: boolean
   onChange(icons: readonly IconEntry[]): void
 }
 
@@ -341,9 +361,17 @@ export function IconEditor(props: IconEditorProps): React.ReactNode {
   const previewFocus = usePreviewFocusStore()
   const previewIndex = usePreviewIndex('icons-editor')
   const enabled = draft.featureFolderIcons
+  const previewAllowed = enabled && props.previewsEnabled !== false
+  const previewTarget = (index: number): { id: 'icons-editor'; labelKey: string; itemIndex: number; itemLabel: string } => ({
+    id: 'icons-editor', labelKey: 'settings.icons', itemIndex: index, itemLabel: draft.iconPalette[index]?.label ?? '',
+  })
   const previewItem = (index: number): void => {
-    if (!enabled) return
-    previewFocus.set({ id: 'icons-editor', labelKey: 'settings.icons', itemIndex: index, itemLabel: draft.iconPalette[index]?.label ?? '' })
+    if (!previewAllowed) return
+    previewFocus.hoverItem(previewTarget(index))
+  }
+  const previewFocusItem = (index: number): void => {
+    if (!previewAllowed) return
+    previewFocus.focusEnter(previewTarget(index))
   }
   const listId = 'wvt-icons-list'
   const errors = draft.iconPalette.map((entry, index) => validateIconDraft(
@@ -401,8 +429,7 @@ export function IconEditor(props: IconEditorProps): React.ReactNode {
           disabled={!enabled}
           {...(enabled && previewIndex !== undefined ? { previewIndex } : {})}
           onItemHover={previewItem}
-          onItemFocus={previewItem}
-          onItemClick={previewItem}
+          onItemFocus={previewFocusItem}
           onMove={(from, to) => onChange(moveItem(draft.iconPalette, from, to))}
         >
           {(entry, index) => (
@@ -442,6 +469,7 @@ export function IconEditor(props: IconEditorProps): React.ReactNode {
         <IconPicker
           anchor={pickerAt.anchor}
           t={t}
+          draggable={draft.popoverMovement !== 'fixed'}
           onPick={icon => edit(pickerAt.index, { icon: icon as IconEntry['icon'] })}
           onClose={() => setPickerAt(undefined)}
         />

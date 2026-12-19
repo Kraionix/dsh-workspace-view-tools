@@ -51,7 +51,7 @@ export function MenuCard(props: MenuCardProps): React.ReactNode {
       if (resizable && props.surfaceId !== undefined) props.layout?.write(props.surfaceId, size)
     },
   })
-  const position = useAnchoredPosition({ ...(anchor === undefined ? {} : { anchor }), placement, gap, ...(width === undefined ? {} : { width }) })
+  const position = useAnchoredPosition({ ...(anchor === undefined ? {} : { anchor }), placement, gap, draggable, ...(width === undefined ? {} : { width }) })
   const anchorElement = position.snapshot?.element
   const closeRef = useRef(onClose)
   closeRef.current = onClose

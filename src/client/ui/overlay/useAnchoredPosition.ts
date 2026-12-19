@@ -13,6 +13,8 @@ export interface UseAnchoredPositionOptions {
   readonly gap?: number
   readonly width?: number
   readonly margin?: number
+  /** When false the surface stays anchored even if a drag handler is invoked. */
+  readonly draggable?: boolean
 }
 
 /** Minimal pointer-down shape accepted from React or native PointerEvents. */
@@ -47,6 +49,8 @@ function measurement(element: HTMLDivElement | null, width: number | undefined):
 
 export function useAnchoredPosition(options: UseAnchoredPositionOptions): AnchoredPositionResult {
   const { placement = 'side', gap = 6, width, margin = OVERLAY_MARGIN } = options
+  const draggableRef = useRef(options.draggable !== false)
+  draggableRef.current = options.draggable !== false
   const ref = useRef<HTMLDivElement | null>(null)
   const sourceRef = useRef<AnchorInput | undefined>(options.anchor)
   const snapshotRef = useRef<OverlayAnchor | undefined>(captureAnchor(options.anchor))
@@ -116,6 +120,7 @@ export function useAnchoredPosition(options: UseAnchoredPositionOptions): Anchor
   }, [signature, snapshot, placement, gap, width, margin])
 
   const startDrag = (event: OverlayDragStart): void => {
+    if (!draggableRef.current) return
     if (event.button !== undefined && event.button !== 0) return
     const element = ref.current
     if (element === null || typeof window === 'undefined') return

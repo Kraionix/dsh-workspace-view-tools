@@ -69,6 +69,8 @@ test('stored state documents missing newer boolean settings migrate to defaults'
   const settings = legacy.settings as Record<string, unknown>
   delete settings.folderIconColor
   delete settings.commentRightClickEdit
+  delete settings.popoverMovement
+  delete settings.previewMode
   settings.folderColorGlyph = false
   const { storage } = createMemoryStorage(legacy)
   const store = new HostStateStore({})
@@ -78,6 +80,8 @@ test('stored state documents missing newer boolean settings migrate to defaults'
   if (!ready.ok) return
   assert.equal(ready.state.settings.folderIconColor, false)
   assert.equal(ready.state.settings.commentRightClickEdit, true)
+  assert.equal(ready.state.settings.popoverMovement, 'free')
+  assert.equal(ready.state.settings.previewMode, 'hover')
   assert.equal(Object.hasOwn(ready.state.settings, 'folderColorGlyph'), false)
   await store.close()
 })

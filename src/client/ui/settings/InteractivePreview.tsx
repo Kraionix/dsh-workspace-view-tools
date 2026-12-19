@@ -98,6 +98,7 @@ function PreviewWorkspaceMenu(props: {
   readonly state: PreviewMenuState
   readonly settings: PluginSettings
   readonly t: Translate
+  readonly draggable: boolean
   readonly canStatus: boolean
   readonly hasComment: boolean
   readonly canArchiveAll: boolean
@@ -148,6 +149,7 @@ function PreviewWorkspaceMenu(props: {
       role="menu"
       ariaLabel={t('preview.actions')}
       className="wvt-popover-tag"
+      draggable={props.draggable}
       onClose={props.onClose}
     >
       <PreviewMenuGroups groups={groups} />
@@ -159,6 +161,7 @@ function PreviewSessionMenu(props: {
   readonly state: PreviewSessionMenuState
   readonly session: PreviewSession
   readonly t: Translate
+  readonly draggable: boolean
   readonly onClose: () => void
   readonly onPin: () => void
   readonly onRename: () => void
@@ -193,6 +196,7 @@ function PreviewSessionMenu(props: {
       role="menu"
       ariaLabel={t('preview.sessionActions')}
       className="wvt-popover-tag"
+      draggable={props.draggable}
       onClose={props.onClose}
     >
       <PreviewMenuGroups groups={[primary, [archive]]} />
@@ -207,6 +211,7 @@ function PreviewNameDialog(props: {
   readonly confirmLabel: string
   readonly cancelLabel: string
   readonly closeLabel: string
+  readonly draggable?: boolean
   onConfirm(value: string): void
   onClose(): void
 }): React.ReactNode {
@@ -223,6 +228,7 @@ function PreviewNameDialog(props: {
       closeLabel={props.closeLabel}
       onClose={props.onClose}
       className="wvt-preview-prompt"
+      draggable={props.draggable !== false}
       footer={(
         <>
           <span className="wvt-modal-spacer" />
@@ -257,6 +263,7 @@ function PreviewDeleteDialog(props: {
   readonly confirmLabel: string
   readonly cancelLabel: string
   readonly closeLabel: string
+  readonly draggable?: boolean
   onConfirm(): void
   onClose(): void
 }): React.ReactNode {
@@ -266,6 +273,7 @@ function PreviewDeleteDialog(props: {
       closeLabel={props.closeLabel}
       onClose={props.onClose}
       className="wvt-preview-prompt"
+      draggable={props.draggable !== false}
       footer={(
         <>
           <span className="wvt-modal-spacer" />
@@ -466,24 +474,25 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
   return (
     <div className="wvt-interactive-preview" data-wvt-interactive-preview data-disabled={disabledAll ? 'true' : 'false'}>
       <div className="wvt-preview-toolbar">
-        <span className="wvt-preview-hint">{t('settings.sandboxHint')}</span>
-        <span className="wvt-spacer" />
-        <Button
-          size="sm"
-          variant={disabledAll ? 'primary' : 'outline'}
-          aria-pressed={disabledAll}
-          data-wvt-preview-disable
-          onClick={() => {
-            setDisabledAll(current => !current)
-            setOverlay(undefined)
-            setMenu(undefined)
-            setSessionMenu(undefined)
-            setViewMenu(undefined)
-          }}
-        >
-          {disabledAll ? t('settings.sandboxEnable') : t('settings.sandboxDisable')}
-        </Button>
-        <Button size="sm" variant="ghost" data-wvt-preview-reset onClick={resetDemo}>{t('settings.sandboxReset')}</Button>
+        <p className="wvt-preview-hint">{t('settings.sandboxHint')}</p>
+        <div className="wvt-preview-actions">
+          <Button
+            size="sm"
+            variant={disabledAll ? 'primary' : 'outline'}
+            aria-pressed={disabledAll}
+            data-wvt-preview-disable
+            onClick={() => {
+              setDisabledAll(current => !current)
+              setOverlay(undefined)
+              setMenu(undefined)
+              setSessionMenu(undefined)
+              setViewMenu(undefined)
+            }}
+          >
+            {disabledAll ? t('settings.sandboxEnable') : t('settings.sandboxDisable')}
+          </Button>
+          <Button size="sm" variant="ghost" data-wvt-preview-reset onClick={resetDemo}>{t('settings.sandboxReset')}</Button>
+        </div>
       </div>
       {disabledAll ? <div className="wvt-preview-disabled-hint" role="status">{t('settings.sandboxDisabledHint')}</div> : null}
       <PreviewFrame variant="full" role="region" ariaLabel={t('settings.sandboxAria')}>
@@ -529,6 +538,10 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
             setFixture(current => togglePreviewSessionArchive(current, workspaceId, sessionId))
             setSessionMenu(undefined)
           }}
+          onToggleSessionPin={(workspaceId, sessionId) => {
+            setFixture(current => togglePreviewSessionPin(current, workspaceId, sessionId))
+            setSessionMenu(undefined)
+          }}
           onNewSession={createSession}
           onAddWorkspace={createWorkspace}
         />
@@ -545,6 +558,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               role="menu"
               ariaLabel={t('preview.view')}
               className="wvt-popover-tag wvt-popover-view-options"
+              draggable={settings.popoverMovement !== 'fixed'}
               onClose={() => { setViewMenu(undefined) }}
             >
               <div className="wvt-view-options">
@@ -589,6 +603,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               state={menu}
               settings={settings}
               t={t}
+              draggable={settings.popoverMovement !== 'fixed'}
               canStatus={menuRow.status !== undefined && totalCounts(menuRow.status.counts) > 0}
               hasComment={menuRow.note !== undefined}
               canArchiveAll={canArchiveAll}
@@ -622,6 +637,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               state={sessionMenu}
               session={menuSession}
               t={t}
+              draggable={settings.popoverMovement !== 'fixed'}
               onClose={() => setSessionMenu(undefined)}
               onPin={() => {
                 setFixture(current => togglePreviewSessionPin(current, sessionMenu.workspaceId, sessionMenu.sessionId))
@@ -663,6 +679,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               commentRightClickEdit={settings.commentRightClickEdit}
               statusDisplay={settings.statusDisplay}
               statusCollapse={settings.statusCollapse}
+              popoverMovement={settings.popoverMovement}
               includeSubagents={settings.featureSubagentActivity}
               tree={model.tree}
               layout={{
@@ -684,6 +701,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               confirmLabel={t('preview.rename')}
               cancelLabel={t('common.cancel')}
               closeLabel={t('common.close')}
+              draggable={settings.popoverMovement !== 'fixed'}
               onConfirm={(title) => { setFixture(current => renamePreviewWorkspace(current, dialog.workspaceId, title)) }}
               onClose={() => { setDialog(undefined) }}
             />
@@ -699,6 +717,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               confirmLabel={t('preview.rename')}
               cancelLabel={t('common.cancel')}
               closeLabel={t('common.close')}
+              draggable={settings.popoverMovement !== 'fixed'}
               onConfirm={(title) => { setFixture(current => renamePreviewSession(current, dialog.workspaceId, dialog.sessionId, title)) }}
               onClose={() => { setDialog(undefined) }}
             />
@@ -712,6 +731,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
               confirmLabel={t('preview.deleteWorkspace')}
               cancelLabel={t('common.cancel')}
               closeLabel={t('common.close')}
+              draggable={settings.popoverMovement !== 'fixed'}
               onConfirm={() => { removeWorkspace(dialog.workspaceId) }}
               onClose={() => { setDialog(undefined) }}
             />

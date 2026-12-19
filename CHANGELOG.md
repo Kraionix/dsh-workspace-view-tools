@@ -2,6 +2,21 @@
 
 All notable changes to `@kraionix/dsh-workspace-view-tools` are documented here.
 
+## 0.2.2 — 2026-12-19
+
+### Added
+
+- **Popover movement** setting (`popoverMovement`, default `free`): choose Free (draggable) or Fixed for plugin popovers, status/comment surfaces, pickers, menus, and dialogs in Settings → Data & advanced. Fixed withholds drag handles; the Interactive preview follows the draft setting live. Stored state documents missing the field are forward-migrated to `free` on read.
+- **Preview display** setting (`previewMode`, default `hover`): choose **Always** or **On hover** in Settings → Data & advanced. On hover shows the settings preview and its row highlight only while a pointer rests on a setting or keyboard focus is inside it; Always keeps the preview and highlight on the last previewed setting (starting with Pins). Stored state documents missing the field migrate to `hover` on read.
+- **Diagnostics** now reports Plugin version and Interface language alongside DSH version, Host state, writability, revision, sidebar contract, and view mode in a compact uniform two-column tile grid with status pills and error callouts. Data & advanced is reorganized into a **Preview & popovers** card (Settings preview, Preview display, Popover movement), a **Backups & JSON** card with a clean 2×2 action-button grid and no redundant descriptions, and the Diagnostics card.
+- Sidebar rows: every top-level feature row reserves the disclosure column, so features with and without children share the same label and switch columns; nested labels and switches align with their parent row, and the tree guide/branch lines connect cleanly to the nested subpanel. The disclosure button sits outside the hover/preview target box, so the highlighted box covers only the setting content and switch.
+- Interactive preview: Session hover actions now include Pin/Unpin session in stock order (menu, archive, pin) and pinned Sessions sort first in nested and flat views; the simulator description spans the full width above the action buttons and was shortened.
+
+### Fixed
+
+- Settings preview and its row highlight are strictly live again: they appear only after the pointer rests on a setting row/editor/library row (30 ms hover intent) or keyboard focus moves into it, and disappear after the pointer leaves (100 ms grace) or focus leaves; mouse clicks no longer latch the highlight or preview. The preview dock keeps its natural dynamic content height (all preview rows and colours stay visible, never cropped) and compensates the settings scroll position when its height changes, so appearing/disappearing never moves rows under the pointer or causes hover flicker. It uses a compact idle hint, no backdrop blur, and no fixed-height empty box.
+- Top-level feature rows now keep the disclosure button and empty gutter outside the preview target/highlight box; hovering the chevron or gutter never highlights the row or changes the preview, and the highlight covers the entire hoverable setting box. Nested rows keep their inset highlight.
+
 ## 0.2.1 — 2026-12-19
 
 ### Added

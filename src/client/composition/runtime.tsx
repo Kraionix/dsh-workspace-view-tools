@@ -215,10 +215,12 @@ export class Runtime {
     this.settings = settings
     const tree = this.treePort.getSnapshot()
     const version = this.ctx.modules.manifest.release?.version
+    const locale = this.ctx.locale.getSnapshot().active
     const policy = tree === undefined ? undefined : viewPolicy(tree.view.groupBy)
     const active = stateView.available && stateView.state !== undefined && tree !== undefined && policy?.decorate === true
     this.updatePage({
       ...(version === undefined ? {} : { version }),
+      locale,
       contract: policy?.mode === 'flat' ? 'ok' : this.page.contract,
       ...(policy === undefined ? {} : { viewMode: policy.mode }),
       stateStatus: stateView.status,
@@ -376,6 +378,7 @@ export class Runtime {
         commentRightClickEdit={this.settings?.commentRightClickEdit ?? true}
         statusDisplay={this.settings?.statusDisplay ?? 'popover'}
         statusCollapse={this.settings?.statusCollapse ?? 'subagents'}
+        popoverMovement={this.settings?.popoverMovement ?? 'free'}
         includeSubagents={this.settings?.featureSubagentActivity ?? true}
         {...(this.tree === undefined ? {} : { tree: this.tree })}
         layout={this.layout}
@@ -387,6 +390,7 @@ export class Runtime {
 
   private updatePage(next: PageSnapshot): void {
     const changed = next.version !== this.page.version
+      || next.locale !== this.page.locale
       || next.contract !== this.page.contract
       || next.viewMode !== this.page.viewMode
       || next.failure !== this.page.failure

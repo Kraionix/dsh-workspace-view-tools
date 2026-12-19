@@ -23,6 +23,8 @@ export interface CommentsDialogProps {
   initialMode?: 'read' | 'edit'
   /** Selector for the control that opened the dialog; defaults to the native row anchor. */
   returnFocusSelector?: string
+  /** Whether the dialog header can move the dialog. */
+  readonly draggable?: boolean
   onClose(): void
   onSave(text: string): boolean | void | Promise<boolean | void>
   onDelete(): boolean | void | Promise<boolean | void>
@@ -109,6 +111,7 @@ export function CommentsDialog(props: CommentsDialogProps): React.ReactNode {
       className={'wvt-comment-dialog' + (mode === 'edit' ? ' is-editing' : '')}
       footer={footer}
       returnFocusSelector={props.returnFocusSelector ?? '[data-wvt-anchor="comment"]'}
+      draggable={props.draggable !== false}
       resizable
       surfaceId="comment-dialog"
       {...(props.layout === undefined ? {} : { layout: props.layout })}

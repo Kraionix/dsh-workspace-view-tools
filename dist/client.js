@@ -148,7 +148,9 @@ var DEFAULT_SETTINGS = Object.freeze({
   commentRightClickEdit: true,
   statusDisplay: "popover",
   statusCollapse: "subagents",
+  popoverMovement: "free",
   settingsPreviews: true,
+  previewMode: "hover",
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS,
   iconPalette: DEFAULT_ICONS
@@ -211,7 +213,9 @@ var SETTINGS_FIELDS = Object.freeze([
   "commentRightClickEdit",
   "statusDisplay",
   "statusCollapse",
+  "popoverMovement",
   "settingsPreviews",
+  "previewMode",
   "palette",
   "tagPalette",
   "iconPalette"
@@ -221,6 +225,7 @@ var DEFAULT_ICON_KEYS = ICON_CATALOG.map((entry) => entry.id);
 // src/shared/identity.ts
 var ROW_ID = "workspace-view-tools";
 var LOCALE_NS = "wvt";
+var PLUGIN_VERSION = "0.2.2";
 
 // src/shared/ids.ts
 var ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
@@ -292,6 +297,8 @@ var bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
 var commentDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
 var statusDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
 var statusCollapse = (value, fallback) => value === "all" || value === "top-folders" || value === "subagents" ? value : fallback;
+var overlayMovement = (value, fallback) => value === "free" || value === "fixed" ? value : fallback;
+var previewDisplay = (value, fallback) => value === "always" || value === "hover" ? value : fallback;
 var commentMaxChars = (value) => normalizeCompatValue("commentMaxChars", value) ?? DEFAULT_SETTINGS.commentMaxChars;
 function normalizePaletteEntry(raw) {
   if (!isRecord(raw)) return void 0;
@@ -366,7 +373,9 @@ function normalizeSettings(raw) {
     commentRightClickEdit: bool(source.commentRightClickEdit, DEFAULT_SETTINGS.commentRightClickEdit),
     statusDisplay: statusDisplay(source.statusDisplay, DEFAULT_SETTINGS.statusDisplay),
     statusCollapse: statusCollapse(source.statusCollapse, DEFAULT_SETTINGS.statusCollapse),
+    popoverMovement: overlayMovement(source.popoverMovement, DEFAULT_SETTINGS.popoverMovement),
     settingsPreviews: bool(source.settingsPreviews, DEFAULT_SETTINGS.settingsPreviews),
+    previewMode: previewDisplay(source.previewMode, DEFAULT_SETTINGS.previewMode),
     palette,
     tagPalette,
     iconPalette
@@ -421,7 +430,9 @@ var BOOLEAN_FIELDS = [
 var ENUM_FIELDS = [
   { field: "commentDisplay", values: ["dialog", "popover"] },
   { field: "statusDisplay", values: ["dialog", "popover"] },
-  { field: "statusCollapse", values: ["all", "top-folders", "subagents"] }
+  { field: "statusCollapse", values: ["all", "top-folders", "subagents"] },
+  { field: "popoverMovement", values: ["free", "fixed"] },
+  { field: "previewMode", values: ["always", "hover"] }
 ];
 var PALETTE_KEYS = ["id", "label", "light", "dark"];
 var TAG_KEYS = ["id", "label", "emoji"];
@@ -543,7 +554,9 @@ function parseSettingsStrict(raw) {
       commentRightClickEdit: raw.commentRightClickEdit,
       statusDisplay: raw.statusDisplay,
       statusCollapse: raw.statusCollapse,
+      popoverMovement: raw.popoverMovement,
       settingsPreviews: raw.settingsPreviews,
+      previewMode: raw.previewMode,
       palette,
       tagPalette,
       iconPalette
@@ -578,6 +591,25 @@ var LEGACY_DEFAULT_TAGS = Object.freeze([
 var isRecord2 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function isWorkspaceId(value) {
   return typeof value === "string" && value.length > 0 && value.length <= LIMITS.workspaceIdChars && !/[\u0000-\u001f\u007f]/.test(value);
+}
+function upgradeStoredStateDocument(raw) {
+  if (!isRecord2(raw) || raw.schemaVersion !== 2 || !isRecord2(raw.settings)) return raw;
+  const settings = raw.settings;
+  let migrated;
+  if (Object.hasOwn(settings, "folderColorGlyph")) {
+    migrated = { ...settings };
+    const legacyGlyph = settings.folderColorGlyph;
+    delete migrated.folderColorGlyph;
+    if (!Object.hasOwn(settings, "folderIconColor") && typeof legacyGlyph === "boolean") {
+      migrated.folderIconColor = legacyGlyph;
+    }
+  }
+  for (const field of ["folderIconColor", "commentRightClickEdit", "popoverMovement", "previewMode"]) {
+    if (Object.hasOwn(migrated ?? settings, field)) continue;
+    migrated ??= { ...settings };
+    migrated[field] = DEFAULT_SETTINGS[field];
+  }
+  return migrated === void 0 ? raw : { ...raw, settings: migrated };
 }
 function validateStoredNote(raw, path2, issues) {
   if (!isRecord2(raw)) {
@@ -753,7 +785,7 @@ var en = {
   "settings.support": "Support",
   "settings.running": "DSH {version}",
   "settings.unknown": "The running DSH version is unknown.",
-  "settings.contractOk": "Workspace rows: connected",
+  "settings.contractOk": "Connected",
   "settings.contractFailed": "Workspace rows: not available; features are off.",
   "settings.contractPending": "Workspace rows: waiting for the sidebar.",
   "settings.flat": "Flat view has no Workspace rows; decorations are unavailable in this view.",
@@ -830,7 +862,7 @@ var en = {
   "settings.tabSettings": "Settings",
   "settings.tabPreview": "Interactive preview",
   "settings.sandbox": "Interactive preview",
-  "settings.sandboxHint": "A larger synthetic Workspace tree. Click a folder to collapse or expand it; use row menus, hover actions, and the header add button to rename, pin, archive, and create Workspaces or Sessions.",
+  "settings.sandboxHint": "Local workspace simulator: expand folders, use hover actions and row menus to rename, pin, archive, and create items. Changes stay in this preview.",
   "settings.sandboxTip": "Draft settings update this preview live; these local-only controls never touch real Workspaces or storage.",
   "settings.sandboxAria": "Interactive synthetic Workspace preview",
   "settings.sandboxDisable": "Disable all features",
@@ -849,8 +881,9 @@ var en = {
   "settings.groupComments": "Comments",
   "settings.groupCommentsHint": "How local Workspace comments are edited, sized, and displayed.",
   "settings.groupData": "Data & advanced",
-  "settings.groupDataHint": "Host state, backups, raw JSON, and diagnostics.",
+  "settings.groupDataHint": "Preview, popovers, backups, raw JSON, and diagnostics.",
   "settings.preview": "Preview",
+  "settings.previewIdle": "Hover a setting to preview it",
   "settings.reorderHandle": "Reorder {label}",
   "settings.moveUp": "Move {label} up",
   "settings.moveDown": "Move {label} down",
@@ -866,7 +899,17 @@ var en = {
   "settings.emptyIcons": "No folder icons configured.",
   "settings.commentPreview": "Comment overlay preview",
   "settings.previews": "Settings preview",
-  "settings.previewsHint": "Show the sticky preview above settings and follow the hovered setting",
+  "settings.previewsHint": "Show the preview dock above the settings",
+  "settings.interfaceTitle": "Preview & popovers",
+  "settings.previewMode": "Preview display",
+  "settings.previewModeHint": "Show the settings preview and its row highlight always or only on hover",
+  "settings.previewModeAlways": "Always",
+  "settings.previewModeHover": "On hover",
+  "settings.popoverMovement": "Popover movement",
+  "settings.popoverMovementHint": "Allow dragging plugin popovers, menus, and dialogs, or keep them fixed to their anchors",
+  "settings.popoverMovementFree": "Free (draggable)",
+  "settings.popoverMovementFixed": "Fixed",
+  "settings.dataTitle": "Backups & JSON",
   "settings.jsonEdit": "Edit settings JSON\u2026",
   "settings.jsonTitle": "Settings JSON",
   "settings.jsonLead": "Edit the settings section as JSON. Workspace metadata and comments are not changed here.",
@@ -895,6 +938,9 @@ var en = {
   "settings.importUnavailable": "Import is unavailable while Host storage is offline.",
   "settings.importReadFailed": "Could not read the selected file.",
   "settings.diagnostics": "Diagnostics",
+  "settings.diagnosticsHint": "Live snapshot of the plugin, DSH, and Host state.",
+  "settings.pluginVersion": "Plugin version",
+  "settings.localeLabel": "Interface language",
   "settings.stateStatus": "Host state",
   "settings.stateRevision": "Revision",
   "settings.writable": "Writable",
@@ -1113,7 +1159,7 @@ var ru = {
   "settings.support": "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430",
   "settings.running": "DSH {version}",
   "settings.unknown": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u043F\u0440\u0435\u0434\u0435\u043B\u0438\u0442\u044C \u0432\u0435\u0440\u0441\u0438\u044E \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u043E\u0433\u043E DSH.",
-  "settings.contractOk": "\u0421\u0442\u0440\u043E\u043A\u0438 Workspace: \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u044B",
+  "settings.contractOk": "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u044B",
   "settings.contractFailed": "\u0421\u0442\u0440\u043E\u043A\u0438 Workspace \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B; \u0444\u0443\u043D\u043A\u0446\u0438\u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u044B.",
   "settings.contractPending": "\u0421\u0442\u0440\u043E\u043A\u0438 Workspace: \u043E\u0436\u0438\u0434\u0430\u0435\u043C \u0431\u043E\u043A\u043E\u0432\u0443\u044E \u043F\u0430\u043D\u0435\u043B\u044C.",
   "settings.flat": "\u0412 \u043F\u043B\u043E\u0441\u043A\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435 \u043D\u0435\u0442 \u0441\u0442\u0440\u043E\u043A Workspace; \u0443\u043A\u0440\u0430\u0448\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B.",
@@ -1190,7 +1236,7 @@ var ru = {
   "settings.tabSettings": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
   "settings.tabPreview": "\u0418\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E",
   "settings.sandbox": "\u0418\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E",
-  "settings.sandboxHint": "\u0423\u0432\u0435\u043B\u0438\u0447\u0435\u043D\u043D\u043E\u0435 \u0441\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u0434\u0435\u0440\u0435\u0432\u043E Workspace. \u041A\u043B\u0438\u043A\u0430\u0439\u0442\u0435 \u043F\u043E \u043F\u0430\u043F\u043A\u0430\u043C, \u0447\u0442\u043E\u0431\u044B \u0441\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u043B\u0438 \u0440\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0445; \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u043C\u0435\u043D\u044E \u0441\u0442\u0440\u043E\u043A, \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u043F\u0440\u0438 \u043D\u0430\u0432\u0435\u0434\u0435\u043D\u0438\u0438 \u0438 \u043A\u043D\u043E\u043F\u043A\u0443 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u0432 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0435, \u0447\u0442\u043E\u0431\u044B \u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u044B\u0432\u0430\u0442\u044C, \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u044F\u0442\u044C, \u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438 \u0441\u043E\u0437\u0434\u0430\u0432\u0430\u0442\u044C Workspace \u0438 Session.",
+  "settings.sandboxHint": "\u041B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u0441\u0438\u043C\u0443\u043B\u044F\u0442\u043E\u0440 workspace: \u0440\u0430\u0441\u043A\u0440\u044B\u0432\u0430\u0439\u0442\u0435 \u043F\u0430\u043F\u043A\u0438, \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u043F\u0440\u0438 \u043D\u0430\u0432\u0435\u0434\u0435\u043D\u0438\u0438 \u0438 \u043C\u0435\u043D\u044E \u0441\u0442\u0440\u043E\u043A, \u0447\u0442\u043E\u0431\u044B \u043F\u0435\u0440\u0435\u0438\u043C\u0435\u043D\u043E\u0432\u044B\u0432\u0430\u0442\u044C, \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u044F\u0442\u044C, \u0430\u0440\u0445\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438 \u0441\u043E\u0437\u0434\u0430\u0432\u0430\u0442\u044C \u044D\u043B\u0435\u043C\u0435\u043D\u0442\u044B. \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0432 \u043F\u0440\u0435\u0432\u044C\u044E.",
   "settings.sandboxTip": "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442 \u044D\u0442\u043E \u043F\u0440\u0435\u0432\u044C\u044E \u0441\u0440\u0430\u0437\u0443; \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u044D\u043B\u0435\u043C\u0435\u043D\u0442\u044B \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u043D\u0435 \u0437\u0430\u0442\u0440\u0430\u0433\u0438\u0432\u0430\u044E\u0442 \u0440\u0435\u0430\u043B\u044C\u043D\u044B\u0435 Workspace \u0438 \u0445\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435.",
   "settings.sandboxAria": "\u0418\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0435 \u0441\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E Workspace",
   "settings.sandboxDisable": "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432\u0441\u0435 \u0444\u0443\u043D\u043A\u0446\u0438\u0438",
@@ -1209,8 +1255,9 @@ var ru = {
   "settings.groupComments": "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438",
   "settings.groupCommentsHint": "\u041A\u0430\u043A \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u044E\u0442\u0441\u044F, \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0438\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u044E\u0442\u0441\u044F \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 Workspace.",
   "settings.groupData": "\u0414\u0430\u043D\u043D\u044B\u0435 \u0438 \u0434\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
-  "settings.groupDataHint": "Host state, \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0435 \u043A\u043E\u043F\u0438\u0438, JSON \u0438 \u0434\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u043A\u0430.",
+  "settings.groupDataHint": "\u041F\u0440\u0435\u0432\u044C\u044E, \u043F\u043E\u043F\u043E\u0432\u0435\u0440\u044B, \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0435 \u043A\u043E\u043F\u0438\u0438, JSON \u0438 \u0434\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u043A\u0430.",
   "settings.preview": "\u041F\u0440\u0435\u0432\u044C\u044E",
+  "settings.previewIdle": "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u0430 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0443, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u043F\u0440\u0435\u0432\u044C\u044E",
   "settings.reorderHandle": "\u041F\u0435\u0440\u0435\u0441\u0442\u0430\u0432\u0438\u0442\u044C {label}",
   "settings.moveUp": "\u041F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C {label} \u0432\u0432\u0435\u0440\u0445",
   "settings.moveDown": "\u041F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C {label} \u0432\u043D\u0438\u0437",
@@ -1226,7 +1273,17 @@ var ru = {
   "settings.emptyIcons": "\u0418\u043A\u043E\u043D\u043A\u0438 \u043F\u0430\u043F\u043E\u043A \u043D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u044B.",
   "settings.commentPreview": "\u041F\u0440\u0435\u0432\u044C\u044E \u043E\u043A\u043D\u0430 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u044F",
   "settings.previews": "\u041F\u0440\u0435\u0432\u044C\u044E \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A",
-  "settings.previewsHint": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u0451\u043D\u043D\u043E\u0435 \u043F\u0440\u0435\u0432\u044C\u044E \u043D\u0430\u0434 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u043C\u0438 \u0438 \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0435\u0433\u043E \u0441 \u043D\u0430\u0432\u0435\u0434\u0451\u043D\u043D\u043E\u0439 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u043E\u0439",
+  "settings.previewsHint": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C \u043F\u0440\u0435\u0432\u044C\u044E \u043D\u0430\u0434 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u043C\u0438",
+  "settings.interfaceTitle": "\u041F\u0440\u0435\u0432\u044C\u044E \u0438 \u043F\u043E\u043F\u043E\u0432\u0435\u0440\u044B",
+  "settings.previewMode": "\u041E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043F\u0440\u0435\u0432\u044C\u044E",
+  "settings.previewModeHint": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0432\u044C\u044E \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0438 \u043F\u043E\u0434\u0441\u0432\u0435\u0442\u043A\u0443 \u0441\u0442\u0440\u043E\u043A\u0438 \u0432\u0441\u0435\u0433\u0434\u0430 \u0438\u043B\u0438 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0438 \u043D\u0430\u0432\u0435\u0434\u0435\u043D\u0438\u0438",
+  "settings.previewModeAlways": "\u0412\u0441\u0435\u0433\u0434\u0430",
+  "settings.previewModeHover": "\u041F\u0440\u0438 \u043D\u0430\u0432\u0435\u0434\u0435\u043D\u0438\u0438",
+  "settings.popoverMovement": "\u041F\u0435\u0440\u0435\u043C\u0435\u0449\u0435\u043D\u0438\u0435 popover",
+  "settings.popoverMovementHint": "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u0442\u0430\u0441\u043A\u0438\u0432\u0430\u0442\u044C popover, \u043C\u0435\u043D\u044E \u0438 \u0434\u0438\u0430\u043B\u043E\u0433\u0438 \u043F\u043B\u0430\u0433\u0438\u043D\u0430 \u0438\u043B\u0438 \u043E\u0441\u0442\u0430\u0432\u043B\u044F\u0442\u044C \u0438\u0445 \u043F\u0440\u0438\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u043C\u0438 \u043A \u044F\u043A\u043E\u0440\u044E",
+  "settings.popoverMovementFree": "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E\u0435 (\u0441 \u043F\u0435\u0440\u0435\u0442\u0430\u0441\u043A\u0438\u0432\u0430\u043D\u0438\u0435\u043C)",
+  "settings.popoverMovementFixed": "\u0424\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\u0435",
+  "settings.dataTitle": "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0435 \u043A\u043E\u043F\u0438\u0438 \u0438 JSON",
   "settings.jsonEdit": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C JSON \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A\u2026",
   "settings.jsonTitle": "JSON \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A",
   "settings.jsonLead": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u0439\u0442\u0435 \u0441\u0435\u043A\u0446\u0438\u044E settings \u0432 JSON. \u041C\u0435\u0442\u0430\u0434\u0430\u043D\u043D\u044B\u0435 Workspace \u0438 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F.",
@@ -1255,6 +1312,9 @@ var ru = {
   "settings.importUnavailable": "\u0418\u043C\u043F\u043E\u0440\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D, \u043F\u043E\u043A\u0430 \u0445\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435 Host offline.",
   "settings.importReadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0439 \u0444\u0430\u0439\u043B.",
   "settings.diagnostics": "\u0414\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u043A\u0430",
+  "settings.diagnosticsHint": "\u0422\u0435\u043A\u0443\u0449\u0435\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u043F\u043B\u0430\u0433\u0438\u043D\u0430, DSH \u0438 Host state.",
+  "settings.pluginVersion": "\u0412\u0435\u0440\u0441\u0438\u044F \u043F\u043B\u0430\u0433\u0438\u043D\u0430",
+  "settings.localeLabel": "\u042F\u0437\u044B\u043A \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430",
   "settings.stateStatus": "Host state",
   "settings.stateRevision": "\u0420\u0435\u0432\u0438\u0437\u0438\u044F",
   "settings.writable": "\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u0434\u043B\u044F \u0437\u0430\u043F\u0438\u0441\u0438",
@@ -1473,7 +1533,7 @@ var zh = {
   "settings.support": "\u652F\u6301",
   "settings.running": "DSH {version}",
   "settings.unknown": "\u6B63\u5728\u8FD0\u884C\u7684 DSH \u7248\u672C\u672A\u77E5\u3002",
-  "settings.contractOk": "\u5DE5\u4F5C\u533A\u884C\uFF1A\u5DF2\u8FDE\u63A5",
+  "settings.contractOk": "\u5DF2\u8FDE\u63A5",
   "settings.contractFailed": "\u5DE5\u4F5C\u533A\u884C\u4E0D\u53EF\u7528\uFF1B\u529F\u80FD\u5DF2\u5173\u95ED\u3002",
   "settings.contractPending": "\u5DE5\u4F5C\u533A\u884C\uFF1A\u7B49\u5F85\u4FA7\u8FB9\u680F\u3002",
   "settings.flat": "\u5E73\u94FA\u89C6\u56FE\u6CA1\u6709\u5DE5\u4F5C\u533A\u884C\uFF1B\u6B64\u89C6\u56FE\u4E2D\u65E0\u6CD5\u4F7F\u7528\u88C5\u9970\u3002",
@@ -1550,7 +1610,7 @@ var zh = {
   "settings.tabSettings": "\u8BBE\u7F6E",
   "settings.tabPreview": "\u4EA4\u4E92\u9884\u89C8",
   "settings.sandbox": "\u4EA4\u4E92\u9884\u89C8",
-  "settings.sandboxHint": "\u66F4\u5927\u7684\u5408\u6210\u5DE5\u4F5C\u533A\u6811\u3002\u70B9\u51FB\u6587\u4EF6\u5939\u53EF\u6298\u53E0\u6216\u5C55\u5F00\uFF1B\u4F7F\u7528\u884C\u83DC\u5355\u3001\u60AC\u505C\u64CD\u4F5C\u548C\u6807\u9898\u680F\u6DFB\u52A0\u6309\u94AE\u6765\u91CD\u547D\u540D\u3001\u7F6E\u9876\u3001\u5F52\u6863\u548C\u65B0\u5EFA\u5DE5\u4F5C\u533A\u6216\u4F1A\u8BDD\u3002",
+  "settings.sandboxHint": "\u672C\u5730\u5DE5\u4F5C\u533A\u6A21\u62DF\u5668\uFF1A\u5C55\u5F00\u6587\u4EF6\u5939\uFF0C\u4F7F\u7528\u60AC\u505C\u64CD\u4F5C\u548C\u884C\u83DC\u5355\u91CD\u547D\u540D\u3001\u7F6E\u9876\u3001\u5F52\u6863\u53CA\u521B\u5EFA\u9879\u76EE\u3002\u66F4\u6539\u4EC5\u4FDD\u7559\u5728\u6B64\u9884\u89C8\u4E2D\u3002",
   "settings.sandboxTip": "\u8BBE\u7F6E\u8349\u7A3F\u4F1A\u5B9E\u65F6\u66F4\u65B0\u6B64\u9884\u89C8\uFF1B\u8FD9\u4E9B\u4EC5\u9650\u672C\u5730\u7684\u63A7\u4EF6\u4E0D\u4F1A\u5F71\u54CD\u771F\u5B9E\u5DE5\u4F5C\u533A\u6216\u5B58\u50A8\u3002",
   "settings.sandboxAria": "\u4EA4\u4E92\u5F0F\u5408\u6210\u5DE5\u4F5C\u533A\u9884\u89C8",
   "settings.sandboxDisable": "\u7981\u7528\u6240\u6709\u529F\u80FD",
@@ -1569,8 +1629,9 @@ var zh = {
   "settings.groupComments": "\u6CE8\u91CA",
   "settings.groupCommentsHint": "\u5DE5\u4F5C\u533A\u672C\u5730\u6CE8\u91CA\u7684\u7F16\u8F91\u3001\u957F\u5EA6\u9650\u5236\u548C\u663E\u793A\u65B9\u5F0F\u3002",
   "settings.groupData": "\u6570\u636E\u4E0E\u9AD8\u7EA7",
-  "settings.groupDataHint": "Host \u72B6\u6001\u3001\u5907\u4EFD\u3001\u539F\u59CB JSON \u548C\u8BCA\u65AD\u3002",
+  "settings.groupDataHint": "\u9884\u89C8\u3001\u6D6E\u5C42\u3001\u5907\u4EFD\u3001\u539F\u59CB JSON \u548C\u8BCA\u65AD\u3002",
   "settings.preview": "\u9884\u89C8",
+  "settings.previewIdle": "\u60AC\u505C\u5728\u8BBE\u7F6E\u9879\u4E0A\u4EE5\u67E5\u770B\u9884\u89C8",
   "settings.reorderHandle": "\u91CD\u65B0\u6392\u5E8F {label}",
   "settings.moveUp": "\u4E0A\u79FB {label}",
   "settings.moveDown": "\u4E0B\u79FB {label}",
@@ -1586,7 +1647,17 @@ var zh = {
   "settings.emptyIcons": "\u672A\u914D\u7F6E\u6587\u4EF6\u5939\u56FE\u6807\u3002",
   "settings.commentPreview": "\u6CE8\u91CA\u6D6E\u5C42\u9884\u89C8",
   "settings.previews": "\u8BBE\u7F6E\u9884\u89C8",
-  "settings.previewsHint": "\u5728\u8BBE\u7F6E\u4E0A\u65B9\u663E\u793A\u56FA\u5B9A\u9884\u89C8\uFF0C\u5E76\u8DDF\u968F\u60AC\u505C\u7684\u8BBE\u7F6E",
+  "settings.previewsHint": "\u5728\u8BBE\u7F6E\u4E0A\u65B9\u663E\u793A\u9884\u89C8\u9762\u677F",
+  "settings.interfaceTitle": "\u9884\u89C8\u4E0E\u6D6E\u5C42",
+  "settings.previewMode": "\u9884\u89C8\u663E\u793A",
+  "settings.previewModeHint": "\u59CB\u7EC8\u663E\u793A\u8BBE\u7F6E\u9884\u89C8\u53CA\u884C\u9AD8\u4EAE\uFF0C\u6216\u4EC5\u5728\u60AC\u505C\u65F6\u663E\u793A",
+  "settings.previewModeAlways": "\u59CB\u7EC8",
+  "settings.previewModeHover": "\u60AC\u505C\u65F6",
+  "settings.popoverMovement": "\u5F39\u51FA\u5C42\u79FB\u52A8",
+  "settings.popoverMovementHint": "\u5141\u8BB8\u62D6\u52A8\u63D2\u4EF6\u7684\u5F39\u51FA\u5C42\u3001\u83DC\u5355\u548C\u5BF9\u8BDD\u6846\uFF0C\u6216\u5C06\u5B83\u4EEC\u56FA\u5B9A\u5728\u951A\u70B9\u65C1",
+  "settings.popoverMovementFree": "\u81EA\u7531\uFF08\u53EF\u62D6\u52A8\uFF09",
+  "settings.popoverMovementFixed": "\u56FA\u5B9A",
+  "settings.dataTitle": "\u5907\u4EFD\u4E0E JSON",
   "settings.jsonEdit": "\u7F16\u8F91\u8BBE\u7F6E JSON\u2026",
   "settings.jsonTitle": "\u8BBE\u7F6E JSON",
   "settings.jsonLead": "\u4EE5 JSON \u7F16\u8F91\u8BBE\u7F6E\u5206\u533A\u3002\u6B64\u5904\u4E0D\u4F1A\u66F4\u6539\u5DE5\u4F5C\u533A\u5143\u6570\u636E\u548C\u6CE8\u91CA\u3002",
@@ -1615,6 +1686,9 @@ var zh = {
   "settings.importUnavailable": "Host \u5B58\u50A8\u79BB\u7EBF\u65F6\u65E0\u6CD5\u5BFC\u5165\u3002",
   "settings.importReadFailed": "\u65E0\u6CD5\u8BFB\u53D6\u6240\u9009\u6587\u4EF6\u3002",
   "settings.diagnostics": "\u8BCA\u65AD",
+  "settings.diagnosticsHint": "\u63D2\u4EF6\u3001DSH \u548C Host \u72B6\u6001\u7684\u5B9E\u65F6\u5FEB\u7167\u3002",
+  "settings.pluginVersion": "\u63D2\u4EF6\u7248\u672C",
+  "settings.localeLabel": "\u754C\u9762\u8BED\u8A00",
   "settings.stateStatus": "Host \u72B6\u6001",
   "settings.stateRevision": "\u4FEE\u8BA2\u53F7",
   "settings.writable": "\u53EF\u5199",
@@ -3276,7 +3350,7 @@ function isRecord3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function parseState(value) {
-  const parsed = validateStateDocument(value);
+  const parsed = validateStateDocument(upgradeStoredStateDocument(value));
   return parsed.ok ? parsed.state : void 0;
 }
 function parseIssues(value) {
@@ -4564,7 +4638,7 @@ var BASE_CSS = `
 .wvt-editor-card.is-disabled .wvt-card-title, .wvt-editor-card.is-disabled .wvt-settings-count { color: var(--dsw-alias-label-tertiary); }
 .wvt-editor-card.is-disabled .wvt-card-body { opacity: .45; }
 .wvt-settings-row { display: flex; align-items: flex-start; gap: 12px; margin: 0 -10px; padding: 14px 10px 14px 16px; border-radius: 10px; }
-.wvt-feature-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 8px; align-items: start; }
+.wvt-feature-row { display: flex; align-items: flex-start; margin: 0 -10px; padding: 0 0 0 16px; border-radius: 10px; }
 .wvt-settings-disclosure {
   flex: none;
   display: inline-flex;
@@ -4583,14 +4657,16 @@ var BASE_CSS = `
 .wvt-settings-disclosure:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); }
 .wvt-settings-disclosure:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
 .wvt-settings-disclosure-spacer { flex: none; width: 28px; height: 28px; margin-top: -3px; }
+.wvt-feature-row > .wvt-settings-disclosure, .wvt-feature-row > .wvt-settings-disclosure-spacer { margin-top: 11px; }
+.wvt-feature-row > .wvt-feature-target { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 14px 10px 14px 12px; border-radius: 10px; }
 .wvt-feature-block { min-width: 0; }
-.wvt-feature-body { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0 -10px 8px; padding: 2px 10px 2px 34px; }
-.wvt-feature-body::before { content: ''; position: absolute; left: 16px; top: 0; bottom: 0; width: 0; border-left: .5px solid var(--dsw-alias-border-l2); pointer-events: none; }
+.wvt-feature-body { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0 -10px 8px; padding: 2px 10px 2px 46px; }
+.wvt-feature-body::before { content: ''; position: absolute; left: 30px; top: 0; bottom: 0; width: 0; border-left: .5px solid var(--dsw-alias-border-l2); pointer-events: none; }
 .wvt-feature-body.is-disabled { background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); border-radius: 8px; }
 .wvt-feature-body.is-disabled > * { opacity: .55; }
 .wvt-subpanel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wvt-subpanel .wvt-settings-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; margin: 0 -10px 0 0; padding: 10px 10px 10px 10px; border-bottom: 0; border-radius: 8px; }
-.wvt-subpanel .wvt-settings-row::before { content: ''; position: absolute; left: -18px; top: 20px; width: 14px; border-top: .5px solid var(--dsw-alias-border-l2); pointer-events: none; }
+.wvt-subpanel .wvt-settings-row::before { content: ''; position: absolute; left: -16px; top: 20px; width: 16px; border-top: .5px solid var(--dsw-alias-border-l2); pointer-events: none; }
 .wvt-subrow .wvt-settings-label { font-size: 13px; line-height: 20px; }
 .wvt-subrow .wvt-settings-desc { font-size: 12px; line-height: 18px; }
 .wvt-settings-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -4810,6 +4886,7 @@ var BASE_CSS = `
   cursor: pointer;
 }
 .wvt-wp-session-icon:hover { color: var(--dsw-alias-label-primary); }
+.wvt-wp-session-pin-toggle.is-active { color: var(--dsw-alias-label-primary); }
 .wvt-wp-session-icon svg { display: block; width: 14px; height: 14px; }
 @media (hover: hover) {
   .wvt-wp-session-row.wvt-wp-has-actions:hover .wvt-wp-session-actions,
@@ -4838,10 +4915,11 @@ var BASE_CSS = `
 .wvt-wp-comment-preview .wvt-btn-sm { height: 24px; padding: 0 8px; font-size: 11px; line-height: 16px; }
 /* ---- Interactive preview toolbar and footer --------------------------- */
 .wvt-interactive-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.wvt-preview-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wvt-preview-toolbar { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.wvt-preview-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .wvt-view-options { display: flex; flex-direction: column; min-width: 200px; }
 .wvt-view-options-label { padding: 6px 8px 4px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
-.wvt-preview-hint { flex: 1; min-width: 220px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
+.wvt-preview-hint { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
 .wvt-preview-disabled-hint { padding: 7px 10px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .wvt-preview-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .wvt-preview-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: .5px solid var(--dsw-alias-border-l3); border-radius: 999px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; }
@@ -5013,15 +5091,18 @@ var BASE_CSS = `
 .wvt-settings-group-hint { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
 .wvt-settings-group-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .wvt-settings-card { padding: 6px 16px; }
-.wvt-preview-dock { position: sticky; top: 0; z-index: 4; margin: -8px 0 -6px; padding: 8px 0 10px; background: var(--dsw-alias-bg-layer-2); }
-.wvt-preview-stage { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px 12px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-bg-layer-2); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
-.wvt-preview-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.wvt-preview-dock { position: sticky; top: 0; z-index: 4; margin: -8px 0 -6px; padding: 6px 0 8px; background: var(--dsw-alias-bg-layer-2); }
+.wvt-preview-stage { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px 10px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-bg-layer-2); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
+.wvt-preview-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; min-height: 18px; }
 .wvt-preview-stage-label { font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; color: var(--dsw-alias-label-tertiary); }
 .wvt-preview-stage-target { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--dsw-alias-label-primary); }
-.wvt-preview-stage-body { display: flex; align-items: flex-start; min-height: 0; min-width: 0; }
+.wvt-preview-stage-body { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.wvt-preview-stage-body.is-idle { align-items: center; justify-content: center; box-sizing: border-box; min-height: 56px; padding: 0 24px; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; text-align: center; }
 .wvt-preview-stage-body .wvt-preview-frame.is-compact .wvt-preview-frame-stage { width: min(100%, 340px); }
-.wvt-settings-row.is-preview-target,
+.wvt-preview-stage .wvt-wp { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .wvt-reorder-item.is-preview-target { position: relative; z-index: 0; outline: none; border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent); box-shadow: inset 3px 0 0 0 var(--dsw-alias-state-business-primary); }
+.wvt-settings-row.is-preview-target { position: relative; z-index: 0; outline: none; border-radius: 10px; }
+.wvt-settings-row.is-preview-target::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent); box-shadow: inset 3px 0 0 0 var(--dsw-alias-state-business-primary); pointer-events: none; }
 .wvt-editor-target { min-width: 0; }
 .wvt-feature-body > .wvt-editor-target { margin-top: 6px; }
 .wvt-subpanel .wvt-settings-row .wvt-settings-label { font-size: 13px; line-height: 20px; }
@@ -5059,12 +5140,31 @@ var BASE_CSS = `
 .wvt-emoji-custom { display: flex; align-items: center; gap: 6px; }
 .wvt-emoji-input { flex: 1; min-width: 0; }
 .wvt-tag-list { max-height: min(50vh, 320px); overflow-y: auto; }
+.wvt-card-head-block { flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 0 10px; }
+.wvt-card-head-block .wvt-card-title { padding: 0; font-size: 14px; line-height: 22px; }
+.wvt-card-hint { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
 .wvt-data-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; }
+.wvt-data-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 2px 0 16px; }
+.wvt-data-grid > * { min-width: 0; }
+.wvt-data-grid .wvt-btn { width: 100%; justify-content: center; }
 .wvt-import-confirm { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 10px; border: .5px solid var(--dsw-alias-state-warn-primary); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-2); }
-.wvt-diagnostics { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 16px; font-size: 12px; line-height: 18px; }
-.wvt-diagnostics > div { display: contents; }
-.wvt-diagnostics dt { color: var(--dsw-alias-label-tertiary); }
-.wvt-diagnostics dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--dsw-alias-label-primary); }
+.wvt-diagnostics { padding: 14px 0 16px; }
+.wvt-diagnostics > .wvt-card-title { padding-top: 0; font-size: 14px; line-height: 22px; }
+.wvt-diagnostics-lead { margin: 4px 0 12px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+.wvt-diagnostics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; margin: 0; }
+.wvt-diagnostics-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 34px; padding: 5px 10px; box-sizing: border-box; border: .5px solid var(--dsw-alias-border-l2); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
+.wvt-diagnostics-item dt { flex: none; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; white-space: nowrap; }
+.wvt-diagnostics-item dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.wvt-diagnostics-value { color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 18px; font-weight: 500; }
+.wvt-diagnostics-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
+.wvt-diag-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: 12px; line-height: 18px; }
+.wvt-diag-pill-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.wvt-diag-pill.is-ok { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); }
+.wvt-diag-pill.is-pending { color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-2); }
+.wvt-diag-pill.is-error { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent); }
+.wvt-diagnostics-note { margin-top: 8px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
+.wvt-diagnostics-alert { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 8px 10px; border: .5px solid var(--dsw-alias-state-error-primary); border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent); font-size: 12px; line-height: 18px; }
+.wvt-diagnostics-alert-label { color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
 .wvt-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .wvt-comment-setting-preview { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .wvt-comment-setting-preview.is-dialog { padding: 10px; box-sizing: border-box; border-radius: 12px; background: var(--dsw-alias-bg-mask-1); }
@@ -5645,10 +5745,42 @@ function stateExportFilename() {
 }
 
 // src/client/application/preview-focus.ts
+var PREVIEW_SHOW_DELAY_MS = 30;
+var PREVIEW_HIDE_DELAY_MS = 100;
 var DEFAULT_PREVIEW_TARGET = Object.freeze({ id: "pins", labelKey: "settings.pins" });
+function toTarget(next) {
+  return {
+    id: next.id,
+    labelKey: next.labelKey,
+    ...next.itemIndex === void 0 ? {} : { itemIndex: next.itemIndex },
+    ...next.itemLabel === void 0 ? {} : { itemLabel: next.itemLabel }
+  };
+}
+function sameTarget(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+  return a.id === b.id && a.labelKey === b.labelKey && a.itemIndex === b.itemIndex && a.itemLabel === b.itemLabel;
+}
 var PreviewFocusStore = class {
-  target = DEFAULT_PREVIEW_TARGET;
+  target = null;
+  hoverTarget = null;
+  pendingHover = null;
+  focusTarget = null;
+  showTimer;
+  hideTimer;
+  focusTimer;
+  keyboard = false;
+  mode;
+  fallbackTarget = DEFAULT_PREVIEW_TARGET;
+  showDelayMs;
+  hideDelayMs;
   listeners = /* @__PURE__ */ new Set();
+  constructor(options = {}) {
+    this.showDelayMs = options.showDelayMs ?? PREVIEW_SHOW_DELAY_MS;
+    this.hideDelayMs = options.hideDelayMs ?? PREVIEW_HIDE_DELAY_MS;
+    this.mode = options.mode ?? "hover";
+    if (this.mode === "always") this.target = this.fallbackTarget;
+  }
   subscribe = (listener) => {
     this.listeners.add(listener);
     return () => {
@@ -5656,20 +5788,174 @@ var PreviewFocusStore = class {
     };
   };
   getSnapshot = () => this.target;
-  set = (next) => {
-    const current = this.target;
-    if (current.id === next.id && current.labelKey === next.labelKey && current.itemIndex === next.itemIndex && current.itemLabel === next.itemLabel) return;
-    this.target = {
-      id: next.id,
-      labelKey: next.labelKey,
-      ...next.itemIndex === void 0 ? {} : { itemIndex: next.itemIndex },
-      ...next.itemLabel === void 0 ? {} : { itemLabel: next.itemLabel }
-    };
-    for (const listener of [...this.listeners]) listener();
+  setPointerMode = () => {
+    this.keyboard = false;
+    this.clearFocusTimer();
+    if (this.focusTarget === null) return;
+    this.focusTarget = null;
+    this.sync();
   };
+  setKeyboardMode = () => {
+    this.keyboard = true;
+  };
+  /** Switch between the persistent preview and the hover/focus-only preview. */
+  setMode = (mode) => {
+    if (this.mode === mode) return;
+    this.mode = mode;
+    if (mode === "always") {
+      this.fallbackTarget = this.hoverTarget ?? this.focusTarget ?? this.fallbackTarget;
+    }
+    this.sync();
+  };
+  /** General region/row hover; entering the same region again keeps any precise item index. */
+  hoverEnter = (next) => {
+    this.queueHover(toTarget(next), false);
+  };
+  /** Precise library-row hover; updates a same-target preview immediately without re-arming timers. */
+  hoverItem = (next) => {
+    this.queueHover(toTarget(next), true);
+  };
+  hoverLeave = (id) => {
+    const activeId = this.pendingHover?.id ?? this.hoverTarget?.id;
+    if (id !== void 0 && activeId !== void 0 && activeId !== id) return;
+    this.clearShowTimer();
+    this.pendingHover = null;
+    if (this.hoverTarget === null) return;
+    if (this.mode === "always") {
+      this.hoverTarget = null;
+      this.sync();
+      return;
+    }
+    this.clearHideTimer();
+    this.hideTimer = setTimeout(() => {
+      this.hideTimer = void 0;
+      this.hoverTarget = null;
+      this.sync();
+    }, this.hideDelayMs);
+  };
+  /** Keyboard-driven focus preview; ignored for mouse focus so clicks never latch. */
+  focusEnter = (next) => {
+    if (!this.keyboard) return;
+    const target = toTarget(next);
+    this.clearFocusTimer();
+    if (sameTarget(this.focusTarget, target)) return;
+    this.focusTarget = target;
+    this.sync();
+  };
+  focusLeave = (id) => {
+    if (this.focusTarget === null) return;
+    if (id !== void 0 && this.focusTarget.id !== id) return;
+    if (this.mode === "always") {
+      this.clearFocusTimer();
+      this.focusTarget = null;
+      this.sync();
+      return;
+    }
+    this.clearFocusTimer();
+    this.focusTimer = setTimeout(() => {
+      this.focusTimer = void 0;
+      this.focusTarget = null;
+      this.sync();
+    }, this.hideDelayMs);
+  };
+  /** Drop a target that became disabled or unmounted while it was active. */
+  release = (id) => {
+    let changed = false;
+    if (this.hoverTarget?.id === id || this.pendingHover?.id === id) {
+      this.clearShowTimer();
+      this.clearHideTimer();
+      this.pendingHover = null;
+      this.hoverTarget = null;
+      changed = true;
+    }
+    if (this.focusTarget?.id === id) {
+      this.clearFocusTimer();
+      this.focusTarget = null;
+      changed = true;
+    }
+    if (this.fallbackTarget.id === id) {
+      this.fallbackTarget = DEFAULT_PREVIEW_TARGET;
+      changed = true;
+    }
+    if (changed) this.sync();
+  };
+  clear = () => {
+    this.clearShowTimer();
+    this.clearHideTimer();
+    this.clearFocusTimer();
+    this.pendingHover = null;
+    const changed = this.hoverTarget !== null || this.focusTarget !== null || this.target !== null;
+    this.hoverTarget = null;
+    this.focusTarget = null;
+    this.fallbackTarget = DEFAULT_PREVIEW_TARGET;
+    if (changed) this.sync();
+  };
+  dispose() {
+    this.clearShowTimer();
+    this.clearHideTimer();
+    this.clearFocusTimer();
+    this.pendingHover = null;
+    this.hoverTarget = null;
+    this.focusTarget = null;
+    this.target = null;
+    this.fallbackTarget = DEFAULT_PREVIEW_TARGET;
+  }
+  queueHover(target, precise) {
+    this.clearHideTimer();
+    if (this.showTimer !== void 0) {
+      const pending = this.pendingHover;
+      if (pending === null) {
+        this.pendingHover = target;
+      } else if (pending.id === target.id) {
+        if (precise && !sameTarget(pending, target)) this.pendingHover = target;
+      } else {
+        this.pendingHover = target;
+      }
+      return;
+    }
+    if (this.hoverTarget !== null && this.hoverTarget.id === target.id) {
+      if (precise && !sameTarget(this.hoverTarget, target)) {
+        this.hoverTarget = target;
+        this.sync();
+      }
+      return;
+    }
+    this.pendingHover = target;
+    this.showTimer = setTimeout(() => {
+      this.showTimer = void 0;
+      const pending = this.pendingHover;
+      this.pendingHover = null;
+      if (pending === null) return;
+      this.hoverTarget = pending;
+      this.sync();
+    }, this.showDelayMs);
+  }
+  sync() {
+    const active = this.hoverTarget ?? this.focusTarget;
+    if (active !== null && this.mode === "always") this.fallbackTarget = active;
+    const next = active ?? (this.mode === "always" ? this.fallbackTarget : null);
+    if (sameTarget(this.target, next)) return;
+    this.target = next;
+    for (const listener of [...this.listeners]) listener();
+  }
+  clearShowTimer() {
+    if (this.showTimer === void 0) return;
+    clearTimeout(this.showTimer);
+    this.showTimer = void 0;
+  }
+  clearHideTimer() {
+    if (this.hideTimer === void 0) return;
+    clearTimeout(this.hideTimer);
+    this.hideTimer = void 0;
+  }
+  clearFocusTimer() {
+    if (this.focusTimer === void 0) return;
+    clearTimeout(this.focusTimer);
+    this.focusTimer = void 0;
+  }
 };
-function createPreviewFocusStore() {
-  return new PreviewFocusStore();
+function createPreviewFocusStore(options = {}) {
+  return new PreviewFocusStore(options);
 }
 
 // src/client/application/comment-editing.ts
@@ -5914,6 +6200,8 @@ function measurement(element, width) {
 }
 function useAnchoredPosition(options) {
   const { placement = "side", gap = 6, width, margin = OVERLAY_MARGIN } = options;
+  const draggableRef = (0, import_react19.useRef)(options.draggable !== false);
+  draggableRef.current = options.draggable !== false;
   const ref = (0, import_react19.useRef)(null);
   const sourceRef = (0, import_react19.useRef)(options.anchor);
   const snapshotRef = (0, import_react19.useRef)(captureAnchor(options.anchor));
@@ -5984,6 +6272,7 @@ function useAnchoredPosition(options) {
     };
   }, [signature, snapshot, placement, gap, width, margin]);
   const startDrag = (event) => {
+    if (!draggableRef.current) return;
     if (event.button !== void 0 && event.button !== 0) return;
     const element = ref.current;
     if (element === null || typeof window === "undefined") return;
@@ -6155,7 +6444,7 @@ function MenuCard(props) {
       if (resizable && props.surfaceId !== void 0) props.layout?.write(props.surfaceId, size);
     }
   });
-  const position = useAnchoredPosition({ ...anchor === void 0 ? {} : { anchor }, placement, gap, ...width === void 0 ? {} : { width } });
+  const position = useAnchoredPosition({ ...anchor === void 0 ? {} : { anchor }, placement, gap, draggable, ...width === void 0 ? {} : { width } });
   const anchorElement = position.snapshot?.element;
   const closeRef = (0, import_react21.useRef)(onClose);
   closeRef.current = onClose;
@@ -6287,6 +6576,7 @@ function SelectButton(props) {
       role: "menu",
       ariaLabel: label,
       className: "wvt-popover-select",
+      draggable: props.draggable !== false,
       onClose: () => {
         setOpen(false);
       }
@@ -22940,7 +23230,7 @@ function CommentCard(props) {
         props.onEdit?.();
       }
     },
-    /* @__PURE__ */ import_react27.default.createElement("div", { className: "wvt-comment-card-head", "data-wvt-drag-handle": props.preview === true ? void 0 : "" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "wvt-comment-card-title" }, t("note.title")), /* @__PURE__ */ import_react27.default.createElement(
+    /* @__PURE__ */ import_react27.default.createElement("div", { className: "wvt-comment-card-head", "data-wvt-drag-handle": props.preview === true || props.draggable === false ? void 0 : "" }, /* @__PURE__ */ import_react27.default.createElement("span", { className: "wvt-comment-card-title" }, t("note.title")), /* @__PURE__ */ import_react27.default.createElement(
       "button",
       {
         type: "button",
@@ -22993,6 +23283,7 @@ function CommentPopover(props) {
       role: "dialog",
       ariaLabel: t("note.title"),
       className: "wvt-popover-comment",
+      draggable: props.draggable !== false,
       resizable: true,
       surfaceId: "comment-popover",
       ...layout === void 0 ? {} : { layout },
@@ -23010,6 +23301,7 @@ function CommentPopover(props) {
         markdown,
         variant: "popover",
         contextEdit: props.contextEdit === true,
+        draggable: props.draggable !== false,
         onEdit,
         onDelete,
         ...props.onDownload === void 0 ? {} : { onDownload: props.onDownload },
@@ -23596,6 +23888,7 @@ function CommentsDialog(props) {
       className: "wvt-comment-dialog" + (mode === "edit" ? " is-editing" : ""),
       footer,
       returnFocusSelector: props.returnFocusSelector ?? '[data-wvt-anchor="comment"]',
+      draggable: props.draggable !== false,
       resizable: true,
       surfaceId: "comment-dialog",
       ...props.layout === void 0 ? {} : { layout: props.layout },
@@ -23862,7 +24155,7 @@ function StatusTree(props) {
       activate(row);
     }
   };
-  return /* @__PURE__ */ import_react35.default.createElement(import_react35.default.Fragment, null, /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-popover-title", "data-wvt-drag-handle": props.preview === true ? void 0 : "" }, root.title), /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-popover-summary", "data-wvt-drag-handle": props.preview === true ? void 0 : "" }, summary === "" ? t("status.empty") : summary), /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-tree", role: "tree", "aria-label": t("status.details"), ref: container, onKeyDown }, visible.map((row, index) => {
+  return /* @__PURE__ */ import_react35.default.createElement(import_react35.default.Fragment, null, /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-popover-title", "data-wvt-drag-handle": props.preview === true || props.draggable === false ? void 0 : "" }, root.title), /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-popover-summary", "data-wvt-drag-handle": props.preview === true || props.draggable === false ? void 0 : "" }, summary === "" ? t("status.empty") : summary), /* @__PURE__ */ import_react35.default.createElement("div", { className: "wvt-tree", role: "tree", "aria-label": t("status.details"), ref: container, onKeyDown }, visible.map((row, index) => {
     const selected = index === active;
     const childCount = row.kind === "session" ? row.session?.subagentCount ?? 0 : row.kind === "subagent" ? row.subagent?.runningChildren ?? 0 : 0;
     const meta = row.kind === "workspace" ? countSummary(t, { ...row.counts ?? { warning: 0, error: 0, done: 0, ongoing: 0 } }) : [row.state === void 0 ? t("status.idle") : t(STATE_KEYS[row.state]), childCount > 0 ? subagentText(t, childCount) : ""].filter((part) => part !== "").join(" \xB7 ");
@@ -23937,6 +24230,7 @@ function StatusDetailsBody(props) {
       ...tree === void 0 ? {} : { tree },
       collapse,
       includeSubagents,
+      draggable: props.draggable,
       t,
       focusWorkspace: (id) => {
         actions.close();
@@ -23961,7 +24255,7 @@ function StatusDetailsBody(props) {
   ), failed ? /* @__PURE__ */ import_react36.default.createElement("span", { className: "wvt-status-error", role: "status" }, t("status.markReadFailed")) : null));
 }
 function StatusOverlay(props) {
-  const { overlay, rows, tree, display, collapse, includeSubagents, t, actions, layout } = props;
+  const { overlay, rows, tree, display, collapse, includeSubagents, t, actions, layout, draggable } = props;
   const row = rows.get(overlay.workspaceId);
   if (row === void 0) return null;
   const body = /* @__PURE__ */ import_react36.default.createElement(
@@ -23973,7 +24267,8 @@ function StatusOverlay(props) {
       collapse,
       includeSubagents,
       t,
-      actions
+      actions,
+      draggable
     }
   );
   if (display === "dialog") {
@@ -23984,6 +24279,7 @@ function StatusOverlay(props) {
         closeLabel: t("common.close"),
         onClose: actions.close,
         className: "wvt-status-dialog",
+        draggable,
         resizable: true,
         surfaceId: "status-dialog",
         ...layout === void 0 ? {} : { layout },
@@ -24002,6 +24298,7 @@ function StatusOverlay(props) {
       role: "dialog",
       ariaLabel: t("status.details"),
       className: "wvt-popover-status",
+      draggable,
       resizable: true,
       surfaceId: "status-popover",
       ...layout === void 0 ? {} : { layout },
@@ -24016,6 +24313,7 @@ function StatusOverlay(props) {
 }
 function OverlayLayer(props) {
   const { overlay, rows, t, actions } = props;
+  const draggable = props.popoverMovement !== "fixed";
   const row = rows.get(overlay.workspaceId);
   if (row === void 0) return null;
   if (overlay.kind === "note") {
@@ -24042,7 +24340,8 @@ function OverlayLayer(props) {
           onDownload: () => {
             actions.downloadNote(row.id);
           },
-          contextEdit: props.commentRightClickEdit ?? true
+          contextEdit: props.commentRightClickEdit ?? true,
+          draggable
         }
       );
     }
@@ -24061,7 +24360,8 @@ function OverlayLayer(props) {
         onDelete: () => actions.deleteNote(row.id),
         onDownload: () => {
           actions.downloadNote(row.id);
-        }
+        },
+        draggable
       }
     );
   }
@@ -24074,6 +24374,7 @@ function OverlayLayer(props) {
         role: "menu",
         ariaLabel: t("tag.select"),
         className: "wvt-popover-tag",
+        draggable,
         onClose: actions.close
       },
       /* @__PURE__ */ import_react36.default.createElement(
@@ -24097,6 +24398,7 @@ function OverlayLayer(props) {
         role: "menu",
         ariaLabel: t("menu.color"),
         className: "wvt-popover-tag",
+        draggable,
         onClose: actions.close
       },
       /* @__PURE__ */ import_react36.default.createElement(
@@ -24120,6 +24422,7 @@ function OverlayLayer(props) {
         role: "menu",
         ariaLabel: t("icon.select"),
         className: "wvt-popover-tag",
+        draggable,
         onClose: actions.close
       },
       /* @__PURE__ */ import_react36.default.createElement(
@@ -24145,7 +24448,8 @@ function OverlayLayer(props) {
       includeSubagents: props.includeSubagents,
       t,
       actions,
-      ...props.layout === void 0 ? {} : { layout: props.layout }
+      ...props.layout === void 0 ? {} : { layout: props.layout },
+      draggable
     }
   );
 }
@@ -24226,13 +24530,30 @@ function WorkspacePreview(props) {
   const archivedFilter = model.tree.view.archivedFilter;
   const policy = viewPolicy(model.tree.view.groupBy);
   const sessionActionsEnabled = interactive && props.menuEnabled !== false;
-  const hasSessionActions = sessionActionsEnabled && (props.onOpenSessionMenu !== void 0 || props.onToggleSessionArchive !== void 0);
+  const hasSessionActions = sessionActionsEnabled && (props.onOpenSessionMenu !== void 0 || props.onToggleSessionArchive !== void 0 || props.onToggleSessionPin !== void 0);
   function renderSessionActions(workspaceId, session2, menuOpen) {
     if (!hasSessionActions) return null;
     const archivedLabel = t(session2.archived ? "preview.unarchiveSession" : "preview.archiveSession");
+    const canPin = sessionActionsEnabled && props.onToggleSessionPin !== void 0 && !session2.archived;
     return /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-wp-session-actions", onClick: (event) => {
       event.stopPropagation();
-    } }, props.onToggleSessionArchive === void 0 ? null : /* @__PURE__ */ import_react38.default.createElement(Tooltip, { label: archivedLabel }, /* @__PURE__ */ import_react38.default.createElement(
+    } }, props.onOpenSessionMenu === void 0 ? null : /* @__PURE__ */ import_react38.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "wvt-wp-menu-button wvt-wp-session-menu-button",
+        "data-wvt-session-menu": `session:${session2.id}`,
+        "aria-label": t("preview.sessionActions"),
+        "aria-haspopup": "menu",
+        "aria-expanded": menuOpen,
+        onClick: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          props.onOpenSessionMenu?.(workspaceId, session2.id, event.currentTarget);
+        }
+      },
+      /* @__PURE__ */ import_react38.default.createElement(MoreIcon, { size: 14 })
+    ), props.onToggleSessionArchive === void 0 ? null : /* @__PURE__ */ import_react38.default.createElement(Tooltip, { label: archivedLabel }, /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
@@ -24246,23 +24567,22 @@ function WorkspacePreview(props) {
         }
       },
       session2.archived ? /* @__PURE__ */ import_react38.default.createElement(UnarchiveIcon, { size: 14 }) : /* @__PURE__ */ import_react38.default.createElement(ArchiveIcon, { size: 14 })
-    )), props.onOpenSessionMenu === void 0 ? null : /* @__PURE__ */ import_react38.default.createElement(
+    )), canPin ? /* @__PURE__ */ import_react38.default.createElement(Tooltip, { label: t(session2.pinned ? "preview.unpinSession" : "preview.pinSession") }, /* @__PURE__ */ import_react38.default.createElement(
       "button",
       {
         type: "button",
-        className: "wvt-wp-menu-button wvt-wp-session-menu-button",
-        "data-wvt-session-menu": `session:${session2.id}`,
-        "aria-label": t("preview.sessionActions", { title: session2.title }),
-        "aria-haspopup": "menu",
-        "aria-expanded": menuOpen,
+        className: "wvt-wp-session-icon wvt-wp-session-pin-toggle" + (session2.pinned ? " is-active" : ""),
+        "data-wvt-session-pin-toggle": session2.id,
+        "aria-label": t(session2.pinned ? "preview.unpinSession" : "preview.pinSession"),
+        "aria-pressed": session2.pinned,
         onClick: (event) => {
           event.preventDefault();
           event.stopPropagation();
-          props.onOpenSessionMenu?.(workspaceId, session2.id, event.currentTarget);
+          props.onToggleSessionPin?.(workspaceId, session2.id);
         }
       },
-      /* @__PURE__ */ import_react38.default.createElement(MoreIcon, { size: 14 })
-    ));
+      /* @__PURE__ */ import_react38.default.createElement(PinIcon, { filled: session2.pinned, size: 14 })
+    )) : null);
   }
   function renderSessionRest(session2) {
     return /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-wp-session-rest" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-wp-session-time" }, model.sessionTimes.get(session2.id) ?? session2.time), session2.pinned ? /* @__PURE__ */ import_react38.default.createElement(
@@ -24426,7 +24746,7 @@ function WorkspacePreview(props) {
   const listOrder = model.projection.order.get(LIST_ORDER_KEY) ?? graph.items.map((workspace) => workspace.workspaceId);
   const listWorkspaces = listOrder.map((id) => graph.byId.get(id)).filter((workspace) => workspace !== void 0);
   const flat = model.tree.view.groupBy === "flat";
-  const flatSessions = model.fixture.workspaces.flatMap((workspace) => workspace.sessions.map((session2) => ({ workspace, session: session2 }))).filter(({ session: session2 }) => archivedFilter === "show" ? true : archivedFilter === "only" ? session2.archived : !session2.archived);
+  const flatSessions = model.fixture.workspaces.flatMap((workspace) => workspace.sessions.map((session2) => ({ workspace, session: session2 }))).filter(({ session: session2 }) => archivedFilter === "show" ? true : archivedFilter === "only" ? session2.archived : !session2.archived).sort((left, right) => Number(right.session.pinned) - Number(left.session.pinned));
   return /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-wp" + (props.className === void 0 ? "" : " " + props.className), style: METRICS_STYLE, "data-wvt-preview-host": true, "data-wvt-preview-view": model.viewMode }, showHeader ? /* @__PURE__ */ import_react38.default.createElement("div", { className: "wvt-wp-header", "data-wvt-preview-header": true }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-wp-heading" }, t(flat ? "preview.headingSessions" : "preview.heading")), /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-wp-head-actions" }, /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-wp-head-button", "aria-hidden": "true" }, /* @__PURE__ */ import_react38.default.createElement(SearchIcon, { size: 14 })), props.onOpenViewOptions === void 0 ? /* @__PURE__ */ import_react38.default.createElement("span", { className: "wvt-wp-head-button", "aria-hidden": "true" }, /* @__PURE__ */ import_react38.default.createElement(SlidersIcon, { size: 16 })) : /* @__PURE__ */ import_react38.default.createElement(
     "button",
     {
@@ -24553,6 +24873,7 @@ function PreviewWorkspaceMenu(props) {
       role: "menu",
       ariaLabel: t("preview.actions"),
       className: "wvt-popover-tag",
+      draggable: props.draggable,
       onClose: props.onClose
     },
     /* @__PURE__ */ import_react39.default.createElement(PreviewMenuGroups, { groups })
@@ -24586,6 +24907,7 @@ function PreviewSessionMenu(props) {
       role: "menu",
       ariaLabel: t("preview.sessionActions"),
       className: "wvt-popover-tag",
+      draggable: props.draggable,
       onClose: props.onClose
     },
     /* @__PURE__ */ import_react39.default.createElement(PreviewMenuGroups, { groups: [primary, [archive]] })
@@ -24606,6 +24928,7 @@ function PreviewNameDialog(props) {
       closeLabel: props.closeLabel,
       onClose: props.onClose,
       className: "wvt-preview-prompt",
+      draggable: props.draggable !== false,
       footer: /* @__PURE__ */ import_react39.default.createElement(import_react39.default.Fragment, null, /* @__PURE__ */ import_react39.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react39.default.createElement(Button, { variant: "outline", size: "sm", onClick: props.onClose }, props.cancelLabel), /* @__PURE__ */ import_react39.default.createElement(Button, { variant: "primary", size: "sm", disabled: trimmed === "", onClick: confirm }, props.confirmLabel))
     },
     /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-modal-body" }, /* @__PURE__ */ import_react39.default.createElement(
@@ -24639,6 +24962,7 @@ function PreviewDeleteDialog(props) {
       closeLabel: props.closeLabel,
       onClose: props.onClose,
       className: "wvt-preview-prompt",
+      draggable: props.draggable !== false,
       footer: /* @__PURE__ */ import_react39.default.createElement(import_react39.default.Fragment, null, /* @__PURE__ */ import_react39.default.createElement("span", { className: "wvt-modal-spacer" }), /* @__PURE__ */ import_react39.default.createElement(Button, { variant: "outline", size: "sm", onClick: props.onClose }, props.cancelLabel), /* @__PURE__ */ import_react39.default.createElement(Button, { variant: "danger", size: "sm", onClick: () => {
         props.onConfirm();
         props.onClose();
@@ -24830,7 +25154,7 @@ function InteractivePreview(props) {
     setMenu(void 0);
     setSessionMenu(void 0);
   };
-  return /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react39.default.createElement("span", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react39.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react39.default.createElement(
+  return /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-interactive-preview", "data-wvt-interactive-preview": true, "data-disabled": disabledAll ? "true" : "false" }, /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-preview-toolbar" }, /* @__PURE__ */ import_react39.default.createElement("p", { className: "wvt-preview-hint" }, t("settings.sandboxHint")), /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-preview-actions" }, /* @__PURE__ */ import_react39.default.createElement(
     Button,
     {
       size: "sm",
@@ -24846,7 +25170,7 @@ function InteractivePreview(props) {
       }
     },
     disabledAll ? t("settings.sandboxEnable") : t("settings.sandboxDisable")
-  ), /* @__PURE__ */ import_react39.default.createElement(Button, { size: "sm", variant: "ghost", "data-wvt-preview-reset": true, onClick: resetDemo }, t("settings.sandboxReset"))), disabledAll ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-preview-disabled-hint", role: "status" }, t("settings.sandboxDisabledHint")) : null, /* @__PURE__ */ import_react39.default.createElement(PreviewFrame, { variant: "full", role: "region", ariaLabel: t("settings.sandboxAria") }, /* @__PURE__ */ import_react39.default.createElement(
+  ), /* @__PURE__ */ import_react39.default.createElement(Button, { size: "sm", variant: "ghost", "data-wvt-preview-reset": true, onClick: resetDemo }, t("settings.sandboxReset")))), disabledAll ? /* @__PURE__ */ import_react39.default.createElement("div", { className: "wvt-preview-disabled-hint", role: "status" }, t("settings.sandboxDisabledHint")) : null, /* @__PURE__ */ import_react39.default.createElement(PreviewFrame, { variant: "full", role: "region", ariaLabel: t("settings.sandboxAria") }, /* @__PURE__ */ import_react39.default.createElement(
     WorkspacePreview,
     {
       model,
@@ -24890,6 +25214,10 @@ function InteractivePreview(props) {
         setFixture((current) => togglePreviewSessionArchive(current, workspaceId, sessionId));
         setSessionMenu(void 0);
       },
+      onToggleSessionPin: (workspaceId, sessionId) => {
+        setFixture((current) => togglePreviewSessionPin(current, workspaceId, sessionId));
+        setSessionMenu(void 0);
+      },
       onNewSession: createSession,
       onAddWorkspace: createWorkspace
     }
@@ -24902,6 +25230,7 @@ function InteractivePreview(props) {
       role: "menu",
       ariaLabel: t("preview.view"),
       className: "wvt-popover-tag wvt-popover-view-options",
+      draggable: settings.popoverMovement !== "fixed",
       onClose: () => {
         setViewMenu(void 0);
       }
@@ -24943,6 +25272,7 @@ function InteractivePreview(props) {
       state: menu,
       settings,
       t,
+      draggable: settings.popoverMovement !== "fixed",
       canStatus: menuRow.status !== void 0 && totalCounts(menuRow.status.counts) > 0,
       hasComment: menuRow.note !== void 0,
       canArchiveAll,
@@ -24977,6 +25307,7 @@ function InteractivePreview(props) {
       state: sessionMenu,
       session: menuSession,
       t,
+      draggable: settings.popoverMovement !== "fixed",
       onClose: () => setSessionMenu(void 0),
       onPin: () => {
         setFixture((current) => togglePreviewSessionPin(current, sessionMenu.workspaceId, sessionMenu.sessionId));
@@ -25016,6 +25347,7 @@ function InteractivePreview(props) {
       commentRightClickEdit: settings.commentRightClickEdit,
       statusDisplay: settings.statusDisplay,
       statusCollapse: settings.statusCollapse,
+      popoverMovement: settings.popoverMovement,
       includeSubagents: settings.featureSubagentActivity,
       tree: model.tree,
       layout: {
@@ -25037,6 +25369,7 @@ function InteractivePreview(props) {
       confirmLabel: t("preview.rename"),
       cancelLabel: t("common.cancel"),
       closeLabel: t("common.close"),
+      draggable: settings.popoverMovement !== "fixed",
       onConfirm: (title) => {
         setFixture((current) => renamePreviewWorkspace(current, dialog.workspaceId, title));
       },
@@ -25054,6 +25387,7 @@ function InteractivePreview(props) {
       confirmLabel: t("preview.rename"),
       cancelLabel: t("common.cancel"),
       closeLabel: t("common.close"),
+      draggable: settings.popoverMovement !== "fixed",
       onConfirm: (title) => {
         setFixture((current) => renamePreviewSession(current, dialog.workspaceId, dialog.sessionId, title));
       },
@@ -25069,6 +25403,7 @@ function InteractivePreview(props) {
       confirmLabel: t("preview.deleteWorkspace"),
       cancelLabel: t("common.cancel"),
       closeLabel: t("common.close"),
+      draggable: settings.popoverMovement !== "fixed",
       onConfirm: () => {
         removeWorkspace(dialog.workspaceId);
       },
@@ -25103,7 +25438,7 @@ function usePreviewIndex(targetId) {
     store.subscribe,
     () => {
       const target = store.getSnapshot();
-      return target.id === targetId ? target.itemIndex : void 0;
+      return target?.id === targetId ? target.itemIndex : void 0;
     },
     () => void 0
   );
@@ -25112,25 +25447,41 @@ function usePreviewActive(targetId) {
   const store = usePreviewFocusStore();
   return (0, import_react40.useSyncExternalStore)(
     store.subscribe,
-    () => store.getSnapshot().id === targetId,
+    () => store.getSnapshot()?.id === targetId,
     () => false
   );
+}
+function leavesElement(event) {
+  const related = event.relatedTarget;
+  return !(related instanceof Node) || !event.currentTarget.contains(related);
 }
 function PreviewTargetRow(props) {
   const store = usePreviewFocusStore();
   const active = usePreviewActive(props.targetId);
   const previewable = props.previewable !== false;
-  const activate = () => {
-    if (previewable) store.set({ id: props.targetId, labelKey: props.labelKey });
-  };
+  const enabled = previewable && props.previewsEnabled !== false;
+  (0, import_react40.useEffect)(() => {
+    if (!enabled) store.release(props.targetId);
+  }, [enabled, store, props.targetId]);
+  const target = { id: props.targetId, labelKey: props.labelKey };
+  const highlight = enabled && active ? " is-preview-target" : "";
   return /* @__PURE__ */ import_react40.default.createElement(
     "div",
     {
-      className: "wvt-settings-row" + (props.className === void 0 ? "" : " " + props.className) + (previewable && props.previewsEnabled !== false && active ? " is-preview-target" : ""),
+      className: "wvt-settings-row" + (props.className === void 0 ? "" : " " + props.className) + highlight,
       "data-preview-target": props.targetId,
-      onMouseEnter: previewable ? activate : void 0,
-      onFocusCapture: previewable ? activate : void 0,
-      onClick: previewable ? activate : void 0
+      onMouseEnter: enabled ? () => {
+        store.hoverEnter(target);
+      } : void 0,
+      onMouseLeave: enabled ? () => {
+        store.hoverLeave(props.targetId);
+      } : void 0,
+      onFocusCapture: enabled ? () => {
+        store.focusEnter(target);
+      } : void 0,
+      onBlur: enabled ? (event) => {
+        if (leavesElement(event)) store.focusLeave(props.targetId);
+      } : void 0
     },
     props.children
   );
@@ -25138,20 +25489,28 @@ function PreviewTargetRow(props) {
 function PreviewEditorTarget(props) {
   const store = usePreviewFocusStore();
   const previewable = props.previewable !== false;
-  const activate = () => {
-    if (!previewable) return;
-    if (store.getSnapshot().id !== props.targetId) {
-      store.set({ id: props.targetId, labelKey: props.labelKey, itemIndex: 0 });
-    }
-  };
+  const enabled = previewable && props.previewsEnabled !== false;
+  (0, import_react40.useEffect)(() => {
+    if (!enabled) store.release(props.targetId);
+  }, [enabled, store, props.targetId]);
+  const target = { id: props.targetId, labelKey: props.labelKey, itemIndex: 0 };
   return /* @__PURE__ */ import_react40.default.createElement(
     "div",
     {
       className: "wvt-editor-target",
       "data-preview-target": props.targetId,
-      onMouseEnter: previewable ? activate : void 0,
-      onFocusCapture: previewable ? activate : void 0,
-      onClick: previewable ? activate : void 0
+      onMouseEnter: enabled ? () => {
+        store.hoverEnter(target);
+      } : void 0,
+      onMouseLeave: enabled ? () => {
+        store.hoverLeave(props.targetId);
+      } : void 0,
+      onFocusCapture: enabled ? () => {
+        store.focusEnter(target);
+      } : void 0,
+      onBlur: enabled ? (event) => {
+        if (leavesElement(event)) store.focusLeave(props.targetId);
+      } : void 0
     },
     props.children
   );
@@ -25541,9 +25900,41 @@ function PreviewStage(props) {
 }
 
 // src/client/ui/settings/PreviewDock.tsx
+function scrollParent(element) {
+  let node = element.parentElement;
+  while (node !== null) {
+    const style = getComputedStyle(node);
+    if ((style.overflowY === "auto" || style.overflowY === "scroll" || style.overflowY === "overlay") && node.scrollHeight > node.clientHeight) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
 var PreviewDock = import_react44.default.memo(function PreviewDock2(props) {
   const target = usePreviewTarget();
-  return /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-dock", "data-wvt-preview-dock": true }, /* @__PURE__ */ import_react44.default.createElement(
+  const dock = (0, import_react44.useRef)(null);
+  const height = (0, import_react44.useRef)(0);
+  const keepRowsStill = () => {
+    const element = dock.current;
+    if (element === null) return;
+    const next = element.getBoundingClientRect().height;
+    const previous = height.current;
+    if (previous > 0 && next !== previous) {
+      const scroller = scrollParent(element);
+      if (scroller !== null) scroller.scrollTop += next - previous;
+    }
+    height.current = next;
+  };
+  (0, import_react44.useLayoutEffect)(keepRowsStill);
+  (0, import_react44.useEffect)(() => {
+    const element = dock.current;
+    if (element === null || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(keepRowsStill);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  return /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-dock", "data-wvt-preview-dock": true, ref: dock }, target === null ? /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage is-idle", "data-wvt-preview-stage": "settings", "data-preview-idle": "true" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage-head" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-preview-stage-label" }, props.t("settings.preview"))), /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage-body is-idle" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-preview-stage-hint" }, props.t("settings.previewIdle")))) : /* @__PURE__ */ import_react44.default.createElement(
     PreviewStage,
     {
       targetId: target.id,
@@ -25666,7 +26057,7 @@ function ColorPicker(props) {
   const [hexText, setHexText] = (0, import_react45.useState)(entry[props.channel]);
   const sv = (0, import_react45.useRef)(null);
   const hue = (0, import_react45.useRef)(null);
-  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 8, width: 248 });
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 8, width: 248, draggable: props.draggable !== false });
   const hex = hsvToHex(hsv);
   const apply2 = (next) => {
     setHsv(next);
@@ -25725,6 +26116,7 @@ function ColorPicker(props) {
       "aria-label": t("settings.pickColor"),
       style: position.style,
       onPointerDown: (event) => {
+        if (props.draggable === false) return;
         if (event.button !== 0) return;
         const target = event.target instanceof Element ? event.target : null;
         if (target === null || target.closest("button, input, [data-wvt-no-drag]") !== null) return;
@@ -25732,7 +26124,7 @@ function ColorPicker(props) {
         position.startDrag(event);
       }
     },
-    /* @__PURE__ */ import_react45.default.createElement("div", { className: "wvt-picker-head", "data-wvt-drag-handle": "" }, /* @__PURE__ */ import_react45.default.createElement("span", { className: "wvt-picker-title" }, t("settings.pickColor")), /* @__PURE__ */ import_react45.default.createElement("div", { className: "wvt-picker-tabs", role: "tablist" }, ["light", "dark"].map((option) => /* @__PURE__ */ import_react45.default.createElement(
+    /* @__PURE__ */ import_react45.default.createElement("div", { className: "wvt-picker-head", "data-wvt-drag-handle": props.draggable === false ? void 0 : "" }, /* @__PURE__ */ import_react45.default.createElement("span", { className: "wvt-picker-title" }, t("settings.pickColor")), /* @__PURE__ */ import_react45.default.createElement("div", { className: "wvt-picker-tabs", role: "tablist" }, ["light", "dark"].map((option) => /* @__PURE__ */ import_react45.default.createElement(
       "button",
       {
         key: option,
@@ -26004,7 +26396,7 @@ var EMOJI = [
   "\u{1F31F}"
 ];
 function TagEmojiPicker(props) {
-  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 6, width: 300 });
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 6, width: 300, draggable: props.draggable !== false });
   const [custom, setCustom] = (0, import_react47.useState)("");
   const [invalid, setInvalid] = (0, import_react47.useState)(false);
   (0, import_react47.useEffect)(() => {
@@ -26043,8 +26435,9 @@ function TagEmojiPicker(props) {
       role: "dialog",
       "aria-label": props.t("settings.emoji"),
       style: position.style,
-      "data-wvt-drag-handle": "",
+      "data-wvt-drag-handle": props.draggable === false ? void 0 : "",
       onPointerDown: (event) => {
+        if (props.draggable === false) return;
         if (event.button !== 0) return;
         const target = event.target instanceof Element ? event.target : null;
         if (target === null || target.closest("button, input, textarea, select") !== null) return;
@@ -26107,9 +26500,20 @@ function PaletteEditor(props) {
   const previewFocus = usePreviewFocusStore();
   const previewIndex = usePreviewIndex("palette-editor");
   const enabled = draft.featureFolderColors;
+  const previewAllowed = enabled && props.previewsEnabled !== false;
+  const previewTarget = (index) => ({
+    id: "palette-editor",
+    labelKey: "settings.colors",
+    itemIndex: index,
+    itemLabel: draft.palette[index]?.label ?? ""
+  });
   const previewItem = (index) => {
-    if (!enabled) return;
-    previewFocus.set({ id: "palette-editor", labelKey: "settings.colors", itemIndex: index, itemLabel: draft.palette[index]?.label ?? "" });
+    if (!previewAllowed) return;
+    previewFocus.hoverItem(previewTarget(index));
+  };
+  const previewFocusItem = (index) => {
+    if (!previewAllowed) return;
+    previewFocus.focusEnter(previewTarget(index));
   };
   const listId = "wvt-palette-list";
   const taken = (0, import_react48.useMemo)(() => new Set(draft.palette.map((entry) => entry.id)), [draft.palette]);
@@ -26168,8 +26572,7 @@ function PaletteEditor(props) {
       disabled: !enabled,
       ...enabled && previewIndex !== void 0 ? { previewIndex } : {},
       onItemHover: previewItem,
-      onItemFocus: previewItem,
-      onItemClick: previewItem,
+      onItemFocus: previewFocusItem,
       onMove: (from, to) => onChange(moveItem(draft.palette, from, to))
     },
     (entry, index) => /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-color-row" }, /* @__PURE__ */ import_react48.default.createElement(
@@ -26222,6 +26625,7 @@ function PaletteEditor(props) {
       channel: picker.channel,
       anchor: picker.anchor,
       t,
+      draggable: draft.popoverMovement !== "fixed",
       onChange: (channel, hex) => edit(picker.index, { [channel]: hex }),
       onChannelChange: (channel) => {
         setPicker((current) => current === void 0 || current.channel === channel ? current : { ...current, channel });
@@ -26237,9 +26641,20 @@ function TagEditor(props) {
   const previewFocus = usePreviewFocusStore();
   const previewIndex = usePreviewIndex("tags-editor");
   const enabled = draft.featureTags;
+  const previewAllowed = enabled && props.previewsEnabled !== false;
+  const previewTarget = (index) => ({
+    id: "tags-editor",
+    labelKey: "settings.tags",
+    itemIndex: index,
+    itemLabel: draft.tagPalette[index]?.label ?? ""
+  });
   const previewItem = (index) => {
-    if (!enabled) return;
-    previewFocus.set({ id: "tags-editor", labelKey: "settings.tags", itemIndex: index, itemLabel: draft.tagPalette[index]?.label ?? "" });
+    if (!previewAllowed) return;
+    previewFocus.hoverItem(previewTarget(index));
+  };
+  const previewFocusItem = (index) => {
+    if (!previewAllowed) return;
+    previewFocus.focusEnter(previewTarget(index));
   };
   const listId = "wvt-tags-list";
   const taken = (0, import_react48.useMemo)(() => new Set(draft.tagPalette.map((entry) => entry.id)), [draft.tagPalette]);
@@ -26298,8 +26713,7 @@ function TagEditor(props) {
       disabled: !enabled,
       ...enabled && previewIndex !== void 0 ? { previewIndex } : {},
       onItemHover: previewItem,
-      onItemFocus: previewItem,
-      onItemClick: previewItem,
+      onItemFocus: previewFocusItem,
       onMove: (from, to) => onChange(moveItem(draft.tagPalette, from, to))
     },
     (entry, index) => /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-tag-row" }, /* @__PURE__ */ import_react48.default.createElement(
@@ -26337,13 +26751,14 @@ function TagEditor(props) {
     {
       anchor: emojiAt.anchor,
       t,
+      draggable: draft.popoverMovement !== "fixed",
       onPick: (emoji) => edit(emojiAt.index, { emoji }),
       onClose: () => setEmojiAt(void 0)
     }
   ) : null);
 }
 function IconPicker(props) {
-  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 6, width: 248 });
+  const position = useAnchoredPosition({ anchor: props.anchor, placement: "below-start", gap: 6, width: 248, draggable: props.draggable !== false });
   const [selected, setSelected] = import_react48.default.useState();
   import_react48.default.useEffect(() => {
     const onKey = (event) => {
@@ -26371,8 +26786,9 @@ function IconPicker(props) {
       role: "dialog",
       "aria-label": props.t("settings.iconPickerTitle"),
       style: position.style,
-      "data-wvt-drag-handle": "",
+      "data-wvt-drag-handle": props.draggable === false ? void 0 : "",
       onPointerDown: (event) => {
+        if (props.draggable === false) return;
         if (event.button !== 0) return;
         const target = event.target instanceof Element ? event.target : null;
         if (target === null || target.closest("button, input, textarea, select") !== null) return;
@@ -26403,9 +26819,20 @@ function IconEditor(props) {
   const previewFocus = usePreviewFocusStore();
   const previewIndex = usePreviewIndex("icons-editor");
   const enabled = draft.featureFolderIcons;
+  const previewAllowed = enabled && props.previewsEnabled !== false;
+  const previewTarget = (index) => ({
+    id: "icons-editor",
+    labelKey: "settings.icons",
+    itemIndex: index,
+    itemLabel: draft.iconPalette[index]?.label ?? ""
+  });
   const previewItem = (index) => {
-    if (!enabled) return;
-    previewFocus.set({ id: "icons-editor", labelKey: "settings.icons", itemIndex: index, itemLabel: draft.iconPalette[index]?.label ?? "" });
+    if (!previewAllowed) return;
+    previewFocus.hoverItem(previewTarget(index));
+  };
+  const previewFocusItem = (index) => {
+    if (!previewAllowed) return;
+    previewFocus.focusEnter(previewTarget(index));
   };
   const listId = "wvt-icons-list";
   const errors = draft.iconPalette.map((entry, index) => validateIconDraft(
@@ -26466,8 +26893,7 @@ function IconEditor(props) {
       disabled: !enabled,
       ...enabled && previewIndex !== void 0 ? { previewIndex } : {},
       onItemHover: previewItem,
-      onItemFocus: previewItem,
-      onItemClick: previewItem,
+      onItemFocus: previewFocusItem,
       onMove: (from, to) => onChange(moveItem(draft.iconPalette, from, to))
     },
     (entry, index) => /* @__PURE__ */ import_react48.default.createElement("div", { className: "wvt-icon-row" }, /* @__PURE__ */ import_react48.default.createElement(
@@ -26505,6 +26931,7 @@ function IconEditor(props) {
     {
       anchor: pickerAt.anchor,
       t,
+      draggable: draft.popoverMovement !== "fixed",
       onPick: (icon) => edit(pickerAt.index, { icon }),
       onClose: () => setPickerAt(void 0)
     }
@@ -26619,6 +27046,7 @@ function JsonEditorDialog(props) {
       closeLabel: t("common.close"),
       onClose: props.onClose,
       className: "wvt-json-dialog",
+      draggable: props.draggable !== false,
       footer,
       resizable: true,
       surfaceId: "settings-json",
@@ -26669,7 +27097,7 @@ function SettingsSection(props) {
   const [notice, setNotice] = (0, import_react50.useState)();
   const [page, setPage] = (0, import_react50.useState)(() => props.page.getSnapshot());
   const [tab, setTab] = (0, import_react50.useState)("settings");
-  const [previewFocus] = (0, import_react50.useState)(createPreviewFocusStore);
+  const [previewFocus] = (0, import_react50.useState)(() => createPreviewFocusStore({ mode: draft.previewMode }));
   const [collapsedFeatures, setCollapsedFeatures] = (0, import_react50.useState)(() => /* @__PURE__ */ new Set());
   const [jsonOpen, setJsonOpen] = (0, import_react50.useState)(false);
   const [pendingImport, setPendingImport] = (0, import_react50.useState)();
@@ -26684,6 +27112,25 @@ function SettingsSection(props) {
     setPage(props.page.getSnapshot());
     return props.page.subscribe(() => setPage(props.page.getSnapshot()));
   }, [props.page]);
+  (0, import_react50.useEffect)(() => {
+    const onPointerDown = () => {
+      previewFocus.setPointerMode();
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Tab" || event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "Home" || event.key === "End") {
+        previewFocus.setKeyboardMode();
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [previewFocus]);
+  (0, import_react50.useEffect)(() => () => {
+    previewFocus.dispose();
+  }, [previewFocus]);
   (0, import_react50.useEffect)(() => {
     if (snapshot.revision === void 0) return;
     if (savingRef.current) {
@@ -26720,6 +27167,12 @@ function SettingsSection(props) {
   const available = snapshot.status === "ready" && snapshot.writable;
   const canSave = available && dirty && !saving && !invalid;
   const previewsEnabled = draft.settingsPreviews;
+  (0, import_react50.useEffect)(() => {
+    if (!previewsEnabled || tab !== "settings") previewFocus.clear();
+  }, [previewsEnabled, tab, previewFocus]);
+  (0, import_react50.useEffect)(() => {
+    previewFocus.setMode(draft.previewMode);
+  }, [draft.previewMode, previewFocus]);
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
@@ -26780,6 +27233,7 @@ function SettingsSection(props) {
           label,
           describedBy: viewHint === void 0 ? void 0 : hintId,
           disabled: !enabled,
+          draggable: draft.popoverMovement !== "fixed",
           onChange: (value) => update(sub2.select, value)
         }
       ) : sub2.kind === "number" ? /* @__PURE__ */ import_react50.default.createElement(
@@ -26834,29 +27288,29 @@ function SettingsSection(props) {
         "data-feature": feature.id,
         "data-collapsed": collapsed ? "true" : "false"
       },
-      /* @__PURE__ */ import_react50.default.createElement(
+      /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-feature-row" }, hasBody ? /* @__PURE__ */ import_react50.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "wvt-settings-disclosure wvt-feature-disclosure",
+          "aria-expanded": !collapsed,
+          "aria-controls": bodyId,
+          "aria-label": t(collapsed ? "settings.options" : "settings.optionsCollapse", { label }),
+          onClick: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            toggleFeature(feature.id);
+          }
+        },
+        /* @__PURE__ */ import_react50.default.createElement(ChevronIcon, { open: !collapsed, size: 14 })
+      ) : /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-disclosure-spacer", "aria-hidden": "true" }), /* @__PURE__ */ import_react50.default.createElement(
         PreviewTargetRow,
         {
           targetId: feature.id,
           labelKey: feature.labelKey,
-          previewsEnabled
+          previewsEnabled,
+          className: "wvt-feature-target"
         },
-        hasBody ? /* @__PURE__ */ import_react50.default.createElement(
-          "button",
-          {
-            type: "button",
-            className: "wvt-settings-disclosure wvt-feature-disclosure",
-            "aria-expanded": !collapsed,
-            "aria-controls": bodyId,
-            "aria-label": t(collapsed ? "settings.options" : "settings.optionsCollapse", { label }),
-            onClick: (event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              toggleFeature(feature.id);
-            }
-          },
-          /* @__PURE__ */ import_react50.default.createElement(ChevronIcon, { open: !collapsed, size: 14 })
-        ) : null,
         /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-label", id: labelId }, label), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-desc" }, t(feature.descriptionKey))),
         /* @__PURE__ */ import_react50.default.createElement(
           Switch,
@@ -26866,7 +27320,7 @@ function SettingsSection(props) {
             onChange: (value) => update(feature.toggle, value)
           }
         )
-      ),
+      )),
       hasBody && !collapsed ? /* @__PURE__ */ import_react50.default.createElement(
         "div",
         {
@@ -26977,7 +27431,15 @@ function SettingsSection(props) {
         return t("settings.importUnavailable");
     }
   };
-  const diagnostics = /* @__PURE__ */ import_react50.default.createElement("dl", { className: "wvt-diagnostics" }, /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.stateStatus")), /* @__PURE__ */ import_react50.default.createElement("dd", null, snapshot.status)), /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.stateRevision")), /* @__PURE__ */ import_react50.default.createElement("dd", null, snapshot.revision ?? t("settings.unknown"))), /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.writable")), /* @__PURE__ */ import_react50.default.createElement("dd", null, snapshot.writable ? t("common.yes") : t("common.no"))), /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.runningLabel")), /* @__PURE__ */ import_react50.default.createElement("dd", null, page.version === void 0 ? t("settings.unknown") : page.version)), /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.contract")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: page.contract === "failed" ? "wvt-settings-error" : void 0 }, page.contract === "ok" ? t("settings.contractOk") : page.contract === "failed" ? t("settings.contractFailed") : t("settings.contractPending"))), page.viewMode === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.viewMode")), /* @__PURE__ */ import_react50.default.createElement("dd", null, page.viewMode)), page.viewMode === "flat" ? /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-settings-hint" }, t("settings.flat"))) : null, snapshot.message === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.stateMessage")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-settings-error" }, snapshot.message)), page.failure === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", null, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.failureLabel")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-settings-error" }, t("settings.failure", { message: page.failure }))));
+  const LOCALE_NAMES = { en: "English", ru: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", zh: "\u4E2D\u6587" };
+  const localeName = page.locale === void 0 ? t("settings.unknown") : LOCALE_NAMES[page.locale] ?? page.locale;
+  const stateTone = snapshot.status === "ready" ? "ok" : snapshot.status === "unavailable" ? "error" : "pending";
+  const contractTone = page.contract === "ok" ? "ok" : page.contract === "failed" ? "error" : "pending";
+  const statePill = (value, tone) => /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-diagnostics-value wvt-diag-pill is-" + tone }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-diag-pill-dot", "aria-hidden": "true" }), value);
+  const diagnostics = /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics", "data-wvt-diagnostics": true }, /* @__PURE__ */ import_react50.default.createElement("h3", { className: "wvt-card-title" }, t("settings.diagnostics")), /* @__PURE__ */ import_react50.default.createElement("p", { className: "wvt-diagnostics-lead" }, t("settings.diagnosticsHint")), /* @__PURE__ */ import_react50.default.createElement("dl", { className: "wvt-diagnostics-grid" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "plugin-version" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.pluginVersion")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-diagnostics-value wvt-diagnostics-mono" }, PLUGIN_VERSION)), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "dsh-version" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.runningLabel")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-diagnostics-value wvt-diagnostics-mono" }, page.version === void 0 ? t("settings.unknown") : page.version)), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "state" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.stateStatus")), /* @__PURE__ */ import_react50.default.createElement("dd", null, statePill(snapshot.status, stateTone))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "writable" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.writable")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-diagnostics-value" }, snapshot.writable ? t("common.yes") : t("common.no"))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "revision" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.stateRevision")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-diagnostics-value wvt-diagnostics-mono" }, snapshot.revision ?? t("settings.unknown"))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "locale" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.localeLabel")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-diagnostics-value" }, localeName)), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "contract" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.contract")), /* @__PURE__ */ import_react50.default.createElement("dd", null, statePill(
+    page.contract === "ok" ? t("settings.contractOk") : page.contract === "failed" ? t("settings.contractFailed") : t("settings.contractPending"),
+    contractTone
+  ))), page.viewMode === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-item", "data-wvt-diagnostic": "view-mode" }, /* @__PURE__ */ import_react50.default.createElement("dt", null, t("settings.viewMode")), /* @__PURE__ */ import_react50.default.createElement("dd", { className: "wvt-diagnostics-value" }, page.viewMode))), page.viewMode === "flat" ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-note" }, t("settings.flat")) : null, snapshot.message === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-alert", role: "alert" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-diagnostics-alert-label" }, t("settings.stateMessage")), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-error" }, snapshot.message)), page.failure === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-diagnostics-alert", role: "alert" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-diagnostics-alert-label" }, t("settings.failureLabel")), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-error" }, t("settings.failure", { message: page.failure }))));
   return /* @__PURE__ */ import_react50.default.createElement(PreviewFocusProvider, { store: previewFocus }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-page" }, /* @__PURE__ */ import_react50.default.createElement("h1", { className: "wvt-settings-title" }, t("settings.title")), /* @__PURE__ */ import_react50.default.createElement("p", { className: "wvt-settings-lead" }, t("settings.lead")), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-tabs", role: "tablist", "aria-label": t("settings.tabs") }, /* @__PURE__ */ import_react50.default.createElement(
     "button",
     {
@@ -27006,39 +27468,67 @@ function SettingsSection(props) {
       onKeyDown: onTabKeyDown
     },
     t("settings.tabPreview")
-  )), tab === "settings" ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-settings", "aria-labelledby": "wvt-tab-settings" }, previewsEnabled ? /* @__PURE__ */ import_react50.default.createElement(PreviewDock, { draft, t }) : null, renderGroup("sidebar", /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("pins", "sidebar"), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-divider" }), renderFeatureBlock("indicators", "sidebar"), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-divider" }), renderFeatureBlock("archive-hiding", "sidebar"))), renderGroup("appearance", /* @__PURE__ */ import_react50.default.createElement(import_react50.default.Fragment, null, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("folder-colors", "appearance", /* @__PURE__ */ import_react50.default.createElement(PreviewEditorTarget, { targetId: "palette-editor", labelKey: "settings.colors", previewable: draft.featureFolderColors }, /* @__PURE__ */ import_react50.default.createElement(
+  )), tab === "settings" ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-settings", "aria-labelledby": "wvt-tab-settings" }, previewsEnabled ? /* @__PURE__ */ import_react50.default.createElement(PreviewDock, { draft, t }) : null, renderGroup("sidebar", /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("pins", "sidebar"), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-divider" }), renderFeatureBlock("indicators", "sidebar"), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-divider" }), renderFeatureBlock("archive-hiding", "sidebar"))), renderGroup("appearance", /* @__PURE__ */ import_react50.default.createElement(import_react50.default.Fragment, null, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("folder-colors", "appearance", /* @__PURE__ */ import_react50.default.createElement(PreviewEditorTarget, { targetId: "palette-editor", labelKey: "settings.colors", previewable: draft.featureFolderColors, previewsEnabled }, /* @__PURE__ */ import_react50.default.createElement(
     PaletteEditor,
     {
       draft,
       t,
+      previewsEnabled,
       onChange: (palette) => update("palette", palette.map((entry) => ({ ...entry })))
     }
-  )))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("folder-icons", "appearance", /* @__PURE__ */ import_react50.default.createElement(PreviewEditorTarget, { targetId: "icons-editor", labelKey: "settings.icons", previewable: draft.featureFolderIcons }, /* @__PURE__ */ import_react50.default.createElement(
+  )))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("folder-icons", "appearance", /* @__PURE__ */ import_react50.default.createElement(PreviewEditorTarget, { targetId: "icons-editor", labelKey: "settings.icons", previewable: draft.featureFolderIcons, previewsEnabled }, /* @__PURE__ */ import_react50.default.createElement(
     IconEditor,
     {
       draft,
       t,
+      previewsEnabled,
       onChange: (icons) => {
         update("iconPalette", icons.map((entry) => ({ ...entry })));
       }
     }
-  )))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("tags", "appearance", /* @__PURE__ */ import_react50.default.createElement(PreviewEditorTarget, { targetId: "tags-editor", labelKey: "settings.tags", previewable: draft.featureTags }, /* @__PURE__ */ import_react50.default.createElement(
+  )))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("tags", "appearance", /* @__PURE__ */ import_react50.default.createElement(PreviewEditorTarget, { targetId: "tags-editor", labelKey: "settings.tags", previewable: draft.featureTags, previewsEnabled }, /* @__PURE__ */ import_react50.default.createElement(
     TagEditor,
     {
       draft,
       t,
+      previewsEnabled,
       onChange: (tags) => {
         update("tagPalette", tags.map((entry) => ({ ...entry })));
       }
     }
-  )))))), renderGroup("comments", /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("comments", "comments"))), renderGroup("data", /* @__PURE__ */ import_react50.default.createElement(import_react50.default.Fragment, null, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-row" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-label" }, t("settings.previews")), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.previewsHint"))), /* @__PURE__ */ import_react50.default.createElement(
+  )))))), renderGroup("comments", /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, renderFeatureBlock("comments", "comments"))), renderGroup("data", /* @__PURE__ */ import_react50.default.createElement(import_react50.default.Fragment, null, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card wvt-settings-card" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-head wvt-card-head-block" }, /* @__PURE__ */ import_react50.default.createElement("h3", { className: "wvt-card-title" }, t("settings.interfaceTitle"))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-row" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-label" }, t("settings.previews")), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.previewsHint"))), /* @__PURE__ */ import_react50.default.createElement(
     Switch,
     {
       checked: draft.settingsPreviews,
       label: t("settings.previews"),
       onChange: (value) => update("settingsPreviews", value)
     }
-  )), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-divider" }), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-data-actions" }, /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => setJsonOpen(true) }, t("settings.jsonEdit")), /* @__PURE__ */ import_react50.default.createElement(
+  )), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-divider" }), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-row", "data-wvt-setting": "preview-mode" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-label" }, t("settings.previewMode")), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.previewModeHint"))), /* @__PURE__ */ import_react50.default.createElement(
+    SelectButton,
+    {
+      value: draft.previewMode,
+      options: [
+        { value: "always", label: t("settings.previewModeAlways") },
+        { value: "hover", label: t("settings.previewModeHover") }
+      ],
+      label: t("settings.previewMode"),
+      disabled: !draft.settingsPreviews,
+      draggable: draft.popoverMovement !== "fixed",
+      onChange: (value) => update("previewMode", value)
+    }
+  )), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-divider" }), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-row", "data-wvt-setting": "popover-movement" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-main" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-label" }, t("settings.popoverMovement")), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-settings-desc" }, t("settings.popoverMovementHint"))), /* @__PURE__ */ import_react50.default.createElement(
+    SelectButton,
+    {
+      value: draft.popoverMovement,
+      options: [
+        { value: "free", label: t("settings.popoverMovementFree") },
+        { value: "fixed", label: t("settings.popoverMovementFixed") }
+      ],
+      label: t("settings.popoverMovement"),
+      draggable: draft.popoverMovement !== "fixed",
+      onChange: (value) => update("popoverMovement", value)
+    }
+  ))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card" }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card-head wvt-card-head-block" }, /* @__PURE__ */ import_react50.default.createElement("h3", { className: "wvt-card-title" }, t("settings.dataTitle"))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-data-grid" }, /* @__PURE__ */ import_react50.default.createElement("div", { "data-wvt-data-action": "json" }, /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "outline", size: "sm", onClick: () => setJsonOpen(true) }, t("settings.jsonEdit"))), /* @__PURE__ */ import_react50.default.createElement("div", { "data-wvt-data-action": "export" }, /* @__PURE__ */ import_react50.default.createElement(
     Button,
     {
       variant: "outline",
@@ -27049,7 +27539,7 @@ function SettingsSection(props) {
       }
     },
     t("settings.exportState")
-  ), /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "outline", size: "sm", disabled: !available || importBusy, onClick: () => importInput.current?.click() }, t("settings.importState")), /* @__PURE__ */ import_react50.default.createElement(
+  )), /* @__PURE__ */ import_react50.default.createElement("div", { "data-wvt-data-action": "import" }, /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "outline", size: "sm", disabled: !available || importBusy, onClick: () => importInput.current?.click() }, t("settings.importState")), /* @__PURE__ */ import_react50.default.createElement(
     "input",
     {
       ref: importInput,
@@ -27063,10 +27553,10 @@ function SettingsSection(props) {
         void selectImportFile(file);
       }
     }
-  ), /* @__PURE__ */ import_react50.default.createElement(
+  )), /* @__PURE__ */ import_react50.default.createElement("div", { "data-wvt-data-action": "reset" }, /* @__PURE__ */ import_react50.default.createElement(
     Button,
     {
-      variant: "ghost",
+      variant: "outline",
       size: "sm",
       onClick: () => {
         setDraft(normalizeSettings(DEFAULT_SETTINGS));
@@ -27075,9 +27565,9 @@ function SettingsSection(props) {
       }
     },
     t("settings.resetSettings")
-  )), pendingImport === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-import-confirm", role: "alertdialog", "aria-label": t("settings.importConfirm") }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-label" }, t("settings.importConfirm")), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.importBackupHint")), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-data-actions" }, /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "ghost", size: "sm", onClick: () => setPendingImport(void 0) }, t("common.cancel")), /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "danger", size: "sm", disabled: importBusy, onClick: () => {
+  ))), pendingImport === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-import-confirm", role: "alertdialog", "aria-label": t("settings.importConfirm") }, /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-label" }, t("settings.importConfirm")), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.importBackupHint")), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-data-actions" }, /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "ghost", size: "sm", onClick: () => setPendingImport(void 0) }, t("common.cancel")), /* @__PURE__ */ import_react50.default.createElement(Button, { variant: "danger", size: "sm", disabled: importBusy, onClick: () => {
     void confirmImport();
-  } }, t("settings.importReplace")))), importError === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-error", role: "alert" }, /* @__PURE__ */ import_react50.default.createElement("div", null, importError.message), importError.issues.slice(0, 5).map((issue, index) => /* @__PURE__ */ import_react50.default.createElement("div", { key: index }, /* @__PURE__ */ import_react50.default.createElement("code", null, issue.path), " ", issue.message)))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card" }, /* @__PURE__ */ import_react50.default.createElement("h3", { className: "wvt-card-title" }, t("settings.diagnostics")), diagnostics))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-actions" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-notice" + (invalid ? " error" : ""), "aria-live": "polite" }, noticeText()), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react50.default.createElement(Button, { size: "sm", disabled: !dirty || saving, onClick: discard }, t("settings.discard")), /* @__PURE__ */ import_react50.default.createElement(Button, { size: "sm", variant: "primary", disabled: !canSave, onClick: () => {
+  } }, t("settings.importReplace")))), importError === void 0 ? null : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-error", role: "alert" }, /* @__PURE__ */ import_react50.default.createElement("div", null, importError.message), importError.issues.slice(0, 5).map((issue, index) => /* @__PURE__ */ import_react50.default.createElement("div", { key: index }, /* @__PURE__ */ import_react50.default.createElement("code", null, issue.path), " ", issue.message)))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-card" }, diagnostics))), /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-actions" }, /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-notice" + (invalid ? " error" : ""), "aria-live": "polite" }, noticeText()), /* @__PURE__ */ import_react50.default.createElement("span", { className: "wvt-spacer" }), /* @__PURE__ */ import_react50.default.createElement(Button, { size: "sm", disabled: !dirty || saving, onClick: discard }, t("settings.discard")), /* @__PURE__ */ import_react50.default.createElement(Button, { size: "sm", variant: "primary", disabled: !canSave, onClick: () => {
     void save();
   } }, saving ? t("settings.saving") : t("settings.save"))), !available ? /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-settings-hint" }, t("settings.unavailable")) : null) : /* @__PURE__ */ import_react50.default.createElement("div", { className: "wvt-tab-panel", role: "tabpanel", id: "wvt-panel-preview", "aria-labelledby": "wvt-tab-preview" }, /* @__PURE__ */ import_react50.default.createElement(InteractivePreview, { draft, t })), jsonOpen ? /* @__PURE__ */ import_react50.default.createElement(
     JsonEditorDialog,
@@ -27085,6 +27575,7 @@ function SettingsSection(props) {
       t,
       settings: { ...draft, palette: draft.palette.map((entry) => ({ ...entry })), tagPalette: draft.tagPalette.map((entry) => ({ ...entry })), iconPalette: draft.iconPalette.map((entry) => ({ ...entry })) },
       ...snapshot.state === void 0 ? {} : { workspaces: snapshot.state.workspaces },
+      draggable: draft.popoverMovement !== "fixed",
       onApply: (settings) => {
         setDraft(normalizeSettings(settings));
         setDirty(true);
@@ -27341,10 +27832,12 @@ var Runtime = class {
     this.settings = settings;
     const tree = this.treePort.getSnapshot();
     const version2 = this.ctx.modules.manifest.release?.version;
+    const locale = this.ctx.locale.getSnapshot().active;
     const policy = tree === void 0 ? void 0 : viewPolicy(tree.view.groupBy);
     const active = stateView.available && stateView.state !== void 0 && tree !== void 0 && policy?.decorate === true;
     this.updatePage({
       ...version2 === void 0 ? {} : { version: version2 },
+      locale,
       contract: policy?.mode === "flat" ? "ok" : this.page.contract,
       ...policy === void 0 ? {} : { viewMode: policy.mode },
       stateStatus: stateView.status,
@@ -27498,6 +27991,7 @@ var Runtime = class {
         commentRightClickEdit: this.settings?.commentRightClickEdit ?? true,
         statusDisplay: this.settings?.statusDisplay ?? "popover",
         statusCollapse: this.settings?.statusCollapse ?? "subagents",
+        popoverMovement: this.settings?.popoverMovement ?? "free",
         includeSubagents: this.settings?.featureSubagentActivity ?? true,
         ...this.tree === void 0 ? {} : { tree: this.tree },
         layout: this.layout,
@@ -27507,7 +28001,7 @@ var Runtime = class {
     );
   }
   updatePage(next) {
-    const changed = next.version !== this.page.version || next.contract !== this.page.contract || next.viewMode !== this.page.viewMode || next.failure !== this.page.failure || next.stateStatus !== this.page.stateStatus || next.stateMessage !== this.page.stateMessage;
+    const changed = next.version !== this.page.version || next.locale !== this.page.locale || next.contract !== this.page.contract || next.viewMode !== this.page.viewMode || next.failure !== this.page.failure || next.stateStatus !== this.page.stateStatus || next.stateMessage !== this.page.stateMessage;
     if (!changed) return;
     this.page = next;
     for (const listener of this.pageListeners) listener();

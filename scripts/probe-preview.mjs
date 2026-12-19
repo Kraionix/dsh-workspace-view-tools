@@ -55,6 +55,7 @@ const measure = `(async (variant) => {
   const prodHeaderButtons = [...(prodHeader?.querySelectorAll('button') ?? [])].map(rect);
   const selector = '.wvt-preview-frame.is-' + variant;
   const frame = document.querySelector(selector);
+  const prevBody = frame?.querySelector('.wvt-wp-body');
   const prevRow = frame?.querySelector('.wvt-wp-project-row');
   const prevTitle = frame?.querySelector('.wvt-wp-title');
   const prevLeading = frame?.querySelector('.wvt-wp-slot');
@@ -73,6 +74,7 @@ const measure = `(async (variant) => {
     },
     preview: {
       found: frame !== null,
+      body: prevBody ? { clientHeight: prevBody.clientHeight, scrollHeight: prevBody.scrollHeight } : null,
       ...rowInfo(prevRow, prevTitle, prevLeading),
       header: { height: rect(prevHeader)?.height ?? null, label: prevHeaderLabel?.textContent?.trim() ?? null, labelSize: computed(prevHeaderLabel, 'fontSize'), labelLine: computed(prevHeaderLabel, 'lineHeight'), textTransform: computed(prevHeaderLabel, 'textTransform'), buttons: prevHeaderButtons },
       widgets: { status: computedSize(status), comment: computedSize(comment), pin: computedSize(pin), pinIndicator: computedSize(pinIndicator) },
@@ -112,6 +114,15 @@ async function main() {
   const opened = await evaluate(OPEN_SETTINGS)
   assert.equal(opened, 'ok', opened)
   await sleep(450)
+  const hovered = await evaluate(`(async () => {
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const row = document.querySelector('[data-preview-target="pins"]');
+    if (!row) return 'no pins row';
+    row.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    await wait(150);
+    return 'ok';
+  })()`)
+  assert.equal(hovered, 'ok', hovered)
   const compact = await evaluate(`(${measure})('compact')`)
   await evaluate("[...document.querySelectorAll('[role=\"tab\"]')].find(t => (t.textContent || '').trim() === 'Interactive preview').click()")
   await sleep(450)
@@ -163,6 +174,8 @@ async function main() {
     assert.ok(prev.header.buttons.every(button => button.width === 28 && button.height === 28), variant + ' header icon buttons must be 28px')
   }
   assertParity('compact', compact)
+  assert.ok(compact.preview.body !== null, 'compact preview body is absent')
+  assert.ok(compact.preview.body.clientHeight >= 100, 'compact preview workspace body is collapsed below the full compact height')
   assertParity('full', full)
   assert.deepEqual(full.preview.widgets.status, { width: 14, height: 14 }, 'status widget size')
   assert.deepEqual(full.preview.widgets.comment, { width: 18, height: 20 }, 'comment widget size')

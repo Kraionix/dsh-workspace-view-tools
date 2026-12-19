@@ -40,6 +40,12 @@ export type StatusDisplayMode = 'dialog' | 'popover'
 /** Which groups Status details collapses when it opens. */
 export type StatusCollapseMode = 'all' | 'top-folders' | 'subagents'
 
+/** Whether plugin popovers, menus, and dialogs can be dragged from their chrome. */
+export type OverlayMovementMode = 'free' | 'fixed'
+
+/** When the settings preview dock and its row highlight are shown. */
+export type PreviewDisplayMode = 'always' | 'hover'
+
 /** The normalized plugin settings, stored in the Host state document. */
 export interface PluginSettings {
   featurePins: boolean
@@ -68,8 +74,12 @@ export interface PluginSettings {
   statusDisplay: StatusDisplayMode
   /** Initial collapsed groups in Status details. */
   statusCollapse: StatusCollapseMode
+  /** Free movement lets plugin surfaces be dragged; fixed keeps them anchored. */
+  popoverMovement: OverlayMovementMode
   /** Show inline/group previews on the Settings tab. */
   settingsPreviews: boolean
+  /** Show the settings preview dock always or only while a setting is hovered/focused. */
+  previewMode: PreviewDisplayMode
   palette: readonly PaletteEntry[]
   tagPalette: readonly TagEntry[]
   iconPalette: readonly IconEntry[]

@@ -1,6 +1,6 @@
 /** Fetch-based Host state adapter with one-time localStorage migration and visibility sync. */
 
-import { validateStateDocument } from '../../shared/state.ts'
+import { upgradeStoredStateDocument, validateStateDocument } from '../../shared/state.ts'
 import type { PluginStateDocument, StateMutation, ValidationIssue } from '../../shared/types.ts'
 import type { HostStatePort, HostStateSnapshot, StateMutationOutcome } from '../ports/state-port.ts'
 import { readLegacyImportPayload } from './legacy-local-state.ts'
@@ -30,7 +30,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseState(value: unknown): PluginStateDocument | undefined {
-  const parsed = validateStateDocument(value)
+  // Host upgrades stored documents on read; applying the same forward-only
+  // migration here tolerates a client reload that lands before the Host half.
+  const parsed = validateStateDocument(upgradeStoredStateDocument(value))
   return parsed.ok ? parsed.state : undefined
 }
 

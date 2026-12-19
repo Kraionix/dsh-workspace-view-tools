@@ -79,7 +79,7 @@ export function upgradeStoredStateDocument(raw: unknown): unknown {
       migrated.folderIconColor = legacyGlyph
     }
   }
-  for (const field of ['folderIconColor', 'commentRightClickEdit'] as const) {
+  for (const field of ['folderIconColor', 'commentRightClickEdit', 'popoverMovement', 'previewMode'] as const) {
     if (Object.hasOwn(migrated ?? settings, field)) continue
     migrated ??= { ...settings }
     migrated[field] = DEFAULT_SETTINGS[field]

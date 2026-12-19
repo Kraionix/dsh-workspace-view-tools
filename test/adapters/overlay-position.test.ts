@@ -114,3 +114,43 @@ test('MenuCard can be dragged from a handle and clamped to the viewport', async 
   assert.equal(Number.parseFloat(card.style.left), settledLeft)
   reactRoot.unmount()
 })
+
+test('MenuCard stays fixed when draggable is false', async () => {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 800 })
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 })
+  document.body.innerHTML = '<button id="trigger"></button>'
+  const trigger = document.getElementById('trigger') as HTMLElement
+  trigger.getBoundingClientRect = () => rect(100, 100, 30, 30)
+  const snapshot = captureAnchor(trigger)!
+  const host = document.createElement('div')
+  document.body.append(host)
+  const reactRoot = createRoot(host)
+  reactRoot.render(React.createElement(MenuCard, {
+    anchor: snapshot, width: 200, role: 'dialog', ariaLabel: 'Fixed test', draggable: false, onClose: () => {},
+    children: React.createElement(React.Fragment, null,
+      React.createElement('div', { 'data-wvt-drag-handle': '', id: 'handle' }, 'Title'),
+      React.createElement('button', { id: 'action', type: 'button' }, 'Action')),
+  }))
+  await wait()
+  const card = document.querySelector<HTMLElement>('.wvt-popover')!
+  const handle = document.getElementById('handle')!
+  card.getBoundingClientRect = () => rect(Number.parseFloat(card.style.left), Number.parseFloat(card.style.top), 200, 120)
+  const initialLeft = Number.parseFloat(card.style.left)
+  const initialTop = Number.parseFloat(card.style.top)
+  const down = new window.Event('pointerdown', { bubbles: true, cancelable: true })
+  Object.defineProperties(down, {
+    clientX: { value: 120 }, clientY: { value: 110 }, button: { value: 0 }, pointerId: { value: 1 },
+  })
+  handle.dispatchEvent(down)
+  const move = new window.Event('pointermove', { bubbles: true, cancelable: true })
+  Object.defineProperties(move, {
+    clientX: { value: 170 }, clientY: { value: 160 }, button: { value: 0 }, pointerId: { value: 1 },
+  })
+  window.dispatchEvent(move)
+  await wait()
+  assert.equal(card.classList.contains('is-dragging'), false)
+  assert.equal(document.body.classList.contains('wvt-overlay-dragging'), false)
+  assert.equal(Number.parseFloat(card.style.left), initialLeft)
+  assert.equal(Number.parseFloat(card.style.top), initialTop)
+  reactRoot.unmount()
+})

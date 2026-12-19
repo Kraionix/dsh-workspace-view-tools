@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { DEFAULT_SETTINGS, LIMITS } from '../../../shared/defaults.ts'
+import { PLUGIN_VERSION } from '../../../shared/identity.ts'
 import type { Translate } from '../../../shared/i18n.ts'
 import type { PluginSettings, PluginStateDocument, ValidationIssue } from '../../../shared/types.ts'
 import { isValidCommentMaxChars, normalizeSettings } from '../../domain/settings-model.ts'
@@ -59,7 +60,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
   const [notice, setNotice] = useState<Notice>()
   const [page, setPage] = useState<PageSnapshot>(() => props.page.getSnapshot())
   const [tab, setTab] = useState<'settings' | 'preview'>('settings')
-  const [previewFocus] = useState(createPreviewFocusStore)
+  const [previewFocus] = useState(() => createPreviewFocusStore({ mode: draft.previewMode }))
   const [collapsedFeatures, setCollapsedFeatures] = useState<ReadonlySet<string>>(() => new Set())
   const [jsonOpen, setJsonOpen] = useState(false)
   const [pendingImport, setPendingImport] = useState<PluginStateDocument | undefined>()
@@ -75,6 +76,24 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
     setPage(props.page.getSnapshot())
     return props.page.subscribe(() => setPage(props.page.getSnapshot()))
   }, [props.page])
+
+  useEffect(() => {
+    const onPointerDown = (): void => { previewFocus.setPointerMode() }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Tab' || event.key === 'ArrowUp' || event.key === 'ArrowDown'
+        || event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Home' || event.key === 'End') {
+        previewFocus.setKeyboardMode()
+      }
+    }
+    window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('keydown', onKeyDown, true)
+    }
+  }, [previewFocus])
+
+  useEffect(() => () => { previewFocus.dispose() }, [previewFocus])
 
   useEffect(() => {
     if (snapshot.revision === undefined) return
@@ -114,6 +133,14 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
   const available = snapshot.status === 'ready' && snapshot.writable
   const canSave = available && dirty && !saving && !invalid
   const previewsEnabled = draft.settingsPreviews
+
+  useEffect(() => {
+    if (!previewsEnabled || tab !== 'settings') previewFocus.clear()
+  }, [previewsEnabled, tab, previewFocus])
+
+  useEffect(() => {
+    previewFocus.setMode(draft.previewMode)
+  }, [draft.previewMode, previewFocus])
 
   const save = async (): Promise<void> => {
     if (!canSave) return
@@ -188,6 +215,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
                 label={label}
                 describedBy={viewHint === undefined ? undefined : hintId}
                 disabled={!enabled}
+                draggable={draft.popoverMovement !== 'fixed'}
                 onChange={value => update(sub.select, value as PluginSettings[typeof sub.select])}
               />
             )
@@ -249,11 +277,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
         data-feature={feature.id}
         data-collapsed={collapsed ? 'true' : 'false'}
       >
-        <PreviewTargetRow
-          targetId={feature.id}
-          labelKey={feature.labelKey}
-          previewsEnabled={previewsEnabled}
-        >
+        <div className="wvt-feature-row">
           {hasBody ? (
             <button
               type="button"
@@ -269,17 +293,24 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
             >
               <ChevronIcon open={!collapsed} size={14} />
             </button>
-          ) : null}
-          <div className="wvt-settings-main">
-            <span className="wvt-settings-label" id={labelId}>{label}</span>
-            <span className="wvt-settings-desc">{t(feature.descriptionKey)}</span>
-          </div>
-          <Switch
-            checked={draft[feature.toggle]}
-            label={label}
-            onChange={value => update(feature.toggle, value)}
-          />
-        </PreviewTargetRow>
+          ) : <span className="wvt-settings-disclosure-spacer" aria-hidden="true" />}
+          <PreviewTargetRow
+            targetId={feature.id}
+            labelKey={feature.labelKey}
+            previewsEnabled={previewsEnabled}
+            className="wvt-feature-target"
+          >
+            <div className="wvt-settings-main">
+              <span className="wvt-settings-label" id={labelId}>{label}</span>
+              <span className="wvt-settings-desc">{t(feature.descriptionKey)}</span>
+            </div>
+            <Switch
+              checked={draft[feature.toggle]}
+              label={label}
+              onChange={value => update(feature.toggle, value)}
+            />
+          </PreviewTargetRow>
+        </div>
         {hasBody && !collapsed ? (
           <div
             className={'wvt-feature-body' + (bodyDisabled ? ' is-disabled' : '')}
@@ -397,23 +428,74 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
     }
   }
 
+  const LOCALE_NAMES: Readonly<Record<string, string>> = { en: 'English', ru: 'Русский', zh: '中文' }
+  const localeName = page.locale === undefined
+    ? t('settings.unknown')
+    : (LOCALE_NAMES[page.locale] ?? page.locale)
+  const stateTone = snapshot.status === 'ready' ? 'ok' : snapshot.status === 'unavailable' ? 'error' : 'pending'
+  const contractTone = page.contract === 'ok' ? 'ok' : page.contract === 'failed' ? 'error' : 'pending'
+  const statePill = (value: string, tone: 'ok' | 'pending' | 'error'): React.ReactNode => (
+    <span className={'wvt-diagnostics-value wvt-diag-pill is-' + tone}><span className="wvt-diag-pill-dot" aria-hidden="true" />{value}</span>
+  )
   const diagnostics = (
-    <dl className="wvt-diagnostics">
-      <div><dt>{t('settings.stateStatus')}</dt><dd>{snapshot.status}</dd></div>
-      <div><dt>{t('settings.stateRevision')}</dt><dd>{snapshot.revision ?? t('settings.unknown')}</dd></div>
-      <div><dt>{t('settings.writable')}</dt><dd>{snapshot.writable ? t('common.yes') : t('common.no')}</dd></div>
-      <div><dt>{t('settings.runningLabel')}</dt><dd>{page.version === undefined ? t('settings.unknown') : page.version}</dd></div>
-      <div>
-        <dt>{t('settings.contract')}</dt>
-        <dd className={page.contract === 'failed' ? 'wvt-settings-error' : undefined}>
-          {page.contract === 'ok' ? t('settings.contractOk') : page.contract === 'failed' ? t('settings.contractFailed') : t('settings.contractPending')}
-        </dd>
-      </div>
-      {page.viewMode === undefined ? null : <div><dt>{t('settings.viewMode')}</dt><dd>{page.viewMode}</dd></div>}
-      {page.viewMode === 'flat' ? <div><dd className="wvt-settings-hint">{t('settings.flat')}</dd></div> : null}
-      {snapshot.message === undefined ? null : <div><dt>{t('settings.stateMessage')}</dt><dd className="wvt-settings-error">{snapshot.message}</dd></div>}
-      {page.failure === undefined ? null : <div><dt>{t('settings.failureLabel')}</dt><dd className="wvt-settings-error">{t('settings.failure', { message: page.failure })}</dd></div>}
-    </dl>
+    <div className="wvt-diagnostics" data-wvt-diagnostics>
+      <h3 className="wvt-card-title">{t('settings.diagnostics')}</h3>
+      <p className="wvt-diagnostics-lead">{t('settings.diagnosticsHint')}</p>
+      <dl className="wvt-diagnostics-grid">
+        <div className="wvt-diagnostics-item" data-wvt-diagnostic="plugin-version">
+          <dt>{t('settings.pluginVersion')}</dt>
+          <dd className="wvt-diagnostics-value wvt-diagnostics-mono">{PLUGIN_VERSION}</dd>
+        </div>
+        <div className="wvt-diagnostics-item" data-wvt-diagnostic="dsh-version">
+          <dt>{t('settings.runningLabel')}</dt>
+          <dd className="wvt-diagnostics-value wvt-diagnostics-mono">{page.version === undefined ? t('settings.unknown') : page.version}</dd>
+        </div>
+        <div className="wvt-diagnostics-item" data-wvt-diagnostic="state">
+          <dt>{t('settings.stateStatus')}</dt>
+          <dd>{statePill(snapshot.status, stateTone)}</dd>
+        </div>
+        <div className="wvt-diagnostics-item" data-wvt-diagnostic="writable">
+          <dt>{t('settings.writable')}</dt>
+          <dd className="wvt-diagnostics-value">{snapshot.writable ? t('common.yes') : t('common.no')}</dd>
+        </div>
+        <div className="wvt-diagnostics-item" data-wvt-diagnostic="revision">
+          <dt>{t('settings.stateRevision')}</dt>
+          <dd className="wvt-diagnostics-value wvt-diagnostics-mono">{snapshot.revision ?? t('settings.unknown')}</dd>
+        </div>
+        <div className="wvt-diagnostics-item" data-wvt-diagnostic="locale">
+          <dt>{t('settings.localeLabel')}</dt>
+          <dd className="wvt-diagnostics-value">{localeName}</dd>
+        </div>
+        <div className="wvt-diagnostics-item" data-wvt-diagnostic="contract">
+          <dt>{t('settings.contract')}</dt>
+          <dd>
+            {statePill(
+              page.contract === 'ok' ? t('settings.contractOk') : page.contract === 'failed' ? t('settings.contractFailed') : t('settings.contractPending'),
+              contractTone,
+            )}
+          </dd>
+        </div>
+        {page.viewMode === undefined ? null : (
+          <div className="wvt-diagnostics-item" data-wvt-diagnostic="view-mode">
+            <dt>{t('settings.viewMode')}</dt>
+            <dd className="wvt-diagnostics-value">{page.viewMode}</dd>
+          </div>
+        )}
+      </dl>
+      {page.viewMode === 'flat' ? <div className="wvt-diagnostics-note">{t('settings.flat')}</div> : null}
+      {snapshot.message === undefined ? null : (
+        <div className="wvt-diagnostics-alert" role="alert">
+          <span className="wvt-diagnostics-alert-label">{t('settings.stateMessage')}</span>
+          <span className="wvt-settings-error">{snapshot.message}</span>
+        </div>
+      )}
+      {page.failure === undefined ? null : (
+        <div className="wvt-diagnostics-alert" role="alert">
+          <span className="wvt-diagnostics-alert-label">{t('settings.failureLabel')}</span>
+          <span className="wvt-settings-error">{t('settings.failure', { message: page.failure })}</span>
+        </div>
+      )}
+    </div>
   )
 
   return (
@@ -463,10 +545,11 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
             <>
               <div className="wvt-card wvt-settings-card">
                 {renderFeatureBlock('folder-colors', 'appearance', (
-                  <PreviewEditorTarget targetId="palette-editor" labelKey="settings.colors" previewable={draft.featureFolderColors}>
+                  <PreviewEditorTarget targetId="palette-editor" labelKey="settings.colors" previewable={draft.featureFolderColors} previewsEnabled={previewsEnabled}>
                   <PaletteEditor
                     draft={draft}
                     t={t}
+                    previewsEnabled={previewsEnabled}
                     onChange={palette => update('palette', palette.map(entry => ({ ...entry })))}
                   />
                   </PreviewEditorTarget>
@@ -474,10 +557,11 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
               </div>
               <div className="wvt-card wvt-settings-card">
                 {renderFeatureBlock('folder-icons', 'appearance', (
-                  <PreviewEditorTarget targetId="icons-editor" labelKey="settings.icons" previewable={draft.featureFolderIcons}>
+                  <PreviewEditorTarget targetId="icons-editor" labelKey="settings.icons" previewable={draft.featureFolderIcons} previewsEnabled={previewsEnabled}>
                   <IconEditor
                     draft={draft}
                     t={t}
+                    previewsEnabled={previewsEnabled}
                     onChange={icons => { update('iconPalette', icons.map(entry => ({ ...entry }))) }}
                   />
                   </PreviewEditorTarget>
@@ -485,10 +569,11 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
               </div>
               <div className="wvt-card wvt-settings-card">
                 {renderFeatureBlock('tags', 'appearance', (
-                  <PreviewEditorTarget targetId="tags-editor" labelKey="settings.tags" previewable={draft.featureTags}>
+                  <PreviewEditorTarget targetId="tags-editor" labelKey="settings.tags" previewable={draft.featureTags} previewsEnabled={previewsEnabled}>
                   <TagEditor
                     draft={draft}
                     t={t}
+                    previewsEnabled={previewsEnabled}
                     onChange={tags => { update('tagPalette', tags.map(entry => ({ ...entry }))) }}
                   />
                   </PreviewEditorTarget>
@@ -503,7 +588,10 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
           ))}
           {renderGroup('data', (
             <>
-              <div className="wvt-card">
+              <div className="wvt-card wvt-settings-card">
+                <div className="wvt-card-head wvt-card-head-block">
+                  <h3 className="wvt-card-title">{t('settings.interfaceTitle')}</h3>
+                </div>
                 <div className="wvt-settings-row">
                   <div className="wvt-settings-main">
                     <span className="wvt-settings-label">{t('settings.previews')}</span>
@@ -516,32 +604,79 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
                   />
                 </div>
                 <div className="wvt-card-divider" />
-                <div className="wvt-data-actions">
-                  <Button variant="outline" size="sm" onClick={() => setJsonOpen(true)}>{t('settings.jsonEdit')}</Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={snapshot.state === undefined}
-                    onClick={() => { if (snapshot.state !== undefined) downloadJson(stateExportFilename(), snapshot.state) }}
-                  >{t('settings.exportState')}</Button>
-                  <Button variant="outline" size="sm" disabled={!available || importBusy} onClick={() => importInput.current?.click()}>{t('settings.importState')}</Button>
-                  <input
-                    ref={importInput}
-                    type="file"
-                    hidden
-                    accept="application/json,.json"
-                    aria-label={t('settings.importState')}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0]
-                      event.target.value = ''
-                      void selectImportFile(file)
-                    }}
+                <div className="wvt-settings-row" data-wvt-setting="preview-mode">
+                  <div className="wvt-settings-main">
+                    <span className="wvt-settings-label">{t('settings.previewMode')}</span>
+                    <span className="wvt-settings-desc">{t('settings.previewModeHint')}</span>
+                  </div>
+                  <SelectButton
+                    value={draft.previewMode}
+                    options={[
+                      { value: 'always', label: t('settings.previewModeAlways') },
+                      { value: 'hover', label: t('settings.previewModeHover') },
+                    ]}
+                    label={t('settings.previewMode')}
+                    disabled={!draft.settingsPreviews}
+                    draggable={draft.popoverMovement !== 'fixed'}
+                    onChange={value => update('previewMode', value as PluginSettings['previewMode'])}
                   />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => { setDraft(normalizeSettings(DEFAULT_SETTINGS)); setDirty(true); setNotice(undefined) }}
-                  >{t('settings.resetSettings')}</Button>
+                </div>
+                <div className="wvt-card-divider" />
+                <div className="wvt-settings-row" data-wvt-setting="popover-movement">
+                  <div className="wvt-settings-main">
+                    <span className="wvt-settings-label">{t('settings.popoverMovement')}</span>
+                    <span className="wvt-settings-desc">{t('settings.popoverMovementHint')}</span>
+                  </div>
+                  <SelectButton
+                    value={draft.popoverMovement}
+                    options={[
+                      { value: 'free', label: t('settings.popoverMovementFree') },
+                      { value: 'fixed', label: t('settings.popoverMovementFixed') },
+                    ]}
+                    label={t('settings.popoverMovement')}
+                    draggable={draft.popoverMovement !== 'fixed'}
+                    onChange={value => update('popoverMovement', value as PluginSettings['popoverMovement'])}
+                  />
+                </div>
+              </div>
+              <div className="wvt-card">
+                <div className="wvt-card-head wvt-card-head-block">
+                  <h3 className="wvt-card-title">{t('settings.dataTitle')}</h3>
+                </div>
+                <div className="wvt-data-grid">
+                  <div data-wvt-data-action="json">
+                    <Button variant="outline" size="sm" onClick={() => setJsonOpen(true)}>{t('settings.jsonEdit')}</Button>
+                  </div>
+                  <div data-wvt-data-action="export">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={snapshot.state === undefined}
+                      onClick={() => { if (snapshot.state !== undefined) downloadJson(stateExportFilename(), snapshot.state) }}
+>{t('settings.exportState')}</Button>
+                  </div>
+                  <div data-wvt-data-action="import">
+                    <Button variant="outline" size="sm" disabled={!available || importBusy} onClick={() => importInput.current?.click()}>{t('settings.importState')}</Button>
+                    <input
+                      ref={importInput}
+                      type="file"
+                      hidden
+                      accept="application/json,.json"
+                      aria-label={t('settings.importState')}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0]
+                        event.target.value = ''
+                        void selectImportFile(file)
+                      }}
+                    />
+                  </div>
+                  <div data-wvt-data-action="reset">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => { setDraft(normalizeSettings(DEFAULT_SETTINGS)); setDirty(true); setNotice(undefined) }}
+                    >{t('settings.resetSettings')}</Button>
+                  </div>
                 </div>
                 {pendingImport === undefined ? null : (
                   <div className="wvt-import-confirm" role="alertdialog" aria-label={t('settings.importConfirm')}>
@@ -563,7 +698,6 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
                 )}
               </div>
               <div className="wvt-card">
-                <h3 className="wvt-card-title">{t('settings.diagnostics')}</h3>
                 {diagnostics}
               </div>
             </>
@@ -592,6 +726,7 @@ export function SettingsSection(props: SettingsSectionProps): React.ReactNode {
           t={t}
           settings={{ ...draft, palette: draft.palette.map(entry => ({ ...entry })), tagPalette: draft.tagPalette.map(entry => ({ ...entry })), iconPalette: draft.iconPalette.map(entry => ({ ...entry })) }}
           {...(snapshot.state === undefined ? {} : { workspaces: snapshot.state.workspaces })}
+          draggable={draft.popoverMovement !== 'fixed'}
           onApply={(settings) => {
             setDraft(normalizeSettings(settings))
             setDirty(true)

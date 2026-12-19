@@ -50,6 +50,8 @@ export interface WorkspacePreviewProps {
   readonly onOpenSessionMenu?: (workspaceId: string, sessionId: string, anchor: HTMLElement) => void
   /** Interactive preview only: toggle archived state from the Session hover action. */
   readonly onToggleSessionArchive?: (workspaceId: string, sessionId: string) => void
+  /** Interactive preview only: toggle the stock-style Session pin from the hover action. */
+  readonly onToggleSessionPin?: (workspaceId: string, sessionId: string) => void
   /** Interactive preview only: create a new Session in a Workspace. */
   readonly onNewSession?: (workspaceId: string) => void
   /** Interactive preview only: create a new Workspace from the header add button. */
@@ -93,13 +95,33 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
 
   const sessionActionsEnabled = interactive && props.menuEnabled !== false
   const hasSessionActions = sessionActionsEnabled
-    && (props.onOpenSessionMenu !== undefined || props.onToggleSessionArchive !== undefined)
+    && (props.onOpenSessionMenu !== undefined || props.onToggleSessionArchive !== undefined || props.onToggleSessionPin !== undefined)
 
   function renderSessionActions(workspaceId: string, session: PreviewSession, menuOpen: boolean): React.ReactNode {
     if (!hasSessionActions) return null
     const archivedLabel = t(session.archived ? 'preview.unarchiveSession' : 'preview.archiveSession')
+    const canPin = sessionActionsEnabled && props.onToggleSessionPin !== undefined && !session.archived
     return (
       <span className="wvt-wp-session-actions" onClick={(event) => { event.stopPropagation() }}>
+        {props.onOpenSessionMenu === undefined
+          ? null
+          : (
+              <button
+                type="button"
+                className="wvt-wp-menu-button wvt-wp-session-menu-button"
+                data-wvt-session-menu={`session:${session.id}`}
+                aria-label={t('preview.sessionActions')}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  props.onOpenSessionMenu?.(workspaceId, session.id, event.currentTarget)
+                }}
+              >
+                <MoreIcon size={14} />
+              </button>
+            )}
         {props.onToggleSessionArchive === undefined
           ? null
           : (
@@ -119,25 +141,26 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
                 </button>
               </Tooltip>
             )}
-        {props.onOpenSessionMenu === undefined
-          ? null
-          : (
-              <button
-                type="button"
-                className="wvt-wp-menu-button wvt-wp-session-menu-button"
-                data-wvt-session-menu={`session:${session.id}`}
-                aria-label={t('preview.sessionActions', { title: session.title })}
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                onClick={(event) => {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  props.onOpenSessionMenu?.(workspaceId, session.id, event.currentTarget)
-                }}
-              >
-                <MoreIcon size={14} />
-              </button>
-            )}
+        {canPin
+          ? (
+              <Tooltip label={t(session.pinned ? 'preview.unpinSession' : 'preview.pinSession')}>
+                <button
+                  type="button"
+                  className={'wvt-wp-session-icon wvt-wp-session-pin-toggle' + (session.pinned ? ' is-active' : '')}
+                  data-wvt-session-pin-toggle={session.id}
+                  aria-label={t(session.pinned ? 'preview.unpinSession' : 'preview.pinSession')}
+                  aria-pressed={session.pinned}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    props.onToggleSessionPin?.(workspaceId, session.id)
+                  }}
+                >
+                  <PinIcon filled={session.pinned} size={14} />
+                </button>
+              </Tooltip>
+            )
+          : null}
       </span>
     )
   }
@@ -373,6 +396,7 @@ export function WorkspacePreview(props: WorkspacePreviewProps): React.ReactNode 
       : archivedFilter === 'only'
         ? session.archived
         : !session.archived)
+    .sort((left, right) => Number(right.session.pinned) - Number(left.session.pinned))
 
   return (
     <div className={'wvt-wp' + (props.className === undefined ? '' : ' ' + props.className)} style={METRICS_STYLE} data-wvt-preview-host data-wvt-preview-view={model.viewMode}>

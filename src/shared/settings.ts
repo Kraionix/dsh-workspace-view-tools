@@ -4,7 +4,7 @@ import { DEFAULT_ICONS, DEFAULT_PALETTE, DEFAULT_SETTINGS, DEFAULT_TAGS, LIMITS,
 import { isIconKey } from './icons.ts'
 import { isHexColor, isValidId } from './ids.ts'
 import { isSingleEmojiGrapheme } from './text.ts'
-import type { CommentDisplayMode, IconEntry, PaletteEntry, PluginSettings, StatusCollapseMode, StatusDisplayMode, TagEntry, ValidationIssue } from './types.ts'
+import type { CommentDisplayMode, IconEntry, OverlayMovementMode, PaletteEntry, PluginSettings, PreviewDisplayMode, StatusCollapseMode, StatusDisplayMode, TagEntry, ValidationIssue } from './types.ts'
 
 type Raw = Record<string, unknown>
 
@@ -22,6 +22,12 @@ const statusDisplay = (value: unknown, fallback: StatusDisplayMode): StatusDispl
 
 const statusCollapse = (value: unknown, fallback: StatusCollapseMode): StatusCollapseMode =>
   value === 'all' || value === 'top-folders' || value === 'subagents' ? value : fallback
+
+const overlayMovement = (value: unknown, fallback: OverlayMovementMode): OverlayMovementMode =>
+  value === 'free' || value === 'fixed' ? value : fallback
+
+const previewDisplay = (value: unknown, fallback: PreviewDisplayMode): PreviewDisplayMode =>
+  value === 'always' || value === 'hover' ? value : fallback
 
 const commentMaxChars = (value: unknown): number =>
   normalizeCompatValue('commentMaxChars', value) as number | undefined ?? DEFAULT_SETTINGS.commentMaxChars
@@ -116,7 +122,9 @@ export function normalizeSettings(raw: unknown): PluginSettings {
     commentRightClickEdit: bool(source.commentRightClickEdit, DEFAULT_SETTINGS.commentRightClickEdit),
     statusDisplay: statusDisplay(source.statusDisplay, DEFAULT_SETTINGS.statusDisplay),
     statusCollapse: statusCollapse(source.statusCollapse, DEFAULT_SETTINGS.statusCollapse),
+    popoverMovement: overlayMovement(source.popoverMovement, DEFAULT_SETTINGS.popoverMovement),
     settingsPreviews: bool(source.settingsPreviews, DEFAULT_SETTINGS.settingsPreviews),
+    previewMode: previewDisplay(source.previewMode, DEFAULT_SETTINGS.previewMode),
     palette,
     tagPalette,
     iconPalette,
@@ -173,10 +181,12 @@ const BOOLEAN_FIELDS = [
   'settingsPreviews',
 ] as const
 
-const ENUM_FIELDS: readonly { field: 'commentDisplay' | 'statusDisplay' | 'statusCollapse'; values: readonly string[] }[] = [
+const ENUM_FIELDS: readonly { field: 'commentDisplay' | 'statusDisplay' | 'statusCollapse' | 'popoverMovement' | 'previewMode'; values: readonly string[] }[] = [
   { field: 'commentDisplay', values: ['dialog', 'popover'] },
   { field: 'statusDisplay', values: ['dialog', 'popover'] },
   { field: 'statusCollapse', values: ['all', 'top-folders', 'subagents'] },
+  { field: 'popoverMovement', values: ['free', 'fixed'] },
+  { field: 'previewMode', values: ['always', 'hover'] },
 ]
 
 const PALETTE_KEYS = ['id', 'label', 'light', 'dark'] as const
@@ -312,7 +322,9 @@ export function parseSettingsStrict(raw: unknown): SettingsParseResult {
       commentRightClickEdit: raw.commentRightClickEdit as boolean,
       statusDisplay: raw.statusDisplay as StatusDisplayMode,
       statusCollapse: raw.statusCollapse as StatusCollapseMode,
+      popoverMovement: raw.popoverMovement as OverlayMovementMode,
       settingsPreviews: raw.settingsPreviews as boolean,
+      previewMode: raw.previewMode as PreviewDisplayMode,
       palette,
       tagPalette,
       iconPalette,

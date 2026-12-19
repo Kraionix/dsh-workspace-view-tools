@@ -94,7 +94,9 @@ var DEFAULT_SETTINGS = Object.freeze({
   commentRightClickEdit: true,
   statusDisplay: "popover",
   statusCollapse: "subagents",
+  popoverMovement: "free",
   settingsPreviews: true,
+  previewMode: "hover",
   palette: DEFAULT_PALETTE,
   tagPalette: DEFAULT_TAGS,
   iconPalette: DEFAULT_ICONS
@@ -157,7 +159,9 @@ var SETTINGS_FIELDS = Object.freeze([
   "commentRightClickEdit",
   "statusDisplay",
   "statusCollapse",
+  "popoverMovement",
   "settingsPreviews",
+  "previewMode",
   "palette",
   "tagPalette",
   "iconPalette"
@@ -227,6 +231,8 @@ var bool = (value, fallback) => typeof value === "boolean" ? value : fallback;
 var commentDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
 var statusDisplay = (value, fallback) => value === "dialog" || value === "popover" ? value : fallback;
 var statusCollapse = (value, fallback) => value === "all" || value === "top-folders" || value === "subagents" ? value : fallback;
+var overlayMovement = (value, fallback) => value === "free" || value === "fixed" ? value : fallback;
+var previewDisplay = (value, fallback) => value === "always" || value === "hover" ? value : fallback;
 var commentMaxChars = (value) => normalizeCompatValue("commentMaxChars", value) ?? DEFAULT_SETTINGS.commentMaxChars;
 function normalizePaletteEntry(raw) {
   if (!isRecord(raw)) return void 0;
@@ -301,7 +307,9 @@ function normalizeSettings(raw) {
     commentRightClickEdit: bool(source.commentRightClickEdit, DEFAULT_SETTINGS.commentRightClickEdit),
     statusDisplay: statusDisplay(source.statusDisplay, DEFAULT_SETTINGS.statusDisplay),
     statusCollapse: statusCollapse(source.statusCollapse, DEFAULT_SETTINGS.statusCollapse),
+    popoverMovement: overlayMovement(source.popoverMovement, DEFAULT_SETTINGS.popoverMovement),
     settingsPreviews: bool(source.settingsPreviews, DEFAULT_SETTINGS.settingsPreviews),
+    previewMode: previewDisplay(source.previewMode, DEFAULT_SETTINGS.previewMode),
     palette,
     tagPalette,
     iconPalette
@@ -330,7 +338,9 @@ var BOOLEAN_FIELDS = [
 var ENUM_FIELDS = [
   { field: "commentDisplay", values: ["dialog", "popover"] },
   { field: "statusDisplay", values: ["dialog", "popover"] },
-  { field: "statusCollapse", values: ["all", "top-folders", "subagents"] }
+  { field: "statusCollapse", values: ["all", "top-folders", "subagents"] },
+  { field: "popoverMovement", values: ["free", "fixed"] },
+  { field: "previewMode", values: ["always", "hover"] }
 ];
 var PALETTE_KEYS = ["id", "label", "light", "dark"];
 var TAG_KEYS = ["id", "label", "emoji"];
@@ -452,7 +462,9 @@ function parseSettingsStrict(raw) {
       commentRightClickEdit: raw.commentRightClickEdit,
       statusDisplay: raw.statusDisplay,
       statusCollapse: raw.statusCollapse,
+      popoverMovement: raw.popoverMovement,
       settingsPreviews: raw.settingsPreviews,
+      previewMode: raw.previewMode,
       palette,
       tagPalette,
       iconPalette
@@ -574,7 +586,7 @@ function upgradeStoredStateDocument(raw) {
       migrated.folderIconColor = legacyGlyph;
     }
   }
-  for (const field of ["folderIconColor", "commentRightClickEdit"]) {
+  for (const field of ["folderIconColor", "commentRightClickEdit", "popoverMovement", "previewMode"]) {
     if (Object.hasOwn(migrated ?? settings, field)) continue;
     migrated ??= { ...settings };
     migrated[field] = DEFAULT_SETTINGS[field];
