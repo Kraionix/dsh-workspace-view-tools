@@ -590,6 +590,43 @@ test('comment editor enforces the configured limit and keeps longer stored notes
   for (const off of disposers.reverse()) off()
 })
 
+test('saving a comment preserves grapheme clusters whose UTF-16 length exceeds the limit', async () => {
+  localStorage.clear()
+  localStorage.setItem('dsh.workspace.notes.v1', JSON.stringify({
+    version: 1,
+    notes: { root: { text: 'seed', updatedAt: Date.now() } },
+  }))
+  fixture(['root'])
+  const { ctx, disposers, registered, state } = fakeContext({ settings: { commentMaxChars: 256 } })
+  apply(ctx)
+  await wait()
+  await wait()
+  await renderToken(entryOf(registered, 'shell.overlay'))
+  document.querySelector<HTMLElement>('#row-root [data-wvt-resting] [data-wvt-anchor="comment"]')?.click()
+  await wait()
+  await wait()
+  const dialog = document.querySelector('.wvt-comment-dialog')
+  assert.ok(dialog !== null)
+  const edit = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'note.edit')
+  assert.ok(edit !== undefined)
+  edit.click()
+  await wait()
+  const textarea = dialog.querySelector('textarea')!
+  const emoji = '😀'.repeat(200)
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')!.set!
+  setter.call(textarea, emoji)
+  textarea.dispatchEvent(new window.Event('input', { bubbles: true }))
+  await wait()
+  const save = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'note.save')
+  assert.equal(save?.disabled, false)
+  save?.click()
+  await wait()
+  await wait()
+  assert.equal(state()?.workspaces.root?.note?.text, emoji, 'valid grapheme-bounded comments are saved intact')
+  unmountAll()
+  for (const off of disposers.reverse()) off()
+})
+
 test('same-tab view mode switch refreshes decorations without a reload', async () => {
   localStorage.clear()
   localStorage.setItem('dsh.workspace.view.v5', JSON.stringify({ groupBy: 'workspace-tree', archivedFilter: 'default' }))

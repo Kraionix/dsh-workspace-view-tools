@@ -225,7 +225,7 @@ var DEFAULT_ICON_KEYS = ICON_CATALOG.map((entry) => entry.id);
 // src/shared/identity.ts
 var ROW_ID = "workspace-view-tools";
 var LOCALE_NS = "wvt";
-var PLUGIN_VERSION = "0.2.2";
+var PLUGIN_VERSION = "0.2.3";
 
 // src/shared/ids.ts
 var ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
@@ -1958,7 +1958,9 @@ function projectArchive(tree, graph, policy) {
     const ownCounts = own.get(id) ?? { total: 0, archived: 0 };
     const active = ownCounts.total - ownCounts.archived;
     const visible = visibleCount(ownCounts.total, ownCounts.archived, filter);
-    if (visible === 0 && ownCounts.archived > 0) hidden.add(id);
+    if (filter === "only") {
+      if (ownCounts.archived === 0) hidden.add(id);
+    } else if (visible === 0 && ownCounts.archived > 0) hidden.add(id);
     if (ownCounts.total > 0) {
       if (filter === "only" ? ownCounts.archived > 0 : active === 0) dim.add(id);
     }
@@ -2679,11 +2681,6 @@ function StatusWidget(props) {
       "data-wvt-anchor": "status",
       "data-state": state,
       "aria-label": description,
-      onContextMenu: (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        actions.editNote(row.id, event.currentTarget);
-      },
       onClick: (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -3563,7 +3560,7 @@ async function readWire(response) {
 }
 
 // src/client/adapters/local-layout.ts
-var SURFACES = ["comment-popover", "comment-dialog", "status-popover", "status-dialog"];
+var SURFACES = ["comment-popover", "comment-dialog", "status-popover", "status-dialog", "settings-json"];
 function validSize(value) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return void 0;
   const { width, height } = value;
@@ -3926,6 +3923,7 @@ var WorkspaceHoverStatus = class {
     this.options = options;
   }
   entries = /* @__PURE__ */ new Map();
+  contentHosts = /* @__PURE__ */ new Map();
   observer;
   frame;
   started = false;
@@ -3942,6 +3940,8 @@ var WorkspaceHoverStatus = class {
     this.started = false;
     this.observer?.disconnect();
     this.observer = void 0;
+    for (const observer of this.contentHosts.values()) observer.disconnect();
+    this.contentHosts.clear();
     if (this.frame !== void 0) cancelAnimationFrame(this.frame);
     this.frame = void 0;
     for (const entry of this.entries.values()) entry.block.remove();
@@ -3955,6 +3955,7 @@ var WorkspaceHoverStatus = class {
       const workspaceId = workspaceIdOfCard(content);
       if (workspaceId === void 0) continue;
       seen.add(content);
+      this.observeContentHost(content);
       this.decorate(content, workspaceId);
     }
     for (const [content, entry] of [...this.entries]) {
@@ -3962,6 +3963,21 @@ var WorkspaceHoverStatus = class {
       entry.block.remove();
       this.entries.delete(content);
     }
+    for (const [host, observer] of [...this.contentHosts]) {
+      if (host.isConnected) continue;
+      observer.disconnect();
+      this.contentHosts.delete(host);
+    }
+  }
+  /** Watch the mounted card body so a copied/restored HoverCard content remount re-decorates. */
+  observeContentHost(content) {
+    const host = content.parentElement;
+    if (host === null || this.contentHosts.has(host)) return;
+    const observer = new MutationObserver((records) => {
+      if (records.some((record) => record.addedNodes.length > 0 || record.removedNodes.length > 0)) this.schedule();
+    });
+    observer.observe(host, { childList: true, subtree: true });
+    this.contentHosts.set(host, observer);
   }
   decorate(content, workspaceId) {
     let entry = this.entries.get(content);
@@ -4617,7 +4633,8 @@ var BASE_CSS = `
 .wvt-tag-separator { height: .5px; margin: 3px 8px; background: var(--dsw-alias-border-l2); }
 
 /* ---- Settings section -------------------------------------------------- */
-.wvt-settings-page { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0 96px; color: var(--dsw-alias-label-primary); }
+/* The dock compensates scrollTop for its dynamic height; browser scroll anchoring would otherwise double-adjust and make rows jump under the pointer. */
+.wvt-settings-page { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0 96px; overflow-anchor: none; color: var(--dsw-alias-label-primary); }
 .wvt-settings-title { margin: 0 0 -4px; font-size: 18px; line-height: 28px; font-weight: 500; }
 .wvt-settings-lead { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 20px; }
 .wvt-settings-tabs { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; margin-top: -12px; padding: 4px; border: .5px solid var(--dsw-alias-border-l3); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); }
@@ -5091,7 +5108,7 @@ var BASE_CSS = `
 .wvt-settings-group-hint { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
 .wvt-settings-group-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .wvt-settings-card { padding: 6px 16px; }
-.wvt-preview-dock { position: sticky; top: 0; z-index: 4; margin: -8px 0 -6px; padding: 6px 0 8px; background: var(--dsw-alias-bg-layer-2); }
+.wvt-preview-dock { position: sticky; top: 0; z-index: 4; margin: -8px 0 -6px; padding: 6px 0 8px; overflow-anchor: none; background: var(--dsw-alias-bg-layer-2); }
 .wvt-preview-stage { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px 10px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-bg-layer-2); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
 .wvt-preview-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; min-height: 18px; }
 .wvt-preview-stage-label { font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; color: var(--dsw-alias-label-tertiary); }
@@ -5837,8 +5854,16 @@ var PreviewFocusStore = class {
   focusEnter = (next) => {
     if (!this.keyboard) return;
     const target = toTarget(next);
+    this.clearShowTimer();
+    this.clearHideTimer();
     this.clearFocusTimer();
-    if (sameTarget(this.focusTarget, target)) return;
+    this.pendingHover = null;
+    const hoverChanged = this.hoverTarget !== null;
+    this.hoverTarget = null;
+    if (sameTarget(this.focusTarget, target)) {
+      if (hoverChanged) this.sync();
+      return;
+    }
     this.focusTarget = target;
     this.sync();
   };
@@ -5901,6 +5926,8 @@ var PreviewFocusStore = class {
     this.fallbackTarget = DEFAULT_PREVIEW_TARGET;
   }
   queueHover(target, precise) {
+    this.clearFocusTimer();
+    this.focusTarget = null;
     this.clearHideTimer();
     if (this.showTimer !== void 0) {
       const pending = this.pendingHover;
@@ -24974,6 +25001,12 @@ function PreviewDeleteDialog(props) {
 function InteractivePreview(props) {
   const { draft, t } = props;
   const [fixture, setFixture] = (0, import_react39.useState)(() => createPreviewFixture(t));
+  const fixtureTranslator = (0, import_react39.useRef)(t);
+  (0, import_react39.useEffect)(() => {
+    if (fixtureTranslator.current === t) return;
+    fixtureTranslator.current = t;
+    setFixture(createPreviewFixture(t));
+  }, [t]);
   const [disabledAll, setDisabledAll] = (0, import_react39.useState)(false);
   const [archivedFilter, setArchivedFilter] = (0, import_react39.useState)("default");
   const [viewMode, setViewMode] = (0, import_react39.useState)("tree");
@@ -24996,7 +25029,7 @@ function InteractivePreview(props) {
   const overlayActions = {
     close: () => setOverlay(void 0),
     saveNote: (workspaceId, text2) => {
-      patchWorkspace(workspaceId, { note: { text: text2.slice(0, draft.commentMaxChars), updatedAt: Date.now() } });
+      patchWorkspace(workspaceId, { note: { text: text2, updatedAt: Date.now() } });
     },
     deleteNote: (workspaceId) => {
       patchWorkspace(workspaceId, { note: void 0 });
@@ -25910,6 +25943,7 @@ function scrollParent(element) {
   return null;
 }
 var PreviewDock = import_react44.default.memo(function PreviewDock2(props) {
+  const focus = usePreviewFocusStore();
   const target = usePreviewTarget();
   const dock = (0, import_react44.useRef)(null);
   const height = (0, import_react44.useRef)(0);
@@ -25934,16 +25968,35 @@ var PreviewDock = import_react44.default.memo(function PreviewDock2(props) {
       observer.disconnect();
     };
   }, []);
-  return /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-dock", "data-wvt-preview-dock": true, ref: dock }, target === null ? /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage is-idle", "data-wvt-preview-stage": "settings", "data-preview-idle": "true" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage-head" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-preview-stage-label" }, props.t("settings.preview"))), /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage-body is-idle" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-preview-stage-hint" }, props.t("settings.previewIdle")))) : /* @__PURE__ */ import_react44.default.createElement(
-    PreviewStage,
+  return /* @__PURE__ */ import_react44.default.createElement(
+    "div",
     {
-      targetId: target.id,
-      targetLabel: target.itemLabel === void 0 ? props.t(target.labelKey) : props.t(target.labelKey) + " \xB7 " + target.itemLabel,
-      ...target.itemIndex === void 0 ? {} : { itemIndex: target.itemIndex },
-      draft: props.draft,
-      t: props.t
-    }
-  ));
+      className: "wvt-preview-dock",
+      "data-wvt-preview-dock": true,
+      ref: dock,
+      onMouseEnter: target === null ? void 0 : () => {
+        focus.hoverEnter({
+          id: target.id,
+          labelKey: target.labelKey,
+          ...target.itemIndex === void 0 ? {} : { itemIndex: target.itemIndex },
+          ...target.itemLabel === void 0 ? {} : { itemLabel: target.itemLabel }
+        });
+      },
+      onMouseLeave: target === null ? void 0 : () => {
+        focus.hoverLeave(target.id);
+      }
+    },
+    target === null ? /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage is-idle", "data-wvt-preview-stage": "settings", "data-preview-idle": "true" }, /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage-head" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-preview-stage-label" }, props.t("settings.preview"))), /* @__PURE__ */ import_react44.default.createElement("div", { className: "wvt-preview-stage-body is-idle" }, /* @__PURE__ */ import_react44.default.createElement("span", { className: "wvt-preview-stage-hint" }, props.t("settings.previewIdle")))) : /* @__PURE__ */ import_react44.default.createElement(
+      PreviewStage,
+      {
+        targetId: target.id,
+        targetLabel: target.itemLabel === void 0 ? props.t(target.labelKey) : props.t(target.labelKey) + " \xB7 " + target.itemLabel,
+        ...target.itemIndex === void 0 ? {} : { itemIndex: target.itemIndex },
+        draft: props.draft,
+        t: props.t
+      }
+    )
+  );
 });
 
 // src/client/ui/settings/LibraryEditors.tsx
@@ -26565,7 +26618,7 @@ function PaletteEditor(props) {
     ReorderList,
     {
       items: draft.palette,
-      itemKey: (entry, index) => entry.id + ":" + index,
+      itemKey: (entry) => entry.id,
       label: t("settings.colors"),
       itemLabel: (entry) => entry.label,
       t,
@@ -26706,7 +26759,7 @@ function TagEditor(props) {
     ReorderList,
     {
       items: draft.tagPalette,
-      itemKey: (entry, index) => entry.id + ":" + index,
+      itemKey: (entry) => entry.id,
       label: t("settings.tags"),
       itemLabel: (entry) => entry.label,
       t,
@@ -26886,7 +26939,7 @@ function IconEditor(props) {
     ReorderList,
     {
       items: draft.iconPalette,
-      itemKey: (entry, index) => entry.id + ":" + index,
+      itemKey: (entry) => entry.id,
       label: t("settings.icons"),
       itemLabel: (entry) => entry.label,
       t,
@@ -27682,7 +27735,7 @@ var Runtime = class {
       },
       saveNote: async (workspaceId, text2) => {
         const result = await this.patchWorkspace(workspaceId, {
-          note: { text: text2.slice(0, this.settings?.commentMaxChars ?? NOTE_LIMITS.default) }
+          note: { text: text2 }
         });
         return result;
       },
@@ -27802,7 +27855,7 @@ var Runtime = class {
       order: 100,
       locale: LOCALE_NS,
       label: () => this.t("settings.title"),
-      inject: () => ({ t: this.t, service: this.stateService, page })
+      inject: () => ({ service: this.stateService, page })
     }, SettingsSection)), "wvt: settings section");
     this.ctx.effect(() => this.ctx.slots.inject("settings.section.icon", () => this.ctx.slots.register({
       name: "settings.section.icon",

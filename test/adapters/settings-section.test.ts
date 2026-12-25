@@ -276,9 +276,13 @@ test('library editors disable with their feature, reorder with keyboard, and acc
   assert.equal(host.querySelector<HTMLButtonElement>('[data-wvt-editor="tags"] .wvt-emoji-button')?.textContent, '🚀')
 
   const firstTagId = cloneSettings().tagPalette[0]?.id
-  host.querySelector<HTMLButtonElement>('[data-wvt-editor="tags"] .wvt-reorder-btn[aria-label*="settings.moveDown"]')!.click()
+  const firstMoveDown = host.querySelector<HTMLButtonElement>('[data-wvt-editor="tags"] .wvt-reorder-btn[aria-label*="settings.moveDown"]')!
+  firstMoveDown.focus()
+  assert.equal(document.activeElement, firstMoveDown)
+  firstMoveDown.click()
   await wait()
   await wait()
+  assert.equal(document.activeElement, firstMoveDown, 'moving a library row keeps keyboard focus on the moved row control')
   const rowLabels = [...host.querySelectorAll<HTMLInputElement>('[data-wvt-editor="tags"] .wvt-tag-name')].map(input => input.value)
   assert.notEqual(rowLabels[0], cloneSettings().tagPalette[0]?.label)
   assert.equal(firstTagId, cloneSettings().tagPalette[0]?.id)
@@ -493,6 +497,19 @@ test('interactive preview shares the canonical Workspace view and exercises feat
   assert.equal(preview.querySelectorAll('[data-wvt-workspace]').length, 8)
   assert.equal(preview.querySelectorAll('[data-wvt-session]').length, 11)
   assert.ok(preview.querySelector('[data-wvt-session="s-prototype"]') !== null)
+
+  viewMenu = await openViewMenu()
+  viewMenu.querySelector<HTMLButtonElement>('[data-wvt-preview-archived-filter="only"]')?.click()
+  await wait()
+  assert.equal(preview.querySelectorAll('[data-wvt-workspace]').length, 3, 'archived-only omits empty Workspaces while keeping ancestors and pinned Workspaces')
+  assert.ok(preview.querySelector('[data-wvt-workspace="ws-old"]') !== null)
+  assert.equal(preview.querySelector('[data-wvt-workspace="ws-design"]'), null, 'active-only Workspaces without archived Sessions are omitted')
+  assert.equal(preview.querySelectorAll('[data-wvt-session]').length, 1)
+  assert.ok(preview.querySelector('[data-wvt-session="s-prototype"]') !== null)
+  viewMenu = await openViewMenu()
+  viewMenu.querySelector<HTMLButtonElement>('[data-wvt-preview-archived-filter="show"]')?.click()
+  await wait()
+  assert.equal(preview.querySelectorAll('[data-wvt-workspace]').length, 8)
 
   viewMenu = await openViewMenu()
   viewMenu.querySelector<HTMLButtonElement>('[data-wvt-preview-view-option="flat"]')?.click()
@@ -1040,6 +1057,17 @@ test('settings preview follows live hover without flicker or click latching', as
   assert.equal(stage().getAttribute('data-preview-focus'), null)
   assert.equal(row.classList.contains('is-preview-target'), false)
 
+  const dock = host.querySelector<HTMLElement>('[data-wvt-preview-dock]')!
+  mouseOver(row)
+  await waitHover()
+  mouseOut(row)
+  mouseOver(dock)
+  await waitLeave()
+  assert.equal(stage().getAttribute('data-preview-focus'), 'archive-hiding', 'a dock that grows over the hovered row must keep the preview instead of flickering')
+  mouseOut(dock)
+  await waitLeave()
+  assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+
   const archiveSwitch = host.querySelector<HTMLButtonElement>('[role="switch"][aria-label="settings.archive"]')!
   pointerDown()
   archiveSwitch.focus()
@@ -1054,6 +1082,43 @@ test('settings preview follows live hover without flicker or click latching', as
   archiveSwitch.blur()
   await waitLeave()
   assert.equal(stage().getAttribute('data-preview-idle'), 'true')
+})
+
+test('live locale changes refresh the settings preview and the interactive preview fixture', async (ctx) => {
+  document.body.innerHTML = '<div id="host"></div>'
+  const { service } = makeService()
+  const reactRoot = createRoot(document.getElementById('host')!)
+  ctx.after(() => reactRoot.unmount())
+  const makeT = (language: 'en' | 'ru'): ((key: string, params?: Record<string, string | number>) => string) => (key, params) => {
+    if (key === 'preview.row.research') return language === 'en' ? 'Research EN' : 'Исследования RU'
+    return params === undefined ? key : key + ':' + Object.values(params).join(',')
+  }
+  const render = (language: 'en' | 'ru'): void => {
+    reactRoot.render(React.createElement(SettingsSection, { t: makeT(language), service: service as never, page }))
+  }
+  render('en')
+  await wait()
+  const host = document.getElementById('host')!
+  const stage = (): HTMLElement => host.querySelector<HTMLElement>('[data-wvt-preview-stage="settings"]')!
+  mouseOver(host.querySelector('[data-preview-target="indicators"]')!)
+  await waitHover()
+  assert.match(stage().textContent ?? '', /Research EN/)
+
+  render('ru')
+  await wait()
+  assert.match(stage().textContent ?? '', /Исследования RU/)
+
+  const previewTab = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    .find(tab => tab.textContent === 'settings.tabPreview')
+  assert.ok(previewTab !== undefined)
+  previewTab.click()
+  await wait()
+  const interactive = host.querySelector<HTMLElement>('[data-wvt-interactive-preview]')!
+  assert.match(interactive.textContent ?? '', /Исследования RU/)
+
+  render('en')
+  await wait()
+  assert.match(host.querySelector<HTMLElement>('[data-wvt-interactive-preview]')!.textContent ?? '', /Research EN/)
 })
 
 test('preview display mode switches between always and hover and keeps the disclosure gutter inert', async (ctx) => {

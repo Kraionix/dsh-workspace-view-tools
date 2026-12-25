@@ -79,3 +79,27 @@ test('discovers a card opened after start and removes it when the card closes', 
   assert.equal(document.querySelector('.wvt-hover-status'), null)
   hover.stop()
 })
+
+test('re-decorates a hover card whose content remounts after the copied state', async () => {
+  document.body.innerHTML = anchor('--card-copy', 'workspace:root') + card('--card-copy', 'Root')
+  const hover = new WorkspaceHoverStatus({ getLines: () => [{ state: 'done', label: '1 unread' }] })
+  hover.start()
+  const original = document.querySelector<HTMLElement>('.hoverContent_x')!
+  assert.ok(original.querySelector('.wvt-hover-status') !== null)
+
+  const copied = document.createElement('span')
+  copied.className = 'copied_x'
+  copied.textContent = 'Copied'
+  original.replaceWith(copied)
+  await wait()
+  const restored = document.createElement('div')
+  restored.className = 'hoverContent_x'
+  restored.textContent = 'Root'
+  copied.replaceWith(restored)
+  await wait()
+
+  assert.equal(original.isConnected, false)
+  assert.ok(restored.querySelector('.wvt-hover-status') !== null, 'the status block is restored after the HoverCard content remounts')
+  assert.equal(restored.querySelector('.wvt-hover-status-label')?.textContent, '1 unread')
+  hover.stop()
+})

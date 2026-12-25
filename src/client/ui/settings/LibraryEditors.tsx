@@ -98,7 +98,7 @@ export function PaletteEditor(props: PaletteEditorProps): React.ReactNode {
         {draft.palette.length === 0 ? <div className="wvt-settings-hint">{t('settings.emptyPalette')}</div> : null}
         <ReorderList
           items={draft.palette}
-          itemKey={(entry, index) => entry.id + ':' + index}
+          itemKey={entry => entry.id}
           label={t('settings.colors')}
           itemLabel={entry => entry.label}
           t={t}
@@ -243,7 +243,7 @@ export function TagEditor(props: TagEditorProps): React.ReactNode {
         {draft.tagPalette.length === 0 ? <div className="wvt-settings-hint">{t('settings.emptyTags')}</div> : null}
         <ReorderList
           items={draft.tagPalette}
-          itemKey={(entry, index) => entry.id + ':' + index}
+          itemKey={entry => entry.id}
           label={t('settings.tags')}
           itemLabel={entry => entry.label}
           t={t}
@@ -422,7 +422,7 @@ export function IconEditor(props: IconEditorProps): React.ReactNode {
         {draft.iconPalette.length === 0 ? <div className="wvt-settings-hint">{t('settings.emptyIcons')}</div> : null}
         <ReorderList
           items={draft.iconPalette}
-          itemKey={(entry, index) => entry.id + ':' + index}
+          itemKey={entry => entry.id}
           label={t('settings.icons')}
           itemLabel={entry => entry.label}
           t={t}

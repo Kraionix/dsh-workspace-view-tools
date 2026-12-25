@@ -89,6 +89,26 @@ test('preview focus ignores mouse focus and clears when pointer interaction star
   }
 })
 
+test('preview focus uses the last input: keyboard focus overrides an active hover and hover overrides focus', async () => {
+  const store = makeStore()
+  try {
+    store.hoverEnter({ id: 'pins', labelKey: 'settings.pins' })
+    await sleep(15)
+    assert.equal(store.getSnapshot()?.id, 'pins')
+    store.setKeyboardMode()
+    store.focusEnter({ id: 'indicators', labelKey: 'settings.indicators' })
+    assert.equal(store.getSnapshot()?.id, 'indicators', 'keyboard focus must not be hidden behind a stationary hover')
+    store.hoverEnter({ id: 'archive-hiding', labelKey: 'settings.archiveHiding' })
+    await sleep(15)
+    assert.equal(store.getSnapshot()?.id, 'archive-hiding', 'pointer hover takes over from keyboard focus')
+    store.hoverLeave('archive-hiding')
+    await sleep(25)
+    assert.equal(store.getSnapshot(), null, 'hover leave clears the preview after pointer interaction')
+  } finally {
+    store.dispose()
+  }
+})
+
 test('preview focus clears pending and active targets on release and clear', async () => {
   const store = makeStore()
   try {

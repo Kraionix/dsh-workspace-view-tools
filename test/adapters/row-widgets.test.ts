@@ -124,3 +124,23 @@ test('comment widget right-click opens edit mode only while the setting is on', 
   assert.deepEqual(calls, [])
   reactRoot.unmount()
 })
+
+test('status widget right-click never opens the comment editor', async () => {
+  document.body.innerHTML = '<div id="host"></div>'
+  const calls: string[] = []
+  const t = (key: string): string => key
+  const host = document.getElementById('host')!
+  const reactRoot = createRoot(host)
+  const { design, actions } = modelRows(DEFAULT_SETTINGS, calls)
+  reactRoot.render(
+    React.createElement('div', { id: 'resting' }, React.createElement(RowRestingWidgets, { row: design, settings: DEFAULT_SETTINGS, t, actions })),
+  )
+  await wait()
+  const button = host.querySelector<HTMLButtonElement>('[data-wvt-slot="status"]')
+  assert.ok(button !== null)
+  const event = new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+  button.dispatchEvent(event)
+  assert.equal(event.defaultPrevented, false)
+  assert.deepEqual(calls, [])
+  reactRoot.unmount()
+})

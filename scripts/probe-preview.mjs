@@ -114,6 +114,66 @@ async function main() {
   const opened = await evaluate(OPEN_SETTINGS)
   assert.equal(opened, 'ok', opened)
   await sleep(450)
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 })
+  await sleep(150)
+  const stability = await evaluate(`(() => {
+    const row = document.querySelector('[data-preview-target="status-display"]');
+    if (!row) return null;
+    row.scrollIntoView({ block: 'center' });
+    const rect = row.getBoundingClientRect();
+    return {
+      x: Math.round(rect.left + 150),
+      y: Math.round(rect.top + rect.height / 2),
+      top: rect.top,
+      anchor: getComputedStyle(document.querySelector('.wvt-settings-page')).overflowAnchor,
+    };
+  })()`)
+  assert.ok(stability !== null, 'status-display preview row is absent')
+  assert.equal(stability.anchor, 'none', 'settings page must opt out of native scroll anchoring')
+  await sleep(200)
+  const beforeHover = await evaluate(`(() => {
+    const row = document.querySelector('[data-preview-target="status-display"]');
+    return { top: row.getBoundingClientRect().top };
+  })()`)
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: stability.x, y: stability.y })
+  await sleep(350)
+  const afterHover = await evaluate(`(() => {
+    const row = document.querySelector('[data-preview-target="status-display"]');
+    const stage = document.querySelector('[data-wvt-preview-stage="settings"]');
+    return {
+      top: row.getBoundingClientRect().top,
+      focus: stage?.getAttribute('data-preview-focus'),
+      idle: stage?.hasAttribute('data-preview-idle'),
+    };
+  })()`)
+  assert.equal(afterHover.focus, 'status-display', 'real pointer hover must activate its preview')
+  assert.equal(afterHover.idle, false, 'hovered preview must be active')
+  assert.ok(Math.abs(afterHover.top - beforeHover.top) < 1, 'dynamically sized preview must not move the hovered row')
+  await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: stability.x, y: stability.y, deltaX: 0, deltaY: 40 })
+  await sleep(180)
+  const afterWheel = await evaluate(`(() => {
+    const el = document.elementFromPoint(${stability.x}, ${stability.y});
+    const row = el?.closest?.('[data-preview-target]');
+    const stage = document.querySelector('[data-wvt-preview-stage="settings"]');
+    return {
+      under: row?.getAttribute('data-preview-target') ?? null,
+      focus: stage?.getAttribute('data-preview-focus') ?? null,
+      idle: stage?.hasAttribute('data-preview-idle'),
+    };
+  })()`)
+  assert.equal(afterWheel.focus, afterWheel.under, 'preview target must stay synced with the row under the pointer while scrolling')
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 })
+  await sleep(220)
+  await evaluate(`(() => {
+    let node = document.querySelector('.wvt-settings-page')?.parentElement;
+    while (node) {
+      const style = getComputedStyle(node);
+      if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight) { node.scrollTop = 0; break; }
+      node = node.parentElement;
+    }
+    return true;
+  })()`)
+  await sleep(150)
   const hovered = await evaluate(`(async () => {
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     const row = document.querySelector('[data-preview-target="pins"]');

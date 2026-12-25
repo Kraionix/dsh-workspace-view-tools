@@ -43,3 +43,23 @@ test('show and only filters keep rows visible with their own dimming sets', () =
     assert.equal(projected.dim.has('root'), true)
   }
 })
+
+test('archived-only hides Workspaces without archived Sessions while keeping archived descendants', () => {
+  const tree = snapshot(['s1'], 'only')
+  const projected = projectArchive(tree, buildGraph(tree.workspaces), viewPolicy(tree.view.groupBy))
+  assert.equal(projected.hidden.has('root'), false, 'an ancestor with a visible archived descendant stays visible')
+  assert.equal(projected.hidden.has('child'), false)
+  assert.equal(projected.dim.has('child'), true)
+
+  const flat = {
+    ...tree,
+    workspaces: [
+      { workspaceId: 'active', title: 'Active', path: '/active', sessionIds: ['s0'] },
+      { workspaceId: 'old', title: 'Old', path: '/old', sessionIds: ['s1'] },
+    ],
+    view: { groupBy: 'workspace' as const, archivedFilter: 'only' as const },
+  }
+  const projectedFlat = projectArchive(flat, buildGraph(flat.workspaces), viewPolicy(flat.view.groupBy))
+  assert.equal(projectedFlat.hidden.has('active'), true, 'Workspaces without archived Sessions are omitted in archived-only mode')
+  assert.equal(projectedFlat.hidden.has('old'), false)
+})

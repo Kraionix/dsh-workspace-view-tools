@@ -4,7 +4,7 @@ Instructions for coding agents and contributors working in this repository.
 
 ## Project
 
-`@kraionix/dsh-workspace-view-tools` is a DeepSeek Harness (DSH) plugin that enhances the Workspace sidebar. It is read-only toward native Workspace archive state, titles, paths, Session membership, and Session content. The single native Session mutation is clearing unread markers through the public `uiSession.sessionStatus.mark` service when the user presses **Mark all as read** in Status details. Plugin-owned settings, pins, libraries, and Workspace metadata are stored in the profile's DSH storage domain through a narrow owner-only Host route. It targets DSH `>=0.3.0-0` (`engines.dsh`) and is versioned independently in `package.json` (currently `0.2.2`).
+`@kraionix/dsh-workspace-view-tools` is a DeepSeek Harness (DSH) plugin that enhances the Workspace sidebar. It is read-only toward native Workspace archive state, titles, paths, Session membership, and Session content. The single native Session mutation is clearing unread markers through the public `uiSession.sessionStatus.mark` service when the user presses **Mark all as read** in Status details. Plugin-owned settings, pins, libraries, and Workspace metadata are stored in the profile's DSH storage domain through a narrow owner-only Host route. It targets DSH `>=0.3.0-0` (`engines.dsh`) and is versioned independently in `package.json` (currently `0.2.3`).
 
 ## Source of truth
 

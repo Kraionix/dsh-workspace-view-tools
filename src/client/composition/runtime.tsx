@@ -89,7 +89,7 @@ export class Runtime {
       close: () => { this.overlay = undefined; this.schedule() },
       saveNote: async (workspaceId, text) => {
         const result = await this.patchWorkspace(workspaceId, {
-          note: { text: text.slice(0, this.settings?.commentMaxChars ?? NOTE_LIMITS.default) },
+          note: { text },
         })
         return result
       },
@@ -183,7 +183,7 @@ export class Runtime {
       order: 100,
       locale: LOCALE_NS,
       label: () => this.t('settings.title'),
-      inject: () => ({ t: this.t, service: this.stateService, page }),
+      inject: () => ({ service: this.stateService, page }),
     }, SettingsSection as never)), 'wvt: settings section')
     this.ctx.effect(() => this.ctx.slots.inject('settings.section.icon', () => this.ctx.slots.register({
       name: 'settings.section.icon',

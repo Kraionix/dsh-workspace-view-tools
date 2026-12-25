@@ -6,7 +6,7 @@ import {
   diffSettings, formatSettingsJson, parseSettingsJson, parseStateImport, predictPrunedReferences,
 } from '../../src/client/application/settings-json.ts'
 import { DEFAULT_SETTINGS } from '../../src/shared/defaults.ts'
-import { paletteCss } from '../../src/client/ui/styles.ts'
+import { BASE_CSS, paletteCss } from '../../src/client/ui/styles.ts'
 import { createInitialState } from '../../src/shared/state.ts'
 import type { PluginSettings } from '../../src/shared/types.ts'
 
@@ -31,6 +31,13 @@ test('palette CSS keys the dark palette off the resolved DSH body theme attribut
   assert.equal(css.includes('data-ds-theme-source'), false, 'the preference attribute must not gate folder colours')
   assert.equal(css.includes('prefers-color-scheme'), false, 'no media-query fallback shadows system theme resolution')
   assert.equal(paletteCss([]), '')
+})
+
+test('settings preview opts out of native scroll anchoring while its height is compensated', () => {
+  const pageRule = BASE_CSS.match(/\.wvt-settings-page \{[^}]*\}/)?.[0] ?? ''
+  const dockRule = BASE_CSS.match(/\.wvt-preview-dock \{[^}]*\}/)?.[0] ?? ''
+  assert.match(pageRule, /overflow-anchor:\s*none/, 'browser scroll anchoring must not double-adjust the settings scroll position')
+  assert.match(dockRule, /overflow-anchor:\s*none/)
 })
 
 test('json highlight tokenizer is lossless and classifies keys, values, and punctuation', () => {

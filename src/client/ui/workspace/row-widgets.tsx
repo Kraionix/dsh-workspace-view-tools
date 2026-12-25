@@ -36,11 +36,6 @@ export function StatusWidget(props: RowWidgetProps): React.ReactNode {
         data-wvt-anchor="status"
         data-state={state}
         aria-label={description}
-        onContextMenu={(event) => {
-          event.preventDefault()
-          event.stopPropagation()
-          actions.editNote(row.id, event.currentTarget)
-        }}
         onClick={(event) => {
           event.preventDefault()
           event.stopPropagation()

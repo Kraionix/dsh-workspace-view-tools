@@ -90,6 +90,7 @@ function workspaceIdOfCard(content: HTMLElement): string | undefined {
 
 export class WorkspaceHoverStatus {
   private readonly entries = new Map<HTMLElement, Entry>()
+  private readonly contentHosts = new Map<HTMLElement, MutationObserver>()
   private observer?: MutationObserver
   private frame?: number
   private started = false
@@ -112,6 +113,8 @@ export class WorkspaceHoverStatus {
     this.started = false
     this.observer?.disconnect()
     this.observer = undefined
+    for (const observer of this.contentHosts.values()) observer.disconnect()
+    this.contentHosts.clear()
     if (this.frame !== undefined) cancelAnimationFrame(this.frame)
     this.frame = undefined
     for (const entry of this.entries.values()) entry.block.remove()
@@ -126,6 +129,7 @@ export class WorkspaceHoverStatus {
       const workspaceId = workspaceIdOfCard(content)
       if (workspaceId === undefined) continue
       seen.add(content)
+      this.observeContentHost(content)
       this.decorate(content, workspaceId)
     }
     for (const [content, entry] of [...this.entries]) {
@@ -133,6 +137,22 @@ export class WorkspaceHoverStatus {
       entry.block.remove()
       this.entries.delete(content)
     }
+    for (const [host, observer] of [...this.contentHosts]) {
+      if (host.isConnected) continue
+      observer.disconnect()
+      this.contentHosts.delete(host)
+    }
+  }
+
+  /** Watch the mounted card body so a copied/restored HoverCard content remount re-decorates. */
+  private observeContentHost(content: HTMLElement): void {
+    const host = content.parentElement
+    if (host === null || this.contentHosts.has(host)) return
+    const observer = new MutationObserver(records => {
+      if (records.some(record => record.addedNodes.length > 0 || record.removedNodes.length > 0)) this.schedule()
+    })
+    observer.observe(host, { childList: true, subtree: true })
+    this.contentHosts.set(host, observer)
   }
 
   private decorate(content: HTMLElement, workspaceId: string): void {

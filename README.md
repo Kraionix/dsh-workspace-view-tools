@@ -28,7 +28,7 @@ The plugin is published on npm as [`@kraionix/dsh-workspace-view-tools`](https:/
 
 ## Requirements
 
-- **DSH `>=0.3.0-0`** (accepts 0.3.0 alpha/rc/stable and newer stable releases under DSH prerelease-aware matching). Built and tested against 0.3.0-rc.2.
+- **DSH `>=0.3.0-0`** (accepts 0.3.0 alpha/rc/stable and newer stable releases under DSH prerelease-aware matching). Built and tested against 0.3.0-rc.5.
 - Node.js 22+ and npm for local development and building from source.
 
 The `main` branch targets stock DSH and needs no fork or extra slot declarations. The plugin watches the shipped Workspace row grammar (`[role="tree"]`, Workspace rows with a direct `rowActions` child inside `groupSection`, and the folder slot when Folder icons are enabled) and fails closed while that surface is absent; **Settings → Workspace view tools** reports diagnostics.

@@ -3,7 +3,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
 import type { PluginSettings } from '../../../shared/types.ts'
-import { usePreviewTarget } from './PreviewFocus.tsx'
+import { usePreviewFocusStore, usePreviewTarget } from './PreviewFocus.tsx'
 import { PreviewStage } from './PreviewStage.tsx'
 
 export interface PreviewDockProps {
@@ -23,6 +23,7 @@ function scrollParent(element: HTMLElement): HTMLElement | null {
 }
 
 export const PreviewDock = React.memo(function PreviewDock(props: PreviewDockProps): React.ReactNode {
+  const focus = usePreviewFocusStore()
   const target = usePreviewTarget()
   const dock = useRef<HTMLDivElement | null>(null)
   const height = useRef(0)
@@ -32,6 +33,8 @@ export const PreviewDock = React.memo(function PreviewDock(props: PreviewDockPro
     const next = element.getBoundingClientRect().height
     const previous = height.current
     if (previous > 0 && next !== previous) {
+      // The settings page opts out of native scroll anchoring (see BASE_CSS) so
+      // this single compensation is the only scroll offset change on resize.
       const scroller = scrollParent(element)
       if (scroller !== null) scroller.scrollTop += next - previous
     }
@@ -46,7 +49,20 @@ export const PreviewDock = React.memo(function PreviewDock(props: PreviewDockPro
     return () => { observer.disconnect() }
   }, [])
   return (
-    <div className="wvt-preview-dock" data-wvt-preview-dock ref={dock}>
+    <div
+      className="wvt-preview-dock"
+      data-wvt-preview-dock
+      ref={dock}
+      onMouseEnter={target === null ? undefined : () => {
+        focus.hoverEnter({
+          id: target.id,
+          labelKey: target.labelKey,
+          ...(target.itemIndex === undefined ? {} : { itemIndex: target.itemIndex }),
+          ...(target.itemLabel === undefined ? {} : { itemLabel: target.itemLabel }),
+        })
+      }}
+      onMouseLeave={target === null ? undefined : () => { focus.hoverLeave(target.id) }}
+    >
       {target === null
         ? (
             <div className="wvt-preview-stage is-idle" data-wvt-preview-stage="settings" data-preview-idle="true">

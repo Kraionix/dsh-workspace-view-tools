@@ -140,8 +140,16 @@ export class PreviewFocusStore {
   readonly focusEnter = (next: PreviewTargetUpdate): void => {
     if (!this.keyboard) return
     const target = toTarget(next)
+    this.clearShowTimer()
+    this.clearHideTimer()
     this.clearFocusTimer()
-    if (sameTarget(this.focusTarget, target)) return
+    this.pendingHover = null
+    const hoverChanged = this.hoverTarget !== null
+    this.hoverTarget = null
+    if (sameTarget(this.focusTarget, target)) {
+      if (hoverChanged) this.sync()
+      return
+    }
     this.focusTarget = target
     this.sync()
   }
@@ -209,6 +217,8 @@ export class PreviewFocusStore {
   }
 
   private queueHover(target: PreviewTarget, precise: boolean): void {
+    this.clearFocusTimer()
+    this.focusTarget = null
     this.clearHideTimer()
     if (this.showTimer !== undefined) {
       const pending = this.pendingHover

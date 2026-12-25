@@ -32,7 +32,10 @@ export function projectArchive(tree: TreeSnapshot, graph: WorkspaceGraph, policy
     const ownCounts = own.get(id) ?? { total: 0, archived: 0 }
     const active = ownCounts.total - ownCounts.archived
     const visible = visibleCount(ownCounts.total, ownCounts.archived, filter)
-    if (visible === 0 && ownCounts.archived > 0) hidden.add(id)
+    if (filter === 'only') {
+      // Archived-only lists archives, not the Workspace inventory: a Workspace with no archived Sessions contributes nothing.
+      if (ownCounts.archived === 0) hidden.add(id)
+    } else if (visible === 0 && ownCounts.archived > 0) hidden.add(id)
     if (ownCounts.total > 0) {
       if (filter === 'only' ? ownCounts.archived > 0 : active === 0) dim.add(id)
     }

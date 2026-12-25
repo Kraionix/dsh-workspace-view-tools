@@ -6,7 +6,7 @@ import type { LayoutPort, SurfaceId, SurfaceSize } from '../ports/layout-port.ts
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 type Sizes = Partial<Record<SurfaceId, SurfaceSize>>
 
-const SURFACES: readonly SurfaceId[] = ['comment-popover', 'comment-dialog', 'status-popover', 'status-dialog']
+const SURFACES: readonly SurfaceId[] = ['comment-popover', 'comment-dialog', 'status-popover', 'status-dialog', 'settings-json']
 
 function validSize(value: unknown): SurfaceSize | undefined {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return undefined

@@ -2,6 +2,23 @@
 
 All notable changes to `@kraionix/dsh-workspace-view-tools` are documented here.
 
+## 0.2.3 — 2026-12-25
+
+### Fixed
+
+- **Settings preview scrolling and hover stability.** The dynamic-height Preview dock no longer double-compensates scroll: native scroll anchoring is disabled on the settings content while the dock keeps exactly one manual scroll adjustment, so rows under the pointer stay still while the preview grows or shrinks. Pointer entry on the grown dock now holds the current preview target and leaving the dock releases it, preventing the dock from covering a hovered row, collapsing, and flickering in a loop. Keyboard focus and pointer hover follow last-input-wins instead of a stationary pointer suppressing keyboard focus.
+- **Comment saving** preserves validated grapheme-bounded text intact instead of slicing UTF-16 code units, so emoji and other multi-codepoint comments are no longer silently shortened.
+- **Settings JSON editor** remembers its resized geometry: `settings-json` is now persisted with the other resizable surfaces under `dsh.workspace.layout.v1`.
+- **Status dot right-click** no longer opens the comment editor (and no longer ignores `commentRightClickEdit`); right-click comment editing remains limited to the comment widget and popover.
+- **Archived only** sessions filter omits Workspaces without archived Sessions while keeping ancestors of visible archived descendants and pinned Workspaces; the Interactive preview matches.
+- **Workspace hover status** is restored after the shipped HoverCard remounts its content when toggling the copied state.
+- **Library reordering** keeps keyboard focus on the moved row's control because rows use stable entry keys; Move up/down can be pressed repeatedly.
+- **Live locale switches** refresh settings previews and the Interactive preview fixture instead of leaving previously localized labels cached; the settings section now uses the framework's fresh per-revision `t` seat.
+
+### Changed
+
+- Documentation and diagnostics references updated for DSH 0.3.0-rc.5 and plugin version 0.2.3.
+
 ## 0.2.2 — 2026-12-19
 
 ### Added

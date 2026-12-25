@@ -1,6 +1,6 @@
 /** The Interactive preview tab: one canonical Workspace preview driven by local model state. */
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { Translate } from '../../../shared/i18n.ts'
 import type { PluginSettings, ViewMode, ViewState } from '../../../shared/types.ts'
 import { totalCounts } from '../../domain/status-rollup.ts'
@@ -292,6 +292,12 @@ function PreviewDeleteDialog(props: {
 export function InteractivePreview(props: { readonly draft: PluginSettings; readonly t: Translate }): React.ReactNode {
   const { draft, t } = props
   const [fixture, setFixture] = useState<PreviewFixture>(() => createPreviewFixture(t))
+  const fixtureTranslator = useRef(t)
+  useEffect(() => {
+    if (fixtureTranslator.current === t) return
+    fixtureTranslator.current = t
+    setFixture(createPreviewFixture(t))
+  }, [t])
   const [disabledAll, setDisabledAll] = useState(false)
   const [archivedFilter, setArchivedFilter] = useState<ViewState['archivedFilter']>('default')
   const [viewMode, setViewMode] = useState<ViewMode>('tree')
@@ -316,7 +322,7 @@ export function InteractivePreview(props: { readonly draft: PluginSettings; read
   const overlayActions: OverlayActions = {
     close: () => setOverlay(undefined),
     saveNote: (workspaceId, text) => {
-      patchWorkspace(workspaceId, { note: { text: text.slice(0, draft.commentMaxChars), updatedAt: Date.now() } })
+      patchWorkspace(workspaceId, { note: { text, updatedAt: Date.now() } })
     },
     deleteNote: (workspaceId) => { patchWorkspace(workspaceId, { note: undefined }) },
     editNote: (workspaceId) => { setOverlay({ kind: 'note', workspaceId, mode: 'edit' }) },

@@ -623,7 +623,8 @@ export const BASE_CSS = `
 .wvt-tag-separator { height: .5px; margin: 3px 8px; background: var(--dsw-alias-border-l2); }
 
 /* ---- Settings section -------------------------------------------------- */
-.wvt-settings-page { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0 96px; color: var(--dsw-alias-label-primary); }
+/* The dock compensates scrollTop for its dynamic height; browser scroll anchoring would otherwise double-adjust and make rows jump under the pointer. */
+.wvt-settings-page { display: flex; flex-direction: column; gap: 28px; width: 100%; min-width: 0; padding: 8px 0 96px; overflow-anchor: none; color: var(--dsw-alias-label-primary); }
 .wvt-settings-title { margin: 0 0 -4px; font-size: 18px; line-height: 28px; font-weight: 500; }
 .wvt-settings-lead { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 20px; }
 .wvt-settings-tabs { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; margin-top: -12px; padding: 4px; border: .5px solid var(--dsw-alias-border-l3); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); }
@@ -1097,7 +1098,7 @@ export const BASE_CSS = `
 .wvt-settings-group-hint { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
 .wvt-settings-group-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .wvt-settings-card { padding: 6px 16px; }
-.wvt-preview-dock { position: sticky; top: 0; z-index: 4; margin: -8px 0 -6px; padding: 6px 0 8px; background: var(--dsw-alias-bg-layer-2); }
+.wvt-preview-dock { position: sticky; top: 0; z-index: 4; margin: -8px 0 -6px; padding: 6px 0 8px; overflow-anchor: none; background: var(--dsw-alias-bg-layer-2); }
 .wvt-preview-stage { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px 10px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-bg-layer-2); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
 .wvt-preview-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; min-height: 18px; }
 .wvt-preview-stage-label { font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; color: var(--dsw-alias-label-tertiary); }
